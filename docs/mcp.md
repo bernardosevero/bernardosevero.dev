@@ -60,7 +60,7 @@ Projects expose only what the Projects page renders. Role, technologies, outcome
 
 A browser that opens `/mcp` (a `GET` that accepts `text/html`) receives a small page with the server URL, the Claude Code command, and the tool list. `toolSummaries` in `mcp/src/tools/index.ts` feeds that page, and a test keeps it equal to the registered tools. MCP clients never ask for HTML, so they are unaffected.
 
-The CV page shows the `McpConnect` block only while `advertiseMcpServer` in `src/config/mcp.ts` is `true`. Keep it `false` until the Worker answers at the endpoint.
+The CV page shows the `McpConnect` block only while `advertiseMcpServer` in `src/config/mcp.ts` is `true`. It is on now that the Worker answers at the endpoint; set it to `false` if the Worker goes offline.
 
 `mcp/server.json` is the entry for the official MCP Registry, under the GitHub namespace `io.github.bernardosevero`. It has not been published. Its `version` must equal `serverVersion` in `mcp/src/server.ts`; a test enforces that. The file follows the registry's published example for a remote server and has not been validated by the registry itself.
 

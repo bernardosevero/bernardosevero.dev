@@ -9,6 +9,6 @@ export const mcpServer: McpServer = {
   endpoint: 'https://mcp.bernardosevero.dev/mcp',
 };
 
-// The CV page advertises the server only while this is true. Keep it false
-// until the Worker answers at the endpoint (docs/deployment.md#mcp-worker).
-export const advertiseMcpServer: boolean = false;
+// The CV page advertises the server only while this is true. Set it to false
+// if the Worker stops answering at the endpoint (docs/deployment.md#mcp-worker).
+export const advertiseMcpServer: boolean = true;
