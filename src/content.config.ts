@@ -2,6 +2,7 @@ import { defineCollection } from 'astro:content';
 import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { profileLinkLabels, toolNames } from './config/profile';
+import { hasDistinctValues } from './utils/content';
 
 const date = z.coerce.date();
 
@@ -158,12 +159,9 @@ const pages = defineCollection({
           }),
         )
         .length(homeDestinations.length)
-        // Each destination appears once, so every choice leads somewhere different.
-        .refine(
-          (choices) =>
-            new Set(choices.map(({ destination }) => destination)).size === choices.length,
-          { message: 'Each home choice needs a different destination.' },
-        ),
+        .refine((choices) => hasDistinctValues(choices.map(({ destination }) => destination)), {
+          message: 'Each home choice needs a different destination.',
+        }),
     });
 
     return z.discriminatedUnion('kind', [aboutSchema, homeSchema]);

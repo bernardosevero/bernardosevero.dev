@@ -1,20 +1,18 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { cp, mkdir, readFile, symlink, writeFile } from 'node:fs/promises';
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { cvAsset, type CvAsset } from '../src/config/cv';
 import { advertiseMcpServer } from '../src/config/mcp';
 import { validateCvAsset } from '../src/utils/validate-cv';
+import { buildSite, copySite } from './support/isolated-site';
 
 const asset: CvAsset = {
   path: 'documents/bernardo-severo-cv.pdf',
   downloadName: 'bernardo-severo-cv.pdf',
 };
-const run = promisify(execFile);
 // Home's notice board and About show the button; System shows both variants.
 const cvLinkCounts: Record<string, number> = { './': 1, './about/': 1, './system/': 2 };
 
@@ -89,22 +87,10 @@ for (const base of ['/', '/bernardosevero.dev/']) {
   test(`enabled CV works in an isolated build at ${base}`, async ({ browser }, testInfo) => {
     test.setTimeout(180_000);
     const root = testInfo.outputPath('site');
-    await mkdir(root, { recursive: true });
-    for (const entry of ['src', 'public', 'astro.config.mjs', 'tsconfig.json', 'package.json']) {
-      await cp(resolve(entry), join(root, entry), {
-        recursive: true,
-        filter: (source) => source !== resolve('public', asset.path),
-      });
-    }
-    await symlink(resolve('node_modules'), join(root, 'node_modules'), 'junction');
+    await copySite(root, (source) => source !== resolve('public', asset.path));
     const configFile = join(root, 'src/config/cv.ts');
     await writeFile(configFile, 'export const cvAsset = null;\n');
-    const build = () =>
-      run(process.execPath, [resolve('node_modules/astro/bin/astro.mjs'), 'build'], {
-        cwd: root,
-        env: { ...process.env, BASE_PATH: base, PUBLIC_POSTHOG_KEY: '' },
-        maxBuffer: 4 * 1024 * 1024,
-      });
+    const build = () => buildSite(root, base);
     await build();
     for (const route of ['index.html', 'about/index.html', 'system/index.html']) {
       const html = await readFile(join(root, 'dist', route), 'utf8');

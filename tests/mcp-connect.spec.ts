@@ -7,6 +7,23 @@ const basePath = `${(process.env.BASE_PATH || '/').replace(/\/+$/, '')}/`;
 const specimenEndpoint = 'https://mcp.example.dev/mcp';
 const guideHref = `${basePath}mcp/`;
 
+function relativeLuminance(rgb: string): number {
+  const channels = rgb.match(/\d+/g)?.slice(0, 3).map(Number);
+  if (!channels || channels.length !== 3) throw new Error(`Unexpected color: ${rgb}`);
+  const [red, green, blue] = channels.map((channel) => {
+    const value = channel / 255;
+    return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+}
+
+function contrastRatio(foreground: string, background: string): number {
+  const [light, dark] = [relativeLuminance(foreground), relativeLuminance(background)].sort(
+    (a, b) => b - a,
+  );
+  return (light + 0.05) / (dark + 0.05);
+}
+
 async function grantClipboard(page: Page) {
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
 }
@@ -71,6 +88,60 @@ test('a multi-line value is copied with its line breaks', async ({ page }) => {
   await expect(block.getByRole('status')).toHaveText('Copied');
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(JSON.parse(copied)).toEqual({ mcpServers: { example: { url: specimenEndpoint } } });
+});
+
+// Bug: a second copy wrote the same "Copied" text, which screen readers do not announce again.
+test('a repeated copy empties the status before announcing again', async ({ page }) => {
+  await grantClipboard(page);
+  await page.goto('./system/');
+  const block = page.locator('.mcp-connect-specimen .mcp-connect');
+  await block.getByRole('status').evaluate((status) => {
+    const texts: string[] = [];
+    new MutationObserver(() => texts.push(status.textContent ?? '')).observe(status, {
+      childList: true,
+      characterData: true,
+      subtree: true,
+    });
+    Object.assign(window, { statusTexts: texts });
+  });
+  const button = block.getByRole('button', { name: 'Copy MCP server URL' });
+
+  await button.click();
+  await expect(block.getByRole('status')).toHaveText('Copied');
+  await button.click();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => Reflect.get(window, 'statusTexts').filter((text: string) => text === 'Copied').length,
+      ),
+    )
+    .toBe(2);
+  const texts: string[] = await page.evaluate(() => Reflect.get(window, 'statusTexts'));
+  const first = texts.indexOf('Copied');
+  const second = texts.indexOf('Copied', first + 1);
+  expect(texts.slice(first + 1, second)).toContain('');
+});
+
+// Bug: --on-green text sat on a lighter green gradient at about 3.3:1, below WCAG AA for small text.
+test('the copy button text meets 4.5:1 contrast', async ({ page }) => {
+  await page.goto('./system/');
+  const button = page.locator('.copy-code-specimen').getByRole('button').first();
+  const colors = await button.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return { image: style.backgroundImage, background: style.backgroundColor, text: style.color };
+  });
+  // A solid background is what makes the ratio measurable.
+  expect(colors.image).toBe('none');
+  expect(contrastRatio(colors.text, colors.background)).toBeGreaterThanOrEqual(4.5);
+});
+
+// Bug: the Copy button and its status printed on paper, where they do nothing.
+test('copy controls are hidden in print', async ({ page }) => {
+  await page.goto('./system/');
+  const button = page.locator('.copy-code-specimen').getByRole('button').first();
+  await expect(button).toBeVisible();
+  await page.emulateMedia({ media: 'print' });
+  await expect(button).toBeHidden();
 });
 
 test('a rejected copy says so instead of claiming success', async ({ page }) => {

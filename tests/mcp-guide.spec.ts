@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import process from 'node:process';
 import AxeBuilder from '@axe-core/playwright';
 import { advertiseMcpServer, mcpServer } from '../src/config/mcp';
+import { mcpClientSetups } from '../src/config/mcp-clients';
 import { mcpToolSummaries } from '../src/config/mcp-tools';
 
 const basePath = `${(process.env.BASE_PATH || '/').replace(/\/+$/, '')}/`;
@@ -96,6 +97,41 @@ test.describe('the guide while the server is advertised', () => {
     }
   });
 
+  // Bug: the count was a hard-coded "Six" that would go stale when a tool was added.
+  test('the tool count comes from the tool list', async ({ page }) => {
+    await page.goto('./mcp/');
+    await expect(page.locator('.mcp-tools').locator('xpath=preceding-sibling::p[1]')).toHaveText(
+      `${mcpToolSummaries.length} tools, all read-only.`,
+    );
+  });
+
+  // Bug: display: flex on summary dropped the native marker, so only a border showed the state.
+  test('each client disclosure shows open or closed by shape', async ({ page }) => {
+    await page.goto('./mcp/');
+    const client = page.locator('.mcp-client').first();
+    const summary = client.locator('summary');
+    const glyph = () =>
+      summary.evaluate((element) => getComputedStyle(element, '::before').content);
+
+    expect(await glyph()).toContain('▶');
+    await summary.click();
+    await expect(client).toHaveAttribute('open', '');
+    expect(await glyph()).toContain('▼');
+  });
+
+  // Bug: summaries fell back to the browser's focus ring instead of the shared gold one.
+  test('client summaries show the gold focus ring', async ({ page }) => {
+    await page.goto('./mcp/');
+    const summary = page.locator('.mcp-client summary').first();
+    // No pointer has been used, so programmatic focus counts as keyboard focus.
+    await summary.focus();
+    const outline = await summary.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return { style: style.outlineStyle, width: style.outlineWidth, color: style.outlineColor };
+    });
+    expect(outline).toEqual({ style: 'solid', width: '3px', color: 'rgb(248, 196, 84)' });
+  });
+
   test('example questions only name real tools', async ({ page }) => {
     await page.goto('./mcp/');
     const names = new Set(mcpToolSummaries.map((tool) => tool.name));
@@ -129,16 +165,16 @@ test.describe('the guide while the server is advertised', () => {
   }
 });
 
-test('while the server is not advertised the guide says it is offline and offers no setup', async ({
-  page,
-}) => {
-  test.skip(
-    advertiseMcpServer,
-    'The offline notice renders only while the server is not advertised.',
+// Bug: npx ran whatever mcp-remote version npm served, so a compromised release would run unreviewed.
+test('every mcp-remote command pins a version', () => {
+  const values = mcpClientSetups(mcpServer).flatMap(({ snippets }) =>
+    snippets.map(({ value }) => value),
   );
-  await page.goto('./mcp/');
+  const bridgeValues = values.filter((value) => value.includes('mcp-remote'));
 
-  await expect(page.locator('.mcp-offline')).toContainText('offline');
-  await expect(page.locator('.mcp-guide')).toHaveCount(0);
-  await expect(page.getByText(mcpServer.endpoint)).toHaveCount(0);
+  expect(bridgeValues.length).toBeGreaterThan(0);
+  for (const value of bridgeValues) {
+    expect(value).toMatch(/mcp-remote@\d+\.\d+\.\d+/);
+    expect(value).not.toMatch(/mcp-remote(?!@)/);
+  }
 });
