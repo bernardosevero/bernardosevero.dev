@@ -108,5 +108,6 @@ Report changes, verification results, and anything incomplete. Distinguish autom
 - Preserve unrelated user changes. Do not commit, push, deploy, force-push, broadly delete, or mutate external services (including Notion) unless authorized by the task. Skill use does not grant that authorization.
 - Never commit secrets, private URLs, `node_modules/`, `.astro/`, `dist/`, browser binaries, or generated test artifacts.
 - The repository is public. Diffs, PR descriptions, and issue comments hold only what the repository already publishes: no session notes, unpublished employer detail, or tokens.
+- Name branches `<type>/<short-description>`: the Conventional Commits type of the main change (`feat`, `fix`, `docs`, `chore`, `test`, `refactor`) and a few kebab-case words saying what it does, such as `feat/mcp-guide-page` or `fix/mcp-fetch-binding`. Never use generated or random names (`claude/<adjective>-<name>-<id>`, `worktree-agent-<id>`); rename such a branch before pushing.
 - Changes reach `main` through a pull request from a branch off `main`. Invoke `writing-pr-descriptions` before writing the title or body; the owner merges after CI is green.
 - When authorized to commit, use English Gitmoji + Conventional Commits: `✨ feat(home): add social sharing metadata`. Match the emoji to the change.
