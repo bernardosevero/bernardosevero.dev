@@ -35,19 +35,19 @@ for (const { question, tools } of exampleQuestions) {
 const flow = [
   {
     title: 'Content',
-    text: 'Posts, projects, books, and the CV live as Markdown and JSON in this site’s repository.',
+    text: 'Markdown and JSON in this repository.',
   },
   {
     title: 'Snapshot',
-    text: 'Each build writes the published entries to one static file under /api/v1/.',
+    text: 'Each build publishes one JSON file.',
   },
   {
     title: 'Worker',
-    text: 'A Cloudflare Worker fetches that snapshot, caches it for about five minutes, and answers tool calls from it.',
+    text: 'Answers tool calls from the snapshot.',
   },
   {
     title: 'Your agent',
-    text: 'Your AI client calls the Worker over Streamable HTTP and gets the facts with their page links.',
+    text: 'Gets the facts with page links.',
   },
 ];
 ---
@@ -154,7 +154,6 @@ const flow = [
                   <code>{tool.name}</code>
                   <span class="mcp-tool__title">{tool.title}</span>
                 </h3>
-                <p class="mcp-tool__description">{tool.description}</p>
               </li>
             ))}
           </ul>
@@ -179,16 +178,6 @@ const flow = [
             </a>
             .
           </p>
-          <h3 class="mcp-subheading">What it never stores or exposes</h3>
-          <ul class="mcp-never">
-            <li>No drafts, and no field the site does not already publish.</li>
-            <li>No email address, account, or key. The Worker holds no secrets.</li>
-            <li>No writes. Every tool only reads, and the Worker changes nothing.</li>
-            <li>
-              Not your conversation. Usage analytics record the tool name, its parameters, timing,
-              and errors, never your questions, conversation IDs, or the answers.
-            </li>
-          </ul>
         </section>
 
         <section class="mcp-section" aria-labelledby="mcp-source-heading">
@@ -204,11 +193,6 @@ const flow = [
             <li>
               <a class="text-link" href={`${repositoryUrl}/tree/main/mcp`}>
                 Worker source
-              </a>
-            </li>
-            <li>
-              <a class="text-link" href={`${repositoryUrl}/blob/main/docs/mcp.md`}>
-                Server design notes
               </a>
             </li>
           </ul>
@@ -377,13 +361,6 @@ const flow = [
     overflow-wrap: anywhere;
   }
 
-  .mcp-tool__description {
-    margin: 8px 0 0;
-    font-family: var(--font-text);
-    font-size: var(--text-xs);
-    line-height: 1.5;
-  }
-
   .mcp-flow {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -424,21 +401,6 @@ const flow = [
     font-family: var(--font-text);
     font-size: var(--text-xs);
     line-height: 1.45;
-  }
-
-  .mcp-subheading {
-    margin: 6px 0 0;
-    font-size: var(--text-md);
-  }
-
-  .mcp-never {
-    display: grid;
-    gap: 6px;
-    margin: 0;
-    padding-left: 1.2em;
-    font-family: var(--font-text);
-    font-size: var(--text-sm);
-    line-height: 1.5;
   }
 
   .mcp-links {

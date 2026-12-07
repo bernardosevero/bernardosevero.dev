@@ -93,7 +93,6 @@ test.describe('the guide while the server is advertised', () => {
     for (const [index, tool] of mcpToolSummaries.entries()) {
       await expect(tools.nth(index).getByRole('heading', { level: 3 })).toContainText(tool.name);
       await expect(tools.nth(index).getByRole('heading', { level: 3 })).toContainText(tool.title);
-      await expect(tools.nth(index)).toContainText(tool.description);
     }
   });
 
