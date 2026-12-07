@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import process from 'node:process';
 import AxeBuilder from '@axe-core/playwright';
 import { cvAsset } from '../src/config/cv';
+import { advertiseMcpServer } from '../src/config/mcp';
 
 const basePath = `${(process.env.BASE_PATH || '/').replace(/\/+$/, '')}/`;
 const siteURL = process.env.SITE_URL || 'https://bernardosevero.dev';
@@ -9,14 +10,17 @@ const siteURL = process.env.SITE_URL || 'https://bernardosevero.dev';
 const greeting = "Welcome, traveler! I'm Bernardo.";
 const intro = 'A product engineer from Brazil.';
 const prompt = 'Where would you like to go?';
-const choices = [
+const sectionChoices = [
   ['See my quests', 'projects/', 'Projects'],
   ['Read the blog', 'posts/', 'Blog'],
   ['Browse the library', 'reading/', 'Books'],
   ['Open my character sheet', 'about/', 'About'],
 ] as const;
+// The MCP guide choice shows only while the server is advertised.
+const mcpChoice = ['Ask your AI about me', 'mcp/', 'MCP'] as const;
+const choices = advertiseMcpServer ? [...sectionChoices, mcpChoice] : [...sectionChoices];
 
-test('Home greets with the dialogue and four base-aware choices', async ({ page }) => {
+test('Home greets with the dialogue and base-aware choices', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./');
   await expect(page).toHaveTitle('Bernardo Severo — Product Engineer');

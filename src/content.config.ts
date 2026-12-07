@@ -2,6 +2,7 @@ import { defineCollection } from 'astro:content';
 import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { profileLinkLabels, toolNames } from './config/profile';
+import { hasDistinctValues } from './utils/content';
 
 const date = z.coerce.date();
 
@@ -80,7 +81,8 @@ const bookReviews = defineCollection({
 });
 
 // Home choices may only point at public sections; the System specimen route stays out.
-const homeDestinations = ['projects', 'posts', 'books', 'about'] as const;
+// `mcp` is the MCP server guide, shown only while the server is advertised.
+const homeDestinations = ['projects', 'posts', 'books', 'about', 'mcp'] as const;
 
 const pages = defineCollection({
   loader: glob({ base: './src/content/pages', pattern: '**/*.md' }),
@@ -156,7 +158,10 @@ const pages = defineCollection({
             destination: z.enum(homeDestinations),
           }),
         )
-        .length(4),
+        .length(homeDestinations.length)
+        .refine((choices) => hasDistinctValues(choices.map(({ destination }) => destination)), {
+          message: 'Each home choice needs a different destination.',
+        }),
     });
 
     return z.discriminatedUnion('kind', [aboutSchema, homeSchema]);

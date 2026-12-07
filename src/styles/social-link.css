@@ -22,3 +22,20 @@
     inset 2px 2px var(--green-shade),
     0 1px var(--button-shadow);
 }
+
+/* A profile-row action with a visible label beside its icon (the CV's "Ask AI"). */
+.social-link--labelled {
+  width: auto;
+  grid-auto-flow: column;
+  gap: 8px;
+  padding-inline: 8px 14px;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.social-link--labelled:hover {
+  color: var(--green-dark);
+}

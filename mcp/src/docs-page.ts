@@ -13,6 +13,9 @@ function escapeHtml(text: string): string {
   return text.replace(/[&<>"']/g, (character) => htmlEntities[character] ?? character);
 }
 
+/** The site's guide to this server: what it offers and setup for every client. */
+export const siteGuideUrl = 'https://bernardosevero.dev/mcp/';
+
 /** True when a person opened the endpoint in a browser rather than an MCP client calling it. */
 export function wantsDocsPage(request: Request): boolean {
   return request.method === 'GET' && (request.headers.get('accept') ?? '').includes('text/html');
@@ -45,6 +48,7 @@ export function renderDocsPage(endpoint: string, tools: ToolSummary[]): Response
       li { margin: 0 0 1rem; }
       li p { margin: 0.2rem 0 0; }
       a { color: #24563e; }
+      .guide { margin: 1.5rem 0; padding: 0.8rem 1rem; background: #fbf0d0; border: 2px solid #24563e; font-weight: bold; }
     </style>
   </head>
   <body>
@@ -56,6 +60,7 @@ export function renderDocsPage(endpoint: string, tools: ToolSummary[]): Response
         posts, and reading list. Everything it returns is already published at
         <a href="https://bernardosevero.dev">bernardosevero.dev</a>.
       </p>
+      <p class="guide"><a href="${siteGuideUrl}">Full guide and setup for every agent</a></p>
 
       <h2>Connect</h2>
       <p>Server URL, with no account or key:</p>
@@ -77,6 +82,9 @@ export function renderDocsPage(endpoint: string, tools: ToolSummary[]): Response
     headers: {
       'content-type': 'text/html; charset=utf-8',
       'cache-control': 'public, max-age=300',
+      // The page has inline styles and no scripts, images, or frames.
+      'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'",
+      'x-content-type-options': 'nosniff',
     },
   });
 }

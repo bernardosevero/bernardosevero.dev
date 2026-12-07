@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import process from 'node:process';
 import { normalizeBasePath } from '../src/utils/paths';
-import { isVisibleContent } from '../src/utils/content';
+import { hasDistinctValues, isVisibleContent } from '../src/utils/content';
 import {
   companyMonogram,
   emphasisRuns,
@@ -245,4 +245,11 @@ test('the reading desk shows the current book and the two most recently finished
     ['reviewed', true],
   ]);
   expect(readingDesk([book('wish', 'wishlist')], new Set())).toEqual({ finished: [] });
+});
+
+// Bug: the home schema accepted five choices that repeated a destination.
+test('distinct values reject repeats', () => {
+  expect(hasDistinctValues(['projects', 'posts', 'books', 'about', 'mcp'])).toBe(true);
+  expect(hasDistinctValues(['projects', 'posts', 'books', 'about', 'about'])).toBe(false);
+  expect(hasDistinctValues([])).toBe(true);
 });

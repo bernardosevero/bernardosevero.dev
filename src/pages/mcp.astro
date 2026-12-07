@@ -1,0 +1,463 @@
+---
+import PortfolioPage from '../layouts/PortfolioPage.astro';
+import WoodFrame from '../components/WoodFrame.astro';
+import Ornament from '../components/Ornament.astro';
+import CopyCode from '../components/CopyCode.astro';
+import { advertiseMcpServer, mcpServer } from '../config/mcp';
+import { mcpClientSetups } from '../config/mcp-clients';
+import { mcpToolSummaries } from '../config/mcp-tools';
+import { basePath } from '../utils/paths';
+import { getNavigationItem } from '../config/navigation';
+import '../styles/portfolio.css';
+
+const repositoryUrl = 'https://github.com/bernardosevero/bernardosevero.dev';
+const clients = mcpClientSetups(mcpServer);
+
+const exampleQuestions = [
+  { question: 'Where has Bernardo worked, and what did he do there?', tools: ['get_profile'] },
+  { question: 'What has he built outside his jobs?', tools: ['get_projects'] },
+  { question: 'What is he reading right now?', tools: ['get_reading_list'] },
+  { question: 'Summarize his latest blog post.', tools: ['list_posts', 'get_post'] },
+  {
+    question: 'What did he think of the last book he reviewed?',
+    tools: ['get_reading_list', 'get_book_review'],
+  },
+];
+
+const toolNames = new Set(mcpToolSummaries.map(({ name }) => name));
+for (const { question, tools } of exampleQuestions) {
+  const unknown = tools.filter((tool) => !toolNames.has(tool));
+  if (unknown.length > 0) {
+    throw new Error(`Example question "${question}" names unknown tools: ${unknown.join(', ')}.`);
+  }
+}
+
+const flow = [
+  {
+    title: 'Content',
+    text: 'Posts, projects, books, and the CV live as Markdown and JSON in this site’s repository.',
+  },
+  {
+    title: 'Snapshot',
+    text: 'Each build writes the published entries to one static file under /api/v1/.',
+  },
+  {
+    title: 'Worker',
+    text: 'A Cloudflare Worker fetches that snapshot, caches it for about five minutes, and answers tool calls from it.',
+  },
+  {
+    title: 'Your agent',
+    text: 'Your AI client calls the Worker over Streamable HTTP and gets the facts with their page links.',
+  },
+];
+---
+
+<PortfolioPage
+  title="Ask your AI about me — Bernardo Severo"
+  description="Connect any AI agent to Bernardo Severo's read-only MCP server: the same public facts as this site, with no account or key."
+  mainClass="mcp-page"
+>
+  <WoodFrame class="portfolio-frame">
+    <header>
+      <p class="page-kicker">Summoning scroll</p>
+      <h1 class="page-title">Ask your AI</h1>
+      <p class="page-intro">Connect your AI agent to my MCP server and ask it about my work.</p>
+      <Ornament variant="divider" />
+    </header>
+
+    {advertiseMcpServer ? (
+      <div class="mcp-guide">
+        <section class="mcp-section" aria-labelledby="mcp-what-heading">
+          <h2 id="mcp-what-heading" class="page-heading">
+            What it is
+          </h2>
+          <p class="mcp-text">
+            A read-only{' '}
+            <a class="text-link" href="https://modelcontextprotocol.io">
+              Model Context Protocol
+            </a>{' '}
+            server that knows what this site knows: my profile and experience, projects, blog posts,
+            and reading list. It needs no account or key, and it can only read.
+          </p>
+          <CopyCode value={mcpServer.endpoint} label="server URL" />
+        </section>
+
+        <section class="mcp-section" aria-labelledby="mcp-try-heading">
+          <h2 id="mcp-try-heading" class="page-heading">
+            Try asking
+          </h2>
+          <p class="mcp-text">
+            Ask in your own words; your agent chooses the tools. Each question below names the tools
+            that answer it.
+          </p>
+          <ul class="mcp-questions">
+            {exampleQuestions.map(({ question, tools }) => (
+              <li class="parchment-card">
+                <q class="mcp-questions__question">{question}</q>
+                <span class="mcp-questions__tools">
+                  <span class="sr-only">Answered by </span>
+                  {tools.map((tool, index) => (
+                    <>
+                      {index > 0 && <span aria-hidden="true"> → </span>}
+                      {index > 0 && <span class="sr-only">, then </span>}
+                      <code>{tool}</code>
+                    </>
+                  ))}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section class="mcp-section" aria-labelledby="mcp-connect-heading">
+          <h2 id="mcp-connect-heading" class="page-heading">
+            Connect your agent
+          </h2>
+          <p class="mcp-text">
+            Every client uses the same address. Open yours below; they are listed alphabetically.
+          </p>
+          <div class="mcp-clients">
+            {clients.map((client) => (
+              <details class="parchment-card mcp-client" id={`client-${client.id}`}>
+                <summary class="mcp-client__summary">{client.name}</summary>
+                <div class="mcp-client__body">
+                  <ol class="mcp-client__steps">
+                    {client.steps.map((step) => (
+                      <li>{step}</li>
+                    ))}
+                  </ol>
+                  {client.snippets.map((snippet) => (
+                    <div class="mcp-client__snippet">
+                      <p class="mcp-client__label">{snippet.label}</p>
+                      <CopyCode
+                        value={snippet.value}
+                        label={`${client.name} ${snippet.label}`}
+                        multiline={snippet.multiline}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        <section class="mcp-section" aria-labelledby="mcp-tools-heading">
+          <h2 id="mcp-tools-heading" class="page-heading">
+            Tools
+          </h2>
+          <p class="mcp-text">{mcpToolSummaries.length} tools, all read-only.</p>
+          <ul class="mcp-tools">
+            {mcpToolSummaries.map((tool) => (
+              <li class="parchment-card mcp-tool">
+                <h3 class="mcp-tool__name">
+                  <code>{tool.name}</code>
+                  <span class="mcp-tool__title">{tool.title}</span>
+                </h3>
+                <p class="mcp-tool__description">{tool.description}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section class="mcp-section" aria-labelledby="mcp-how-heading">
+          <h2 id="mcp-how-heading" class="page-heading">
+            How it works
+          </h2>
+          <ol class="mcp-flow">
+            {flow.map((step) => (
+              <li class="mcp-flow__step">
+                <h3 class="mcp-flow__title">{step.title}</h3>
+                <p class="mcp-flow__text">{step.text}</p>
+              </li>
+            ))}
+          </ol>
+          <p class="mcp-text">
+            The snapshot is public:{' '}
+            <a class="text-link" href={`${basePath}api/v1/content.json`}>
+              read it yourself
+            </a>
+            .
+          </p>
+          <h3 class="mcp-subheading">What it never stores or exposes</h3>
+          <ul class="mcp-never">
+            <li>No drafts, and no field the site does not already publish.</li>
+            <li>No email address, account, or key. The Worker holds no secrets.</li>
+            <li>No writes. Every tool only reads, and the Worker changes nothing.</li>
+            <li>
+              Not your conversation. Usage analytics record the tool name, its parameters, timing,
+              and errors, never your questions, conversation IDs, or the answers.
+            </li>
+          </ul>
+        </section>
+
+        <section class="mcp-section" aria-labelledby="mcp-source-heading">
+          <h2 id="mcp-source-heading" class="page-heading">
+            Source
+          </h2>
+          <ul class="mcp-links">
+            <li>
+              <a class="text-link" href={repositoryUrl}>
+                Site and server repository
+              </a>
+            </li>
+            <li>
+              <a class="text-link" href={`${repositoryUrl}/tree/main/mcp`}>
+                Worker source
+              </a>
+            </li>
+            <li>
+              <a class="text-link" href={`${repositoryUrl}/blob/main/docs/mcp.md`}>
+                Server design notes
+              </a>
+            </li>
+          </ul>
+        </section>
+      </div>
+    ) : (
+      <p class="mcp-text mcp-offline">
+        The MCP server is offline for now. Everything it would tell your agent is on this site:
+        start with{' '}
+        <a class="text-link" href={`${basePath}${getNavigationItem('about').path}`}>
+          my CV
+        </a>
+        .
+      </p>
+    )}
+  </WoodFrame>
+</PortfolioPage>
+
+<style>
+  .mcp-guide {
+    display: grid;
+    gap: 40px;
+    max-width: 880px;
+    margin-inline: auto;
+  }
+
+  .mcp-section {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .mcp-section .page-heading {
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--ornament);
+  }
+
+  .mcp-text {
+    margin: 0;
+    font-family: var(--font-text);
+    font-size: var(--text-sm);
+    line-height: 1.55;
+  }
+
+  .mcp-guide code {
+    font-family: var(--font-body);
+  }
+
+  .mcp-questions,
+  .mcp-tools,
+  .mcp-links {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .mcp-questions li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 16px;
+    padding: 10px 14px;
+  }
+
+  .mcp-questions__question {
+    font-family: var(--font-text);
+    font-size: var(--text-sm);
+    font-style: italic;
+  }
+
+  .mcp-questions__tools {
+    color: var(--ink-soft);
+    font-size: var(--text-sm);
+  }
+
+  .mcp-clients {
+    display: grid;
+    gap: 8px;
+  }
+
+  .mcp-client__summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 6px 14px;
+    font-family: var(--font-heading);
+    font-size: var(--text-sm);
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .mcp-client__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .mcp-client__summary::before {
+    content: '▶' / '';
+    color: var(--wood);
+    font-size: var(--text-2xs);
+  }
+
+  .mcp-client[open] > .mcp-client__summary::before {
+    content: '▼' / '';
+  }
+
+  .mcp-client__summary:hover {
+    color: var(--green-dark);
+  }
+
+  .mcp-client[open] > .mcp-client__summary {
+    border-bottom: 2px dashed var(--parchment-edge);
+  }
+
+  .mcp-client__body {
+    display: grid;
+    gap: 12px;
+    padding: 12px 14px 16px;
+  }
+
+  .mcp-client__steps {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding-left: 1.4em;
+    font-family: var(--font-text);
+    font-size: var(--text-xs);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .mcp-client__snippet {
+    display: grid;
+    gap: 4px;
+  }
+
+  .mcp-client__label {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: var(--text-xs);
+  }
+
+  .mcp-tools {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: 12px;
+  }
+
+  .mcp-tool {
+    padding: 12px 14px;
+  }
+
+  .mcp-tool__name {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: 1.2;
+  }
+
+  .mcp-tool__name code {
+    color: var(--green-dark);
+    font-size: var(--text-md);
+    overflow-wrap: anywhere;
+  }
+
+  .mcp-tool__description {
+    margin: 8px 0 0;
+    font-family: var(--font-text);
+    font-size: var(--text-xs);
+    line-height: 1.5;
+  }
+
+  .mcp-flow {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 28px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .mcp-flow__step {
+    position: relative;
+    padding: 12px;
+    border: 2px solid var(--wood-dark);
+    background: var(--parchment-light);
+    box-shadow: 0 3px var(--ornament);
+  }
+
+  .mcp-flow__step + .mcp-flow__step::before {
+    position: absolute;
+    top: 50%;
+    left: -24px;
+    width: 20px;
+    height: 16px;
+    background: var(--wood);
+    clip-path: polygon(0 30%, 55% 30%, 55% 0, 100% 50%, 55% 100%, 55% 70%, 0 70%);
+    content: '';
+    translate: 0 -50%;
+  }
+
+  .mcp-flow__title {
+    margin: 0;
+    font-size: var(--text-sm);
+    text-transform: uppercase;
+  }
+
+  .mcp-flow__text {
+    margin: 6px 0 0;
+    font-family: var(--font-text);
+    font-size: var(--text-xs);
+    line-height: 1.45;
+  }
+
+  .mcp-subheading {
+    margin: 6px 0 0;
+    font-size: var(--text-md);
+  }
+
+  .mcp-never {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding-left: 1.2em;
+    font-family: var(--font-text);
+    font-size: var(--text-sm);
+    line-height: 1.5;
+  }
+
+  .mcp-links {
+    font-size: var(--text-md);
+  }
+
+  @media (width <= 900px) {
+    .mcp-flow {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+    }
+
+    .mcp-flow__step + .mcp-flow__step::before {
+      top: -22px;
+      left: 50%;
+      width: 16px;
+      height: 20px;
+      clip-path: polygon(30% 0, 70% 0, 70% 55%, 100% 55%, 50% 100%, 0 55%, 30% 55%);
+      translate: -50% 0;
+    }
+  }
+</style>

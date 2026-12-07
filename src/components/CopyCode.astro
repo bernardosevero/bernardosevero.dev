@@ -1,0 +1,120 @@
+---
+interface Props {
+  value: string;
+  label: string;
+  multiline?: boolean;
+}
+
+const { value, label, multiline = false } = Astro.props;
+---
+
+<div
+  class:list={['copy-code', { 'copy-code--block': multiline }]}
+  data-copy-code
+  data-copy-text={value}
+>
+  {multiline ? (
+    <pre class="copy-code__value"><code>{value}</code></pre>
+  ) : (
+    <code class="copy-code__value">{value}</code>
+  )}
+  <span class="copy-code__controls">
+    <button class="copy-code__button" type="button" data-copy-button hidden>
+      Copy<span class="sr-only"> {label}</span>
+    </button>
+    <span class="copy-code__status" role="status" data-copy-status></span>
+  </span>
+</div>
+
+<script>
+  import { enhanceCopyCodes } from '../scripts/copy-code';
+
+  enhanceCopyCodes();
+</script>
+
+<style>
+  .copy-code {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    min-width: 0;
+  }
+
+  .copy-code__value {
+    flex: 1 1 16ch;
+    min-width: 0;
+    margin: 0;
+    padding: 6px 8px;
+    border: 2px solid var(--parchment-edge);
+    background: var(--parchment-light);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+
+    /* One click selects the whole value, so copying works without JavaScript. */
+    user-select: all;
+  }
+
+  .copy-code--block {
+    align-items: flex-start;
+  }
+
+  .copy-code--block .copy-code__value {
+    flex-basis: 100%;
+    white-space: pre-wrap;
+  }
+
+  .copy-code--block .copy-code__value code {
+    font: inherit;
+  }
+
+  .copy-code__controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .copy-code__button {
+    min-width: 44px;
+    min-height: 36px;
+    padding: 2px 12px;
+    border: 2px solid var(--green-dark);
+    border-radius: 3px;
+    background: var(--green-shade);
+    box-shadow:
+      inset 0 2px var(--green-highlight),
+      0 2px var(--button-shadow);
+    color: var(--on-green);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    line-height: 1;
+    text-shadow: 1px 1px var(--green-dark);
+    cursor: pointer;
+  }
+
+  .copy-code__button:hover {
+    background: var(--green-dark);
+  }
+
+  .copy-code__button:active {
+    translate: 0 2px;
+    box-shadow:
+      inset 0 2px var(--green-dark),
+      0 0 var(--button-shadow);
+  }
+
+  @media print {
+    .copy-code__controls {
+      display: none;
+    }
+  }
+
+  .copy-code__status {
+    color: var(--green-dark);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+  }
+</style>

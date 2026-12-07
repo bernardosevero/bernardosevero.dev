@@ -16,6 +16,7 @@ import ChapterBar from '../components/ChapterBar.astro';
 import type { OutlineSection } from '../utils/outline';
 import CvExperience from '../components/CvExperience.astro';
 import McpConnect from '../components/McpConnect.astro';
+import CopyCode from '../components/CopyCode.astro';
 import HomeDialogue from '../components/HomeDialogue.astro';
 import NoticeNote from '../components/NoticeNote.astro';
 import '../styles/portfolio.css';
@@ -167,6 +168,7 @@ const specimenCoverUrl = 'https://images1.penguinrandomhouse.com/cover/978024161
                 <PixelIcon name="book" />
                 <PixelIcon name="cap" />
                 <PixelIcon name="pin" />
+                <PixelIcon name="oracle" />
               </div>
               <p>
                 Tool marks keep their distinct colors. Section artwork shares walnut outlines,
@@ -197,10 +199,15 @@ const specimenCoverUrl = 'https://images1.penguinrandomhouse.com/cover/978024161
                   <PixelIcon name="github" size={31} />
                 </a>
                 {cvAsset ? <CvDownloadLink /> : <PixelIcon name="download" />}
+                <a class="social-link social-link--labelled" href={`${base}system/`}>
+                  <PixelIcon name="oracle" size={31} />
+                  Ask AI
+                </a>
               </div>
               <p>
-                LinkedIn, GitHub, and CV download share the profile-link styles. Tab to inspect
-                focus; hover and press to inspect interaction states.
+                LinkedIn, GitHub, and CV download share the profile-link styles. The labelled
+                variant adds visible text beside its icon, as the CV's Ask AI link does. Tab to
+                inspect focus; hover and press to inspect interaction states.
               </p>
               {!cvAsset && (
                 <p>
@@ -357,12 +364,42 @@ const specimenCoverUrl = 'https://images1.penguinrandomhouse.com/cover/978024161
                 highlights with bold metrics, and soft tech chips.
               </p>
             </article>
-            <article>
-              <McpConnect name="example" endpoint="https://mcp.example.dev/mcp" headingLevel={3} />
+            <article class="mcp-connect-specimen">
+              <h3>MCP connect</h3>
+              <McpConnect endpoint="https://mcp.example.dev/mcp" />
               <p>
-                The CV sidebar's invitation to connect an AI assistant, shown with a placeholder
-                address. It appears on the CV page only while the server is advertised, and never in
-                print.
+                The CV ribbon under the name: one sentence, the server URL with a copy button, and a
+                link to the MCP guide, shown with a placeholder address. It appears on the CV page
+                only while the server is advertised, and never in print.
+              </p>
+            </article>
+            <article class="text-link-specimen" id="text-link-specimen">
+              <h3>Text link and parchment card</h3>
+              <p class="parchment-card">
+                A{' '}
+                <a class="text-link" href="#text-link-specimen">
+                  text link
+                </a>{' '}
+                on a light parchment card.
+              </p>
+              <p>
+                Running-text links outside <code>.prose</code>, and the panel for list rows, tool
+                cards, and disclosures.
+              </p>
+            </article>
+            <article class="copy-code-specimen">
+              <h3>Copy code</h3>
+              <CopyCode value="https://mcp.example.dev/mcp" label="example URL" />
+              <CopyCode
+                value={
+                  '{\n  "mcpServers": {\n    "example": { "url": "https://mcp.example.dev/mcp" }\n  }\n}'
+                }
+                label="example configuration"
+                multiline
+              />
+              <p>
+                A value to copy: selectable text without JavaScript; with it, a Copy button whose
+                status line announces Copied.
               </p>
             </article>
             <article>

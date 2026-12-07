@@ -12,7 +12,8 @@ interface Props {
     | 'cloud'
     | 'download'
     | 'pin'
-    | 'cap';
+    | 'cap'
+    | 'oracle';
   size?: number;
 }
 
@@ -49,6 +50,15 @@ const { name, size = 28 } = Astro.props;
         <path fill="#80502b" d="M15 6h2l10 4-10 4h-2L5 10Z" />
         <path fill="#352014" d="M7 14l8 4h2l8-4v8l-4 4H11l-4-4Z" />
         <path fill="#d8af61" d="M27 12h2v12h-2Z" />
+      </>
+    )}
+    {name === 'oracle' && (
+      <>
+        <path fill="#2e704d" stroke="#352014" stroke-width="2" d="M12 3h8l5 5v8l-5 5h-8l-5-5V8Z" />
+        <path fill="#5fae7b" d="M12 6h5l-6 6v4l-2-2V9Z" />
+        <path fill="#f8d77f" d="M18 7h2v2h-2Zm-4 4h2v2h-2Z" />
+        <path fill="#80502b" stroke="#352014" stroke-width="2" d="M9 22h14l3 7H6Z" />
+        <path fill="none" stroke="#d8af61" stroke-width="2" d="M10 25h12" />
       </>
     )}
     {name === 'briefcase' && (

@@ -54,6 +54,14 @@
   font-size: var(--text-md);
 }
 
+/* The MCP invitation is a ribbon across the whole header, under the name row: one
+   line where the sheet is wide enough, wrapping on narrow screens. */
+.cv-mcp-ribbon {
+  grid-column: 1 / -1;
+  padding-top: 12px;
+  border-top: 2px dashed var(--parchment-edge);
+}
+
 .cv-actions {
   display: grid;
   justify-items: end;
@@ -62,6 +70,7 @@
 
 .cv-profiles {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
 }
 

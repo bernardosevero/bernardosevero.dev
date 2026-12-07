@@ -53,6 +53,7 @@ for (const width of [320, 390, 760, 1024, 1586]) {
       'reading/',
       'posts/i-kept-forgetting-leetcode-problems-so-i-built-a-spaced-repetition-trainer/',
       'reading/fyodor-dostoevsky-white-nights/',
+      'mcp/',
     ]) {
       // Reading covers are remote and must not delay checks of the local page chrome.
       await page.goto(`./${route}`, { waitUntil: 'domcontentloaded' });
@@ -169,7 +170,11 @@ for (const width of [320, 390, 760, 1024, 1586]) {
     const cvSpecimen = page
       .locator('.component-grid > article')
       .filter({ has: page.getByRole('heading', { name: 'CTA icons', exact: true }) });
-    await expect(cvSpecimen.locator('.pixel-icon')).toHaveCount(3);
+    await expect(cvSpecimen.locator('.pixel-icon')).toHaveCount(4);
+    // The labelled profile-row variant keeps the shared 48px height and shows its text.
+    const labelledLink = cvSpecimen.locator('.social-link--labelled');
+    await expect(labelledLink).toHaveText('Ask AI');
+    expect((await labelledLink.boundingBox())?.height).toBe(48);
     await expect(
       cvSpecimen.getByRole('link', { name: 'LinkedIn (opens in a new tab)' }),
     ).toHaveAttribute('href', 'https://www.linkedin.com/in/bernardosevero/');
@@ -182,6 +187,11 @@ for (const width of [320, 390, 760, 1024, 1586]) {
     await expect(page.locator('.book-tile-specimens .codex-tile[aria-current="true"]')).toHaveCount(
       1,
     );
+    // Copy-code specimens: an inline value and a multi-line block, each with a status region.
+    await expect(page.locator('.copy-code-specimen .copy-code')).toHaveCount(2);
+    await expect(page.locator('.copy-code-specimen [role="status"]')).toHaveCount(2);
+    await expect(page.locator('.mcp-connect-specimen .mcp-connect .copy-code')).toHaveCount(1);
+    await expect(page.locator('.text-link-specimen .parchment-card .text-link')).toHaveCount(1);
     const typeScale = page.getByRole('list', { name: 'Font-size tokens' });
     const sampleSizes = await typeScale
       .locator('.type-scale-sample')

@@ -44,7 +44,8 @@
     font-weight: 700;
   }
   button:focus-visible,
-  a:focus-visible {
+  a:focus-visible,
+  summary:focus-visible {
     outline: 3px solid var(--gold);
     outline-offset: 6px;
   }
@@ -367,6 +368,20 @@
     background: var(--ornament);
     transform: rotate(45deg);
   }
+  .text-link {
+    color: var(--green-dark);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  .text-link:hover {
+    color: var(--wood-dark);
+  }
+
+  .parchment-card {
+    border: 2px solid var(--parchment-edge);
+    background: var(--parchment-light);
+  }
+
   .prose :where(a) {
     color: var(--green-dark);
     text-decoration-thickness: 2px;
