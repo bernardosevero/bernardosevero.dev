@@ -22,7 +22,7 @@ function json(value: unknown): string {
   return JSON.stringify(value, null, 2);
 }
 
-// Pinned so every launch runs the same reviewed release rather than whatever npm serves.
+// Pinned so every launch runs the same release rather than whatever npm serves latest.
 const mcpRemotePackage = 'mcp-remote@0.18.0';
 
 function serverUrl(value: string): McpClientSnippet {
