@@ -23,7 +23,7 @@
     0 1px var(--button-shadow);
 }
 
-/* A profile-row action with a visible label beside its icon (the CV's "Ask my AI"). */
+/* A profile-row action with a visible label beside its icon (the CV's "Ask AI"). */
 .social-link--labelled {
   width: auto;
   grid-auto-flow: column;

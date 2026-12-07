@@ -1,10 +1,6 @@
 import type { McpServer } from './mcp';
 
-// Setup instructions for each MCP client on the /mcp/ guide. Each entry follows that
-// client's own documentation; check it there before changing a command or file shape.
-
 export interface McpClientSnippet {
-  /** What the snippet is, shown above it and read after "Copy", e.g. `Command`. */
   label: string;
   value: string;
   multiline: boolean;
@@ -13,7 +9,6 @@ export interface McpClientSnippet {
 export interface McpClientSetup {
   id: string;
   name: string;
-  /** Plain-text steps, in order. */
   steps: string[];
   snippets: McpClientSnippet[];
 }
@@ -37,10 +32,6 @@ function file(label: string, value: string): McpClientSnippet {
   return { label, value, multiline: true };
 }
 
-/**
- * Named clients in alphabetical order, so none is ranked above another, then the
- * generic fallback.
- */
 export function mcpClientSetups({ name, endpoint }: McpServer): McpClientSetup[] {
   return [
     {

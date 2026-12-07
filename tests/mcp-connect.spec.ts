@@ -153,7 +153,7 @@ test('the CV page advertises the server only while the switch is on', async ({ p
   const ribbon = page.locator('.cv-header .mcp-connect');
   const contactLink = page
     .getByRole('navigation', { name: /Professional profiles/ })
-    .getByRole('link', { name: 'Ask my AI' });
+    .getByRole('link', { name: 'Ask AI' });
 
   if (!advertiseMcpServer) {
     await expect(ribbon).toHaveCount(0);

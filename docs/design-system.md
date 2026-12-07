@@ -164,7 +164,7 @@ Reading uses the same `SiteNavigation` bar demonstrated on `/system/`: green act
 
 Production content pages use the shared navigation for page switching; redundant return links are not rendered. `/system/` retains a return link as a documentation-page escape hatch and specimen.
 
-`PixelIcon.astro` contains multicolor SVG artwork for CV section headings, tool tiles, and professional profile links. Tool marks retain recognizable colors; the briefcase, star, wrench, book, and graduation cap share dark walnut outlines, bronze shading, and gold highlights drawn from the About reference. The walnut `pin` marks a location in metadata lines. The AWS illustration is a cloud symbol with an orange smile, not an official logo. Artwork is independent of CSS geometry; CSS controls its size and surrounding tile. Decorative instances are hidden from assistive technology; icon-only controls must provide an accessible name and a visible tooltip or nearby label. The walnut-and-green `oracle` crystal ball marks the CV's Ask my AI link. The live inventory shows both icon families.
+`PixelIcon.astro` contains multicolor SVG artwork for CV section headings, tool tiles, and professional profile links. Tool marks retain recognizable colors; the briefcase, star, wrench, book, and graduation cap share dark walnut outlines, bronze shading, and gold highlights drawn from the About reference. The walnut `pin` marks a location in metadata lines. The AWS illustration is a cloud symbol with an orange smile, not an official logo. Artwork is independent of CSS geometry; CSS controls its size and surrounding tile. Decorative instances are hidden from assistive technology; icon-only controls must provide an accessible name and a visible tooltip or nearby label. The walnut-and-green `oracle` crystal ball marks the CV's Ask AI link. The live inventory shows both icon families.
 
 ### Text link and parchment card
 
@@ -172,7 +172,7 @@ Production content pages use the shared navigation for page switching; redundant
 
 ### Labelled profile link
 
-`.social-link--labelled` in `src/styles/social-link.css` widens the square profile action to fit visible text beside its icon (body pixel font at `--text-md`), keeping the 48px height and interaction states. The CV contact row uses it for `Ask my AI`, which links to `/mcp/` while the server is advertised. `/system/` shows it in the CTA icons specimen.
+`.social-link--labelled` in `src/styles/social-link.css` widens the square profile action to fit visible text beside its icon (body pixel font at `--text-md`), keeping the 48px height and interaction states. The CV contact row uses it for `Ask AI`, which links to `/mcp/` while the server is advertised. `/system/` shows it in the CTA icons specimen.
 
 ### CV download
 
@@ -225,11 +225,11 @@ The four notes on Home read visible entries at build time through the pure selec
 
 ### CV page
 
-`/about/` renders `src/layouts/CvSheet.astro`, with route styles in `src/styles/cv.css`. One parchment `WoodFrame` holds a header (portrait, kicker, name as the only `h1`, class line, pinned location and focus, then the CV button and profile links in a `Professional profiles and CV` navigation, plus the labelled `Ask my AI` link and a full-width `McpConnect` ribbon under the name row while the server is advertised), a Summary, and two columns: Experience, Education, and Side quests in the main column; Skills, Character stats, and Daily tools in the sidebar. The sidebar follows the main column at `<= 900px`.
+`/about/` renders `src/layouts/CvSheet.astro`, with route styles in `src/styles/cv.css`. One parchment `WoodFrame` holds a header (portrait, kicker, name as the only `h1`, class line, pinned location and focus, then the CV button and profile links in a `Professional profiles and CV` navigation, plus the labelled `Ask AI` link and a full-width `McpConnect` ribbon under the name row while the server is advertised), a Summary, and two columns: Experience, Education, and Side quests in the main column; Skills, Character stats, and Daily tools in the sidebar. The sidebar follows the main column at `<= 900px`.
 
 `CvExperience.astro` renders one role as an `article`: company tile, company name (`h3`), role with optional employment, period and location, an italic description, diamond highlights, and soft tech chips labelled `Tech used at <company>`. `Emphasis.astro` renders content text through `emphasisRuns`, so `**bold**` markers become `<strong>` without `set:html`. Side quests list visible projects in Projects order; a title links to its main destination only when that host is verified by `src/utils/project-links.ts`, which `ProjectCard` also uses.
 
-The print stylesheet in `cv.css` hides navigation, the footer, the actions, the stats and tools boxes, and the All projects link (the MCP ribbon hides itself, and the Ask my AI link leaves with the actions); removes wood, parchment, and shadows; prints black on white; and keeps each role on one page (`break-inside: avoid`).
+The print stylesheet in `cv.css` hides navigation, the footer, the actions, the stats and tools boxes, and the All projects link (the MCP ribbon hides itself, and the Ask AI link leaves with the actions); removes wood, parchment, and shadows; prints black on white; and keeps each role on one page (`break-inside: avoid`).
 
 ### Tags and status labels
 

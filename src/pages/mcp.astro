@@ -13,7 +13,6 @@ import '../styles/portfolio.css';
 const repositoryUrl = 'https://github.com/bernardosevero/bernardosevero.dev';
 const clients = mcpClientSetups(mcpServer);
 
-// Each question names the tools an agent needs to answer it, in call order.
 const exampleQuestions = [
   { question: 'Where has Bernardo worked, and what did he do there?', tools: ['get_profile'] },
   { question: 'What has he built outside his jobs?', tools: ['get_projects'] },
@@ -25,7 +24,6 @@ const exampleQuestions = [
   },
 ];
 
-// A renamed or removed tool must not leave a stale name on the page.
 const toolNames = new Set(mcpToolSummaries.map(({ name }) => name));
 for (const { question, tools } of exampleQuestions) {
   const unknown = tools.filter((tool) => !toolNames.has(tool));
@@ -67,8 +65,6 @@ const flow = [
       <Ornament variant="divider" />
     </header>
 
-    {/* While the server is not advertised it may be offline, so the guide says so
-        instead of offering setup that would fail. */}
     {advertiseMcpServer ? (
       <div class="mcp-guide">
         <section class="mcp-section" aria-labelledby="mcp-what-heading">
@@ -312,7 +308,6 @@ const flow = [
     display: none;
   }
 
-  /* The glyph shows open or closed by shape, not only by the border. */
   .mcp-client__summary::before {
     content: '▶' / '';
     color: var(--wood);
@@ -345,8 +340,6 @@ const flow = [
     font-family: var(--font-text);
     font-size: var(--text-xs);
     line-height: 1.5;
-
-    /* Steps name long file paths such as ~/.codeium/windsurf/mcp_config.json. */
     overflow-wrap: anywhere;
   }
 
@@ -391,8 +384,6 @@ const flow = [
     line-height: 1.5;
   }
 
-  /* The flow reads left to right on wide screens and top to bottom on narrow ones; the
-     arrows are decoration, the ordered list carries the sequence. */
   .mcp-flow {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));

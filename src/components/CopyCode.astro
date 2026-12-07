@@ -1,9 +1,7 @@
 ---
 interface Props {
   value: string;
-  /** What is copied, read after "Copy" by assistive technology, e.g. `server URL`. */
   label: string;
-  /** Multi-line values (configuration files) keep their line breaks in a block. */
   multiline?: boolean;
 }
 
@@ -54,8 +52,6 @@ const { value, label, multiline = false } = Astro.props;
     font-family: var(--font-body);
     font-size: var(--text-sm);
     line-height: 1.2;
-
-    /* Long URLs and commands wrap inside narrow containers instead of scrolling. */
     overflow-wrap: anywhere;
 
     /* One click selects the whole value, so copying works without JavaScript. */
@@ -66,7 +62,6 @@ const { value, label, multiline = false } = Astro.props;
     align-items: flex-start;
   }
 
-  /* Configuration keeps its indentation; long lines wrap instead of scrolling. */
   .copy-code--block .copy-code__value {
     flex-basis: 100%;
     white-space: pre-wrap;
@@ -88,7 +83,6 @@ const { value, label, multiline = false } = Astro.props;
     padding: 2px 12px;
     border: 2px solid var(--green-dark);
     border-radius: 3px;
-    /* --on-green text at --text-sm needs 4.5:1; --green-shade gives about 5.2:1. */
     background: var(--green-shade);
     box-shadow:
       inset 0 2px var(--green-highlight),

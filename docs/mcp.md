@@ -65,7 +65,7 @@ The site's `/mcp/` route (`src/pages/mcp.astro`) is the full guide: what the ser
 Three entry points lead to `/mcp/`, all rendered only while `advertiseMcpServer` in `src/config/mcp.ts` is `true`:
 
 - **CV ribbon:** the compact `McpConnect` line across the CV header, under the name row.
-- **CV contact row:** an "Ask my AI" link beside the profile links.
+- **CV contact row:** an "Ask AI" link beside the profile links.
 - **Home dialogue:** the "Ask your AI about me" choice (destination `mcp` in `src/content/pages/home.md`), filtered out in `src/pages/index.astro` when the switch is off.
 
 The switch is on now that the Worker answers at the endpoint; set it to `false` if the Worker goes offline, and every entry point hides together. The `/mcp/` route itself is still built and is not in `SiteNavigation`, which keeps its five sections; while the switch is off it shows only an offline notice that points to the CV, with no setup or server URL. The home schema requires one choice per destination.

@@ -1,13 +1,7 @@
-// Progressive enhancement for CopyCode.astro. Without this script the value stays
-// selectable text and the Copy button stays hidden.
-
 const COPIED_MESSAGE = 'Copied';
 const FAILED_MESSAGE = 'Copy failed. Select the text to copy it.';
-// Long enough to read the confirmation; the live region has already announced it.
 const STATUS_CLEAR_DELAY_MS = 2400;
 
-// CopyCode.astro renders this markup. Failing before any enhancement leaves the
-// button hidden and the value selectable instead of a button that does nothing.
 function requireElement(root: ParentNode, selector: string): HTMLElement {
   const element = root.querySelector<HTMLElement>(selector);
   if (!element) throw new Error(`Copy code markup is missing ${selector}.`);
@@ -32,13 +26,11 @@ function enhanceCopyCode(root: HTMLElement): void {
   };
 
   button.addEventListener('click', () => {
-    // The attribute holds the exact value; the rendered text may carry template whitespace.
     const value = root.dataset.copyText;
     if (value === undefined) throw new Error('Copy code markup is missing data-copy-text.');
     navigator.clipboard.writeText(value).then(
       () => announce(COPIED_MESSAGE),
       (error: unknown) => {
-        // The visitor can still select the text by hand; the failure stays visible.
         announce(FAILED_MESSAGE);
         console.error('Copying to the clipboard failed.', error);
       },

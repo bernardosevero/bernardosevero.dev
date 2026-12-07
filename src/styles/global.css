@@ -368,7 +368,6 @@
     background: var(--ornament);
     transform: rotate(45deg);
   }
-  /* A link in running text outside .prose, such as the MCP guide and the CV ribbon. */
   .text-link {
     color: var(--green-dark);
     text-decoration-thickness: 2px;
@@ -378,7 +377,6 @@
     color: var(--wood-dark);
   }
 
-  /* A light parchment panel inside a parchment frame: list rows, tool cards, disclosures. */
   .parchment-card {
     border: 2px solid var(--parchment-edge);
     background: var(--parchment-light);
