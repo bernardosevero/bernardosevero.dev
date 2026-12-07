@@ -15,22 +15,27 @@ function requireElement(root: ParentNode, selector: string): HTMLElement {
 }
 
 function enhanceCopyCode(root: HTMLElement): void {
-  const value = requireElement(root, '[data-copy-value]');
   const button = requireElement(root, '[data-copy-button]');
   const status = requireElement(root, '[data-copy-status]');
   let clearTimer: number | undefined;
 
   const announce = (message: string) => {
     window.clearTimeout(clearTimer);
-    status.textContent = message;
-    clearTimer = window.setTimeout(() => {
-      status.textContent = '';
-    }, STATUS_CLEAR_DELAY_MS);
+    // Emptying first makes a repeated identical message a change screen readers announce.
+    status.textContent = '';
+    window.requestAnimationFrame(() => {
+      status.textContent = message;
+      clearTimer = window.setTimeout(() => {
+        status.textContent = '';
+      }, STATUS_CLEAR_DELAY_MS);
+    });
   };
 
   button.addEventListener('click', () => {
-    // Trimmed because template formatting can leave whitespace around the value.
-    navigator.clipboard.writeText((value.textContent ?? '').trim()).then(
+    // The attribute holds the exact value; the rendered text may carry template whitespace.
+    const value = root.dataset.copyText;
+    if (value === undefined) throw new Error('Copy code markup is missing data-copy-text.');
+    navigator.clipboard.writeText(value).then(
       () => announce(COPIED_MESSAGE),
       (error: unknown) => {
         // The visitor can still select the text by hand; the failure stays visible.

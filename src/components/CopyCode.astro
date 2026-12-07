@@ -5,19 +5,20 @@ interface Props {
   label: string;
   /** Multi-line values (configuration files) keep their line breaks in a block. */
   multiline?: boolean;
-  class?: string;
 }
 
-const { value, label, multiline = false, class: className } = Astro.props;
+const { value, label, multiline = false } = Astro.props;
 ---
 
-<div class:list={['copy-code', { 'copy-code--block': multiline }, className]} data-copy-code>
+<div
+  class:list={['copy-code', { 'copy-code--block': multiline }]}
+  data-copy-code
+  data-copy-text={value}
+>
   {multiline ? (
-    <pre class="copy-code__value"><code data-copy-value>{value}</code></pre>
+    <pre class="copy-code__value"><code>{value}</code></pre>
   ) : (
-    <code class="copy-code__value" data-copy-value>
-      {value}
-    </code>
+    <code class="copy-code__value">{value}</code>
   )}
   <span class="copy-code__controls">
     <button class="copy-code__button" type="button" data-copy-button hidden>
@@ -87,7 +88,8 @@ const { value, label, multiline = false, class: className } = Astro.props;
     padding: 2px 12px;
     border: 2px solid var(--green-dark);
     border-radius: 3px;
-    background: linear-gradient(#519f6e, #419164);
+    /* --on-green text at --text-sm needs 4.5:1; --green-shade gives about 5.2:1. */
+    background: var(--green-shade);
     box-shadow:
       inset 0 2px var(--green-highlight),
       0 2px var(--button-shadow);
@@ -95,19 +97,25 @@ const { value, label, multiline = false, class: className } = Astro.props;
     font-family: var(--font-body);
     font-size: var(--text-sm);
     line-height: 1;
-    text-shadow: 1px 1px #193e2b;
+    text-shadow: 1px 1px var(--green-dark);
     cursor: pointer;
   }
 
   .copy-code__button:hover {
-    background: linear-gradient(#65ad77, #4b9866);
+    background: var(--green-dark);
   }
 
   .copy-code__button:active {
     translate: 0 2px;
     box-shadow:
-      inset 0 2px #306545,
+      inset 0 2px var(--green-dark),
       0 0 var(--button-shadow);
+  }
+
+  @media print {
+    .copy-code__controls {
+      display: none;
+    }
   }
 
   .copy-code__status {

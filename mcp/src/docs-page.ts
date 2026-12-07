@@ -82,6 +82,9 @@ export function renderDocsPage(endpoint: string, tools: ToolSummary[]): Response
     headers: {
       'content-type': 'text/html; charset=utf-8',
       'cache-control': 'public, max-age=300',
+      // The page has inline styles and no scripts, images, or frames.
+      'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'",
+      'x-content-type-options': 'nosniff',
     },
   });
 }

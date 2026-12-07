@@ -13,8 +13,10 @@ const { endpoint, class: className } = Astro.props;
 
 <div class:list={['mcp-connect', className]}>
   <span class="mcp-connect__pitch">Ask your AI about me through my read-only MCP server:</span>
-  <CopyCode class="mcp-connect__address" value={endpoint} label="MCP server URL" />
-  <a class="mcp-connect__guide" href={`${basePath}${mcpGuide.path}`}>
+  <div class="mcp-connect__address">
+    <CopyCode value={endpoint} label="MCP server URL" />
+  </div>
+  <a class="text-link mcp-connect__guide" href={`${basePath}${mcpGuide.path}`}>
     Setup for every agent <span aria-hidden="true">→</span>
   </a>
 </div>
@@ -25,24 +27,16 @@ const { endpoint, class: className } = Astro.props;
     flex-wrap: wrap;
     align-items: center;
     gap: 6px 12px;
-    margin: 0;
     font-size: var(--text-sm);
     line-height: 1.2;
   }
 
-  .mcp-connect :global(.mcp-connect__address) {
+  .mcp-connect__address {
     flex: 0 1 auto;
   }
 
   .mcp-connect__guide {
-    color: var(--green-dark);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 4px;
     white-space: nowrap;
-  }
-
-  .mcp-connect__guide:hover {
-    color: var(--wood-dark);
   }
 
   /* Server addresses and setup links are noise on a printed CV. */

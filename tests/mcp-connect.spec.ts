@@ -44,6 +44,24 @@ test('copying announces Copied in a status region and puts the exact value on th
   await expect(status).toHaveText('', { timeout: 5_000 });
 });
 
+test('copying keeps whitespace that belongs to the value (bug: the copy was trimmed)', async ({
+  page,
+}) => {
+  await grantClipboard(page);
+  await page.goto('./system/');
+  const root = page.locator('.copy-code-specimen .copy-code').first();
+  // Spaces only: the system clipboard may rewrite line endings.
+  const value = '  indented value  ';
+  await root.evaluate((element, text) => {
+    if (!(element instanceof HTMLElement)) throw new Error('Copy code root is not an element.');
+    element.dataset.copyText = text;
+  }, value);
+
+  await root.getByRole('button', { name: 'Copy example URL' }).click();
+  await expect(root.getByRole('status')).toHaveText('Copied');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(value);
+});
+
 test('a multi-line value is copied with its line breaks', async ({ page }) => {
   await grantClipboard(page);
   await page.goto('./system/');

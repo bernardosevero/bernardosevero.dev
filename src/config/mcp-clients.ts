@@ -22,6 +22,13 @@ function json(value: unknown): string {
   return JSON.stringify(value, null, 2);
 }
 
+// Pinned so every launch runs the same reviewed release rather than whatever npm serves.
+const mcpRemotePackage = 'mcp-remote@0.18.0';
+
+function serverUrl(value: string): McpClientSnippet {
+  return { label: 'Server URL', value, multiline: false };
+}
+
 function command(value: string): McpClientSnippet {
   return { label: 'Command', value, multiline: false };
 }
@@ -43,7 +50,7 @@ export function mcpClientSetups({ name, endpoint }: McpServer): McpClientSetup[]
         'Custom connectors depend on your ChatGPT plan and need developer mode, which you turn on in the advanced settings of Apps & Connectors.',
         'Create a connector, paste the server URL, and choose no authentication.',
       ],
-      snippets: [{ label: 'Server URL', value: endpoint, multiline: false }],
+      snippets: [serverUrl(endpoint)],
     },
     {
       id: 'claude',
@@ -53,7 +60,7 @@ export function mcpClientSetups({ name, endpoint }: McpServer): McpClientSetup[]
         'Paste the server URL, select Continue, set the sign-in method to No sign-in, and select Add.',
         'In a chat, turn the connector on from the + menu under Connectors.',
       ],
-      snippets: [{ label: 'Server URL', value: endpoint, multiline: false }],
+      snippets: [serverUrl(endpoint)],
     },
     {
       id: 'claude-code',
@@ -131,14 +138,14 @@ export function mcpClientSetups({ name, endpoint }: McpServer): McpClientSetup[]
       name: 'Anything else',
       steps: [
         'A client that speaks Streamable HTTP needs only the server URL.',
-        'A client that runs only local (stdio) servers can reach it through the mcp-remote bridge, which needs Node.js.',
+        'A client that runs only local (stdio) servers can reach it through the mcp-remote bridge, which needs Node.js. npx downloads and runs that third-party package; the command pins one version.',
       ],
       snippets: [
-        { label: 'Server URL', value: endpoint, multiline: false },
-        command(`npx mcp-remote ${endpoint}`),
+        serverUrl(endpoint),
+        command(`npx ${mcpRemotePackage} ${endpoint}`),
         file(
           'Client configuration',
-          json({ mcpServers: { [name]: { command: 'npx', args: ['mcp-remote', endpoint] } } }),
+          json({ mcpServers: { [name]: { command: 'npx', args: [mcpRemotePackage, endpoint] } } }),
         ),
       ],
     },

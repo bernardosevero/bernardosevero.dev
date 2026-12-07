@@ -157,7 +157,13 @@ const pages = defineCollection({
             destination: z.enum(homeDestinations),
           }),
         )
-        .length(5),
+        .length(homeDestinations.length)
+        // Each destination appears once, so every choice leads somewhere different.
+        .refine(
+          (choices) =>
+            new Set(choices.map(({ destination }) => destination)).size === choices.length,
+          { message: 'Each home choice needs a different destination.' },
+        ),
     });
 
     return z.discriminatedUnion('kind', [aboutSchema, homeSchema]);

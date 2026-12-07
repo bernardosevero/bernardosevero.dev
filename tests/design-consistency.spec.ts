@@ -191,6 +191,7 @@ for (const width of [320, 390, 760, 1024, 1586]) {
     await expect(page.locator('.copy-code-specimen .copy-code')).toHaveCount(2);
     await expect(page.locator('.copy-code-specimen [role="status"]')).toHaveCount(2);
     await expect(page.locator('.mcp-connect-specimen .mcp-connect .copy-code')).toHaveCount(1);
+    await expect(page.locator('.text-link-specimen .parchment-card .text-link')).toHaveCount(1);
     const typeScale = page.getByRole('list', { name: 'Font-size tokens' });
     const sampleSizes = await typeScale
       .locator('.type-scale-sample')

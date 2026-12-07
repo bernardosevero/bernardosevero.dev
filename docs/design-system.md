@@ -166,6 +166,10 @@ Production content pages use the shared navigation for page switching; redundant
 
 `PixelIcon.astro` contains multicolor SVG artwork for CV section headings, tool tiles, and professional profile links. Tool marks retain recognizable colors; the briefcase, star, wrench, book, and graduation cap share dark walnut outlines, bronze shading, and gold highlights drawn from the About reference. The walnut `pin` marks a location in metadata lines. The AWS illustration is a cloud symbol with an orange smile, not an official logo. Artwork is independent of CSS geometry; CSS controls its size and surrounding tile. Decorative instances are hidden from assistive technology; icon-only controls must provide an accessible name and a visible tooltip or nearby label. The walnut-and-green `oracle` crystal ball marks the CV's Ask my AI link. The live inventory shows both icon families.
 
+### Text link and parchment card
+
+`.text-link` in `global.css` is the green-dark, 2px-underlined link for running text outside `.prose` (the MCP guide, the CV ribbon), with a walnut hover. `.parchment-card` is the light parchment panel (`--parchment-edge` border on `--parchment-light`) for list rows, tool cards, and disclosures inside a parchment frame. `/system/` shows both in one specimen. Native `summary` elements share the gold `:focus-visible` ring with links and buttons.
+
 ### Labelled profile link
 
 `.social-link--labelled` in `src/styles/social-link.css` widens the square profile action to fit visible text beside its icon (body pixel font at `--text-md`), keeping the 48px height and interaction states. The CV contact row uses it for `Ask my AI`, which links to `/mcp/` while the server is advertised. `/system/` shows it in the CTA icons specimen.
@@ -176,7 +180,7 @@ The optional `CvDownloadLink.astro` has two variants. `icon` (the default) reuse
 
 ### Copy code
 
-`CopyCode.astro` shows a value to copy: an inline `code` for one-line values (URLs, commands) or a `pre` block for configuration files (`multiline`), in the body pixel font at `--text-sm` on `--parchment-light`. Long values wrap with `overflow-wrap: anywhere`; blocks keep their line breaks with `pre-wrap`. Without JavaScript, `user-select: all` makes one click select the whole value and the Copy button stays `hidden`. `src/scripts/copy-code.ts` reveals the button only where the Clipboard API exists, copies the trimmed text, and writes `Copied` (or a visible failure message that says to select the text) into the instance's `role="status"` region, which clears after a few seconds. The button is a small green action with visible text `Copy` and a visually hidden suffix naming what it copies (the `label` prop), at least 44×36px. `/system/` shows an inline and a block specimen with placeholder values.
+`CopyCode.astro` shows a value to copy: an inline `code` for one-line values (URLs, commands) or a `pre` block for configuration files (`multiline`), in the body pixel font at `--text-sm` on `--parchment-light`. Long values wrap with `overflow-wrap: anywhere`; blocks keep their line breaks with `pre-wrap`. Without JavaScript, `user-select: all` makes one click select the whole value and the Copy button stays `hidden`. `src/scripts/copy-code.ts` reveals the button only where the Clipboard API exists, copies the exact value from the root's `data-copy-text` attribute, and writes `Copied` (or a visible failure message that says to select the text) into the instance's `role="status"` region, which clears after a few seconds. The button is a small green action in the shared green tokens (`--on-green` on `--green-shade`, about 5.2:1), hidden in print, with visible text `Copy` and a visually hidden suffix naming what it copies (the `label` prop), at least 44×36px. `/system/` shows an inline and a block specimen with placeholder values.
 
 ### MCP connect
 
@@ -184,7 +188,7 @@ The optional `CvDownloadLink.astro` has two variants. `icon` (the default) reuse
 
 ### MCP guide page
 
-`/mcp/` (`src/pages/mcp.astro`) is one parchment `WoodFrame` with the standard kicker, page title, intro, and divider, then six `h2` sections in a centered 880px column: What it is, Try asking, Connect your agent, Tools, How it works, and Source. Client setups are native `<details>` disclosures, all closed and equally styled, so every step works without JavaScript; each holds numbered steps in the text face and `CopyCode` snippets. Tools are a responsive grid of parchment cards with an `h3` name and title. How it works is an ordered list of four boxed steps joined by decorative CSS arrows: a row of four above 900px, a column with downward arrows at `<= 900px`. These styles are route-local.
+`/mcp/` (`src/pages/mcp.astro`) is one parchment `WoodFrame` with the standard kicker, page title, intro, and divider, then six `h2` sections in a centered 880px column: What it is, Try asking, Connect your agent, Tools, How it works, and Source. Client setups are native `<details>` disclosures on `.parchment-card`, all closed and equally styled, with a ▶/▼ glyph that shows the open state by shape, so every step works without JavaScript; each holds numbered steps in the text face and `CopyCode` snippets. Tools are a responsive grid of parchment cards with an `h3` name and title. How it works is an ordered list of four boxed steps joined by decorative CSS arrows: a row of four above 900px, a column with downward arrows at `<= 900px`. These styles are route-local.
 
 ### Company tile
 

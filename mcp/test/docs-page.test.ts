@@ -27,6 +27,15 @@ describe('docs page', () => {
     expect(html).toContain(`<a href="${siteGuideUrl}">Full guide and setup for every agent</a>`);
   });
 
+  it('forbids scripts and content sniffing on the docs page', () => {
+    const { headers } = renderDocsPage(endpoint, toolSummaries);
+
+    expect(headers.get('content-security-policy')).toBe(
+      "default-src 'none'; style-src 'unsafe-inline'",
+    );
+    expect(headers.get('x-content-type-options')).toBe('nosniff');
+  });
+
   it('is not served to MCP clients', () => {
     const request = (method: string, accept: string) =>
       new Request(endpoint, { method, headers: { accept } });
