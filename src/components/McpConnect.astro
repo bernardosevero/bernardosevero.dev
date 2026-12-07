@@ -12,7 +12,7 @@ const { endpoint, class: className } = Astro.props;
 ---
 
 <div class:list={['mcp-connect', className]}>
-  <span class="mcp-connect__pitch">Ask your AI about me, install my MCP:</span>
+  <span class="mcp-connect__pitch">Ask your AI about me: add my MCP server</span>
   <div class="mcp-connect__address">
     <CopyCode value={endpoint} label="MCP server URL" />
   </div>
