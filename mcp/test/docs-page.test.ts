@@ -1,7 +1,7 @@
 import { SELF } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
 import serverJson from '../server.json';
-import { renderDocsPage, wantsDocsPage } from '../src/docs-page';
+import { renderDocsPage, siteGuideUrl, wantsDocsPage } from '../src/docs-page';
 import { createServer, serverName, serverVersion } from '../src/server';
 import { toolSummaries } from '../src/tools';
 import { snapshotFixture } from './fixtures/snapshot';
@@ -18,6 +18,13 @@ describe('docs page', () => {
     expect(response.headers.get('content-type')).toContain('text/html');
     expect(html).toContain(`claude mcp add --transport http ${serverName} ${endpoint}`);
     for (const tool of toolSummaries) expect(html).toContain(`<code>${tool.name}</code>`);
+  });
+
+  it('links to the site guide with setup for every agent', async () => {
+    const html = await renderDocsPage(endpoint, toolSummaries).text();
+
+    expect(siteGuideUrl).toBe('https://bernardosevero.dev/mcp/');
+    expect(html).toContain(`<a href="${siteGuideUrl}">Full guide and setup for every agent</a>`);
   });
 
   it('is not served to MCP clients', () => {

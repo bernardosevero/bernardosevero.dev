@@ -7,6 +7,7 @@ import ProjectImageFrame from '../components/ProjectImageFrame.astro';
 import CompanyTile from '../components/CompanyTile.astro';
 import CvDownloadLink from '../components/CvDownloadLink.astro';
 import { getNavigationItem, type NavigationItemId } from '../config/navigation';
+import { advertiseMcpServer, mcpGuide } from '../config/mcp';
 import { isVisibleContent } from '../utils/content';
 import { formatCalendarDate } from '../utils/format';
 import { latestPosts, latestProject, readingDesk } from '../utils/home-previews';
@@ -21,10 +22,21 @@ if (!home || home.data.kind !== 'home')
   throw new Error('The Home content entry is missing or invalid.');
 const { greeting, intro, prompt } = home.data;
 
-const choices: DialogueChoice[] = home.data.choices.map(({ label, destination }) => {
-  const item = getNavigationItem(destination);
-  return { label, pageName: item.label, href: `${basePath}${item.path}` };
-});
+type HomeDestination = (typeof home.data.choices)[number]['destination'];
+
+// The MCP guide is not a navigation section, so it has its own label and path.
+function choiceTarget(destination: HomeDestination): { label: string; path: string } {
+  if (destination === 'mcp') return mcpGuide;
+  return getNavigationItem(destination);
+}
+
+// The MCP choice leaves with every other promotion when the server is not advertised.
+const choices: DialogueChoice[] = home.data.choices
+  .filter(({ destination }) => destination !== 'mcp' || advertiseMcpServer)
+  .map(({ label, destination }) => {
+    const target = choiceTarget(destination);
+    return { label, pageName: target.label, href: `${basePath}${target.path}` };
+  });
 
 const about = await getEntry('pages', 'about');
 if (!about || about.data.kind !== 'about')

@@ -80,7 +80,8 @@ const bookReviews = defineCollection({
 });
 
 // Home choices may only point at public sections; the System specimen route stays out.
-const homeDestinations = ['projects', 'posts', 'books', 'about'] as const;
+// `mcp` is the MCP server guide, shown only while the server is advertised.
+const homeDestinations = ['projects', 'posts', 'books', 'about', 'mcp'] as const;
 
 const pages = defineCollection({
   loader: glob({ base: './src/content/pages', pattern: '**/*.md' }),
@@ -156,7 +157,7 @@ const pages = defineCollection({
             destination: z.enum(homeDestinations),
           }),
         )
-        .length(4),
+        .length(5),
     });
 
     return z.discriminatedUnion('kind', [aboutSchema, homeSchema]);

@@ -7,6 +7,7 @@ import { createServer } from 'node:http';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { cvAsset, type CvAsset } from '../src/config/cv';
+import { advertiseMcpServer } from '../src/config/mcp';
 import { validateCvAsset } from '../src/utils/validate-cv';
 
 const asset: CvAsset = {
@@ -177,7 +178,8 @@ for (const base of ['/', '/bernardosevero.dev/']) {
               const contact = page.getByRole('navigation', {
                 name: 'Professional profiles and CV',
               });
-              await expect(contact.getByRole('link')).toHaveCount(3);
+              // The CV button, two profiles, and the MCP guide link while it is advertised.
+              await expect(contact.getByRole('link')).toHaveCount(advertiseMcpServer ? 4 : 3);
               const linkedIn = contact.getByRole('link', { name: /LinkedIn/ });
               const github = contact.getByRole('link', { name: /GitHub/ });
               await expect(linkedIn).toHaveAttribute(

@@ -6,7 +6,7 @@ import CvDownloadLink from '../components/CvDownloadLink.astro';
 import CvExperience from '../components/CvExperience.astro';
 import Emphasis from '../components/Emphasis.astro';
 import { cvAsset } from '../config/cv';
-import { advertiseMcpServer, mcpServer } from '../config/mcp';
+import { advertiseMcpServer, mcpGuide, mcpServer } from '../config/mcp';
 import McpConnect from '../components/McpConnect.astro';
 import { profileLinkIcons } from '../config/profile';
 import { isVisibleContent } from '../utils/content';
@@ -84,8 +84,15 @@ const sideQuests = (await getCollection('projects', isVisibleContent))
               <span class="sr-only">{label}</span>
             </a>
           ))}
+          {advertiseMcpServer && (
+            <a class="social-link social-link--labelled" href={`${basePath}${mcpGuide.path}`}>
+              <PixelIcon name="oracle" size={31} />
+              Ask my AI
+            </a>
+          )}
         </div>
       </nav>
+      {advertiseMcpServer && <McpConnect endpoint={mcpServer.endpoint} class="cv-mcp-ribbon" />}
     </header>
 
     <section class="cv-summary" aria-labelledby="summary-heading">
@@ -208,10 +215,6 @@ const sideQuests = (await getCollection('projects', isVisibleContent))
             ))}
           </ul>
         </section>
-
-        {advertiseMcpServer && (
-          <McpConnect {...mcpServer} class="cv-box" headingClass="cv-heading" />
-        )}
       </aside>
     </div>
   </WoodFrame>

@@ -12,4 +12,6 @@ choices:
     destination: books
   - label: Open my character sheet
     destination: about
+  - label: Ask your AI about me
+    destination: mcp
 ---

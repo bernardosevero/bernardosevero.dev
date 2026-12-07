@@ -32,13 +32,14 @@ Home renders the village greeting from `src/content/pages/home.md`; About render
 
 | Route | Purpose |
 | --- | --- |
-| `/` | Home: animated village scene and RPG dialogue with four destinations |
+| `/` | Home: animated village scene and RPG dialogue with four section destinations, plus the MCP guide while the server is advertised |
 | `/about/` | CV page: profile, experience, education, side quests, skills, stats, and CV download |
 | `/posts/`, `/posts/[slug]/` | Blog index (kicker "Journal") with topic filters and individual articles |
 | `/projects/` | Quest Log list; cards link directly to live apps, courses, and repositories. There are no project detail pages |
 | `/reading/` | Reading Codex: reading, finished, wishlist, optional ratings/reviews |
 | `/reading/[slug]/` | Review for a visible book with nonempty Markdown |
 | `/system/` | Live inventory of production tokens, components, and states |
+| `/mcp/` | Guide to the read-only MCP server: what it offers, setup for each client, tools, and how it works. Reached from Home and the CV, not the navigation |
 | `/api/v1/content.json`, `/api/v1/index.json` | Static public data snapshot read by the MCP Worker; see the [MCP guide](mcp.md) |
 
 Expose a route as finished only when its content, responsive layout, keyboard behavior, metadata, and tests are ready; otherwise use an honest unavailable state. Production components and the design system supersede historical implementation notes.

@@ -1,33 +1,97 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+import process from 'node:process';
 import AxeBuilder from '@axe-core/playwright';
 import { advertiseMcpServer, mcpServer } from '../src/config/mcp';
 
+const basePath = `${(process.env.BASE_PATH || '/').replace(/\/+$/, '')}/`;
 const specimenEndpoint = 'https://mcp.example.dev/mcp';
+const guideHref = `${basePath}mcp/`;
 
-test('the System specimen shows the server URL and a complete Claude Code command', async ({
+async function grantClipboard(page: Page) {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+}
+
+test('the System specimen is one sentence, the URL with a copy button, and a guide link', async ({
   page,
 }) => {
   await page.goto('./system/');
-  const block = page.locator('.mcp-connect');
+  const block = page.locator('.mcp-connect-specimen .mcp-connect');
 
   await expect(block).toHaveCount(1);
-  await expect(
-    block.getByRole('heading', { level: 3, name: 'Ask your AI about me' }),
-  ).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Ask your AI about me' })).toBeVisible();
-
-  const values = await block.locator('code').allTextContents();
-  expect(values).toEqual([
-    specimenEndpoint,
-    `claude mcp add --transport http example ${specimenEndpoint}`,
-  ]);
+  await expect(block.locator('code')).toHaveText(specimenEndpoint);
+  await expect(block.getByRole('button', { name: 'Copy MCP server URL' })).toBeVisible();
+  await expect(block.getByRole('link', { name: /Setup for every agent/ })).toHaveAttribute(
+    'href',
+    guideHref,
+  );
   // The specimen must never advertise the real server while it may be offline.
   expect(await block.textContent()).not.toContain(mcpServer.endpoint);
 });
 
-test('the connect block has no accessibility violations', async ({ page }) => {
+test('copying announces Copied in a status region and puts the exact value on the clipboard', async ({
+  page,
+}) => {
+  await grantClipboard(page);
   await page.goto('./system/');
-  const results = await new AxeBuilder({ page }).include('.mcp-connect').analyze();
+  const block = page.locator('.mcp-connect-specimen .mcp-connect');
+  const status = block.getByRole('status');
+
+  await expect(status).toHaveText('');
+  await block.getByRole('button', { name: 'Copy MCP server URL' }).click();
+  await expect(status).toHaveText('Copied');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(specimenEndpoint);
+  // The confirmation clears so the next copy is announced again.
+  await expect(status).toHaveText('', { timeout: 5_000 });
+});
+
+test('a multi-line value is copied with its line breaks', async ({ page }) => {
+  await grantClipboard(page);
+  await page.goto('./system/');
+  const block = page.locator('.copy-code-specimen .copy-code--block');
+
+  await block.getByRole('button', { name: 'Copy example configuration' }).click();
+  await expect(block.getByRole('status')).toHaveText('Copied');
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(JSON.parse(copied)).toEqual({ mcpServers: { example: { url: specimenEndpoint } } });
+});
+
+test('a rejected copy says so instead of claiming success', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: () => Promise.reject(new Error('denied')) },
+    });
+  });
+  await page.goto('./system/');
+  const block = page.locator('.mcp-connect-specimen .mcp-connect');
+
+  await block.getByRole('button', { name: 'Copy MCP server URL' }).click();
+  await expect(block.getByRole('status')).toHaveText(/Copy failed/);
+});
+
+test('without JavaScript the value stays selectable text and no copy button shows', async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    const page = await context.newPage();
+    await page.goto('./system/');
+    const block = page.locator('.mcp-connect-specimen .mcp-connect');
+    await expect(block.locator('code')).toHaveText(specimenEndpoint);
+    await expect(block.getByRole('button')).toHaveCount(0);
+    expect(await block.locator('code').evaluate((code) => getComputedStyle(code).userSelect)).toBe(
+      'all',
+    );
+  } finally {
+    await context.close();
+  }
+});
+
+test('the connect specimens have no accessibility violations', async ({ page }) => {
+  await page.goto('./system/');
+  const results = await new AxeBuilder({ page })
+    .include('.mcp-connect-specimen')
+    .include('.copy-code-specimen')
+    .analyze();
   expect(results.violations).toEqual([]);
 });
 
@@ -35,19 +99,22 @@ for (const width of [320, 390, 1586]) {
   test(`long values wrap inside the connect block at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('./system/');
-    const block = page.locator('.mcp-connect');
-    await block.scrollIntoViewIfNeeded();
-
-    const overflow = await block.evaluate((element) => {
-      const box = element.getBoundingClientRect();
-      const escaping = [...element.querySelectorAll('code')].filter((code) => {
-        const rect = code.getBoundingClientRect();
-        return rect.left < box.left - 1 || rect.right > box.right + 1;
+    for (const selector of ['.mcp-connect-specimen', '.copy-code-specimen']) {
+      const block = page.locator(selector);
+      await block.scrollIntoViewIfNeeded();
+      const overflow = await block.evaluate((element) => {
+        const box = element.getBoundingClientRect();
+        const escaping = [...element.querySelectorAll('code, pre, button')].filter((child) => {
+          const rect = child.getBoundingClientRect();
+          return rect.left < box.left - 1 || rect.right > box.right + 1;
+        });
+        return {
+          scrolls: element.scrollWidth > element.clientWidth + 1,
+          escaping: escaping.length,
+        };
       });
-      return { scrolls: element.scrollWidth > element.clientWidth + 1, escaping: escaping.length };
-    });
-
-    expect(overflow).toEqual({ scrolls: false, escaping: 0 });
+      expect(overflow).toEqual({ scrolls: false, escaping: 0 });
+    }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       width,
     );
@@ -56,34 +123,57 @@ for (const width of [320, 390, 1586]) {
 
 test('the connect block is left out of print', async ({ page }) => {
   await page.goto('./system/');
-  await expect(page.locator('.mcp-connect')).toBeVisible();
+  const block = page.locator('.mcp-connect-specimen .mcp-connect');
+  await expect(block).toBeVisible();
 
   await page.emulateMedia({ media: 'print' });
-  await expect(page.locator('.mcp-connect')).toBeHidden();
+  await expect(block).toBeHidden();
 });
 
 test('the CV page advertises the server only while the switch is on', async ({ page }) => {
   await page.goto('./about/');
-  const block = page.locator('.mcp-connect');
+  const ribbon = page.locator('.cv-header .mcp-connect');
+  const contactLink = page
+    .getByRole('navigation', { name: /Professional profiles/ })
+    .getByRole('link', { name: 'Ask my AI' });
 
   if (!advertiseMcpServer) {
-    await expect(block).toHaveCount(0);
+    await expect(ribbon).toHaveCount(0);
+    await expect(contactLink).toHaveCount(0);
     expect(await page.content()).not.toContain(new URL(mcpServer.endpoint).host);
     return;
   }
 
-  await expect(
-    block.getByRole('heading', { level: 2, name: 'Ask your AI about me' }),
-  ).toBeVisible();
-  await expect(block.locator('code').first()).toHaveText(mcpServer.endpoint);
-  await expect(block.locator('code').nth(1)).toHaveText(
-    `claude mcp add --transport http ${mcpServer.name} ${mcpServer.endpoint}`,
+  // The ribbon replaces the former sidebar block.
+  await expect(page.locator('.cv-sidebar .mcp-connect')).toHaveCount(0);
+  await expect(ribbon.locator('code')).toHaveText(mcpServer.endpoint);
+  await expect(ribbon.getByRole('link', { name: /Setup for every agent/ })).toHaveAttribute(
+    'href',
+    guideHref,
   );
-  const results = await new AxeBuilder({ page }).include('.mcp-connect').analyze();
+  await expect(contactLink).toHaveAttribute('href', guideHref);
+  const results = await new AxeBuilder({ page }).include('.cv-header').analyze();
   expect(results.violations).toEqual([]);
 
   await page.emulateMedia({ media: 'print' });
-  await expect(block).toBeHidden();
+  await expect(ribbon).toBeHidden();
+  await expect(contactLink).toBeHidden();
+});
+
+test('Home offers the MCP guide in its dialogue only while the switch is on', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./');
+  const choice = page
+    .getByRole('navigation', { name: 'Where would you like to go?' })
+    .getByRole('link', { name: /Ask your AI about me/ });
+
+  if (!advertiseMcpServer) {
+    await expect(choice).toHaveCount(0);
+    return;
+  }
+
+  await expect(choice).toHaveAttribute('href', guideHref);
+  await expect(choice).toContainText('MCP');
 });
 
 test('the advertised server matches the Worker and its documented address', () => {

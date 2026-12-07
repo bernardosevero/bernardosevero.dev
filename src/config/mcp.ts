@@ -9,6 +9,10 @@ export const mcpServer: McpServer = {
   endpoint: 'https://mcp.bernardosevero.dev/mcp',
 };
 
-// The CV page advertises the server only while this is true. Set it to false
-// if the Worker stops answering at the endpoint (docs/deployment.md#mcp-worker).
+// Every promotion surface (the CV ribbon and contact link, and the Home dialogue
+// choice) shows only while this is true. Set it to false if the Worker stops
+// answering at the endpoint (docs/deployment.md#mcp-worker).
 export const advertiseMcpServer: boolean = true;
+
+/** The site's guide to the server, relative to the base path. */
+export const mcpGuide = { label: 'MCP', path: 'mcp/' } as const;

@@ -58,9 +58,17 @@ Projects expose only what the Projects page renders. Role, technologies, outcome
 
 ## Docs page and discovery
 
-A browser that opens `/mcp` (a `GET` that accepts `text/html`) receives a small page with the server URL, the Claude Code command, and the tool list. `toolSummaries` in `mcp/src/tools/index.ts` feeds that page, and a test keeps it equal to the registered tools. MCP clients never ask for HTML, so they are unaffected.
+A browser that opens `/mcp` (a `GET` that accepts `text/html`) receives a small page with the server URL, the Claude Code command, the tool list, and a prominent link to the site guide at `https://bernardosevero.dev/mcp/` (`siteGuideUrl` in `mcp/src/docs-page.ts`). `toolSummaries` in `mcp/src/tools/index.ts` feeds that page, and a test keeps it equal to the registered tools. MCP clients never ask for HTML, so they are unaffected.
 
-The CV page shows the `McpConnect` block only while `advertiseMcpServer` in `src/config/mcp.ts` is `true`. It is on now that the Worker answers at the endpoint; set it to `false` if the Worker goes offline.
+The site's `/mcp/` route (`src/pages/mcp.astro`) is the full guide: what the server is, example questions paired with the tools that answer them, setup for each client in a native `<details>` disclosure, the six tools, how the snapshot reaches an agent, and source links. It shows no sample answers: an answer appears there only if it is a real response from the live server. Client setups live in `src/config/mcp-clients.ts`, in alphabetical order with the generic fallback last; check a client's own documentation before changing its command or file shape. The guide's tool list is `src/config/mcp-tools.ts`, a copy because the site cannot import the Worker's tool modules; `mcp/test/site-tools.test.ts` fails when it drifts from `toolSummaries`.
+
+Three entry points lead to `/mcp/`, all rendered only while `advertiseMcpServer` in `src/config/mcp.ts` is `true`:
+
+- **CV ribbon:** the compact `McpConnect` line across the CV header, under the name row.
+- **CV contact row:** an "Ask my AI" link beside the profile links.
+- **Home dialogue:** the "Ask your AI about me" choice (destination `mcp` in `src/content/pages/home.md`), filtered out in `src/pages/index.astro` when the switch is off.
+
+The switch is on now that the Worker answers at the endpoint; set it to `false` if the Worker goes offline, and every entry point hides together. The `/mcp/` route itself is still built and is not in `SiteNavigation`, which keeps its five sections.
 
 `mcp/server.json` is the entry for the official MCP Registry, under the GitHub namespace `io.github.bernardosevero`. It has not been published. Its `version` must equal `serverVersion` in `mcp/src/server.ts`; a test enforces that. The file follows the registry's published example for a remote server and has not been validated by the registry itself.
 
