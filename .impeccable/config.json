@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "src/styles/global.css"
+        ],
+        "createdAt": "2026-12-08T23:24:59.137Z",
+        "reason": "agent triage: .rpg-button inset box-shadows form a four-sided pixel bevel (top/left highlight, bottom-right shade), not a single-side accent bar; pre-existing design-system primitive"
+      }
+    ]
+  }
+}
