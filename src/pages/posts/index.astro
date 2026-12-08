@@ -26,7 +26,7 @@ const topics = [...new Set(posts.flatMap((post) => post.data.topics))].sort();
     </header>
     {posts.length ? (
       <>
-        <nav class="topic-nav" aria-label="Post topics">
+        <div class="topic-nav" role="group" aria-label="Filter posts by topic" hidden>
           <button
             class="topic-filter"
             type="button"
@@ -46,7 +46,7 @@ const topics = [...new Set(posts.flatMap((post) => post.data.topics))].sort();
               {topic}
             </button>
           ))}
-        </nav>
+        </div>
         <p class="sr-only" data-filter-status aria-live="polite" />
         <ol class="post-list">
           {posts.map((post) => (
@@ -57,14 +57,14 @@ const topics = [...new Set(posts.flatMap((post) => post.data.topics))].sort();
                   min read
                 </p>
                 <div class="post-title-row">
+                  <h2>
+                    <a href={`${base}posts/${post.id}/`}>{post.data.title}</a>
+                  </h2>
                   <ul class="tag-list">
                     {post.data.topics.map((topic) => (
                       <li>{topic}</li>
                     ))}
                   </ul>
-                  <h2>
-                    <a href={`${base}posts/${post.id}/`}>{post.data.title}</a>
-                  </h2>
                 </div>
                 <p>{post.data.description}</p>
               </article>
@@ -91,6 +91,8 @@ const topics = [...new Set(posts.flatMap((post) => post.data.topics))].sort();
     document.querySelectorAll<HTMLElement>('.post-list > li[data-topics]'),
   );
   const status = document.querySelector<HTMLElement>('[data-filter-status]');
+  // Without this script the buttons would do nothing, so the group starts hidden.
+  document.querySelector<HTMLElement>('.topic-nav')?.removeAttribute('hidden');
   for (const control of controls) {
     control.addEventListener('click', () => {
       const topic = control.dataset.topic ?? 'all';
@@ -129,6 +131,10 @@ const topics = [...new Set(posts.flatMap((post) => post.data.topics))].sort();
     margin-bottom: 22px;
   }
 
+  .topic-nav[hidden] {
+    display: none;
+  }
+
   .post-list {
     margin: 0;
     padding: 0;
@@ -152,6 +158,7 @@ const topics = [...new Set(posts.flatMap((post) => post.data.topics))].sort();
   }
 
   .post-title-row h2 {
+    order: 1;
     font-family: var(--font-text);
     font-size: clamp(var(--text-md), 3vw, var(--text-xl));
     font-weight: 700;

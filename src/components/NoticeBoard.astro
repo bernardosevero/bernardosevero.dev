@@ -43,7 +43,8 @@ const { heading, preview = false } = Astro.props;
           observer.unobserve(entry.target);
         }
       },
-      { threshold: 0.15 },
+      // Start on the first visible pixel, so a fast scroll never lands on an empty board.
+      { threshold: 0 },
     );
     for (const board of boards) observer.observe(board);
   }

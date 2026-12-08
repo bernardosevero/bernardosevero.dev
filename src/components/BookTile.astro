@@ -90,9 +90,10 @@ const Tag = href ? 'a' : 'div';
   }
   .codex-tile__title {
     font-size: var(--text-sm);
-    line-height: 1;
+    line-height: 1.15;
     text-align: center;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+    hyphens: auto;
   }
   .codex-cover-missing {
     font-size: var(--text-xs);

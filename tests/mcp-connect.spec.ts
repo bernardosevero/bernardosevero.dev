@@ -2,27 +2,11 @@ import { test, expect, type Page } from '@playwright/test';
 import process from 'node:process';
 import AxeBuilder from '@axe-core/playwright';
 import { advertiseMcpServer, mcpServer } from '../src/config/mcp';
+import { contrastRatio } from './support/contrast';
 
 const basePath = `${(process.env.BASE_PATH || '/').replace(/\/+$/, '')}/`;
 const specimenEndpoint = 'https://mcp.example.dev/mcp';
 const guideHref = `${basePath}mcp/`;
-
-function relativeLuminance(rgb: string): number {
-  const channels = rgb.match(/\d+/g)?.slice(0, 3).map(Number);
-  if (!channels || channels.length !== 3) throw new Error(`Unexpected color: ${rgb}`);
-  const [red, green, blue] = channels.map((channel) => {
-    const value = channel / 255;
-    return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
-}
-
-function contrastRatio(foreground: string, background: string): number {
-  const [light, dark] = [relativeLuminance(foreground), relativeLuminance(background)].sort(
-    (a, b) => b - a,
-  );
-  return (light + 0.05) / (dark + 0.05);
-}
 
 async function grantClipboard(page: Page) {
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);

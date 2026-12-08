@@ -18,6 +18,9 @@
 }
 
 @layer base {
+  p {
+    text-wrap: pretty;
+  }
   html {
     min-width: 320px;
     min-height: 100%;
