@@ -8,6 +8,8 @@ Map semantic fields, not assumed display names:
 | `notionLastEditedAt` | yes | Notion page last-edited timestamp |
 | `title` | yes | Database title property |
 | `author` | yes | Text, select, relation, or rollup resolved to a readable name |
+| `englishTitle` | yes | Canonical English title, the value the site displays; `title` keeps the Notion original |
+| `englishAuthor` | yes | Canonical English author name, the value the site displays |
 | `status` | yes | Status/select normalized to `reading`, `finished`, or `wishlist` |
 | `rating` | no | Numeric value from 0 through 5 |
 | `finishedAt` | no | ISO date |
