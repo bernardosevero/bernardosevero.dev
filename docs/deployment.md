@@ -6,6 +6,8 @@ Production is `https://bernardosevero.dev`: a static Astro build from `dist/`, u
 
 The **Deploy to Cloudflare Pages** workflow checks formatting, CSS lint, and types, then runs the browser suite against the root build and the legacy `/bernardosevero.dev` base path. Only the root build is uploaded, and only from `main` after both suites pass. Pull requests and other branches never publish. There is no preview stage: verify locally, then merge.
 
+Dependabot (`.github/dependabot.yml`) opens weekly update PRs for the site, the MCP Worker, and the workflow actions, grouping minor and patch updates. They run the same CI and merge only like any other PR.
+
 The Pages project's own Git deployments must stay off (**Settings > Builds**: no automatic production deployments, previews set to **None**). When both paths were on, an untested build went live first and stayed live when tests failed.
 
 ## Recovery setup
@@ -16,7 +18,7 @@ The project, domain, and redirects exist; these steps are for rebuilding them. D
 2. Create an API token with **Account > Cloudflare Pages > Edit** on the domain's account.
 3. In GitHub **Settings > Secrets and variables > Actions**, add the secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`, and the variables `PUBLIC_POSTHOG_KEY` and `PUBLIC_POSTHOG_HOST` (public, since they ship in the HTML; production builds fail without them).
 4. After a deploy, add `bernardosevero.dev` under the project's **Custom domains**; a DNS record alone is not enough. The zone must be in the same account; keep email records.
-5. Redirect `www` with a Bulk Redirect to `https://bernardosevero.dev` (301, preserve query string, subpath matching, preserve path suffix) and a proxied `A` record `www` → `192.0.2.1`.
+5. Redirect `www` with a Bulk Redirect to `https://bernardosevero.dev` (301, preserve query string, subpath matching, preserve path suffix) and a proxied `A` record `www` → `192.0.2.1`. The same `redirect_www` list sends `bernardosevero-dev.pages.dev` to the domain, without subdomains.
 
 ## MCP Worker
 
