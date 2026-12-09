@@ -9,6 +9,10 @@ updates:
     commit-message:
       prefix: '⬆️ chore'
       include: scope
+    # @astrojs/check 0.9.12 accepts TypeScript 5 or 6 only; drop this once it accepts 7.
+    ignore:
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
     groups:
       site-minor-and-patch:
         update-types: [minor, patch]
