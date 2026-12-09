@@ -209,15 +209,33 @@
   }
 }
 
+/* Phones: a small portrait beside the name, then the actions on a full row, so the
+   Summary starts in the first screen. */
 @media (width <= 520px) {
   .cv-header {
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: start;
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 14px;
+    padding-bottom: 20px;
   }
 
   .cv-portrait {
     grid-row: auto;
-    width: 120px;
+    align-self: start;
+    width: 64px;
+    border-width: 2px;
+  }
+
+  .cv-identity {
+    gap: 4px;
+  }
+
+  /* The eyebrow is flavor; on phones its line goes to the Summary instead. */
+  .cv-kicker {
+    display: none;
+  }
+
+  .cv-actions {
+    grid-column: 1 / -1;
   }
 
   .cv-class {
