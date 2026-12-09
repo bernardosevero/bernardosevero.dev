@@ -229,6 +229,11 @@
     gap: 4px;
   }
 
+  /* The eyebrow is flavor; on phones its line goes to the Summary instead. */
+  .cv-kicker {
+    display: none;
+  }
+
   .cv-actions {
     grid-column: 1 / -1;
   }
