@@ -43,7 +43,7 @@ const about = await getEntry('pages', 'about');
 if (!about || about.data.kind !== 'about')
   throw new Error('The About content entry is missing or invalid.');
 const homeUrl = new URL(basePath, Astro.site);
-const structuredData = [websiteSchema(about.data.name, homeUrl), personSchema(about.data, homeUrl)];
+const structuredData = [websiteSchema(homeUrl), personSchema(about.data, homeUrl)];
 const sectionHref = (id: NavigationItemId) => `${basePath}${getNavigationItem(id).path}`;
 
 // Notice board previews, read at build time from visible (non-draft) entries only.

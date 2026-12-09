@@ -1,3 +1,5 @@
+import { isoCalendarDate } from './format';
+
 export interface SitemapEntry {
   url: URL;
   lastmod?: Date;
@@ -16,7 +18,7 @@ function escapeXml(value: string): string {
 }
 
 function renderEntry({ url, lastmod }: SitemapEntry): string {
-  const lastmodTag = lastmod ? `<lastmod>${lastmod.toISOString().slice(0, 10)}</lastmod>` : '';
+  const lastmodTag = lastmod ? `<lastmod>${isoCalendarDate(lastmod)}</lastmod>` : '';
   return `  <url><loc>${escapeXml(url.href)}</loc>${lastmodTag}</url>`;
 }
 

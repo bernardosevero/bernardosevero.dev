@@ -29,7 +29,7 @@ if (!about || about.data.kind !== 'about')
   throw new Error('The About content entry is missing or invalid.');
 const { publishedAt, updatedAt } = post.data;
 const postUrl = new URL(Astro.url.pathname, Astro.site);
-const author = { name: about.data.name, url: new URL(basePath, Astro.site) };
+const author = { name: about.data.name, homeUrl: new URL(basePath, Astro.site) };
 const structuredData = [blogPostingSchema(post.data, postUrl, author)];
 ---
 

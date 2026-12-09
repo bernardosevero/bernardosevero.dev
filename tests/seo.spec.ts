@@ -8,9 +8,32 @@ import { serializeJsonLd } from '../src/utils/structured-data';
 const basePath = `${(process.env.BASE_PATH || '/').replace(/\/+$/, '')}/`;
 const samplePost = 'posts/building-my-portfolio-with-a-design-system-and-llms/';
 
-async function jsonLd(page: Page): Promise<Record<string, unknown>[]> {
+const postPathPattern = /\/posts\/[^/]+\/$/;
+
+type JsonObject = Record<string, unknown>;
+
+function isJsonObject(value: unknown): value is JsonObject {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+async function jsonLd(page: Page): Promise<JsonObject[]> {
   const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
-  return blocks.map((block) => JSON.parse(block) as Record<string, unknown>);
+  return blocks.map((block) => {
+    const data: unknown = JSON.parse(block);
+    if (!isJsonObject(data)) throw new Error(`JSON-LD is not an object: ${block}`);
+    return data;
+  });
+}
+
+/** The href attributes of every element a selector matches. */
+async function hrefs(page: Page, selector: string): Promise<string[]> {
+  return page
+    .locator(selector)
+    .evaluateAll((links) => links.map((link) => link.getAttribute('href') ?? ''));
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 /** The sitemap lists production URLs; the same path is served by the local preview. */
@@ -25,6 +48,9 @@ async function sitemapUrls(page: Page): Promise<string[]> {
   return [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, loc]) => loc ?? '');
 }
 
+// Cloudflare Pages falls back to the home page with a 200 when dist/ has no 404.html. The
+// local preview cannot reproduce that fallback, so this guards that the page exists and is
+// what an unknown path serves.
 test('soft 404 bug: an unknown path returns a real 404 page, not the home page', async ({
   page,
 }) => {
@@ -33,6 +59,7 @@ test('soft 404 bug: an unknown path returns a real 404 page, not the home page',
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
   await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+  await expect(page.locator('meta[property="og:url"]')).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Back to the village' })).toHaveAttribute(
     'href',
     basePath,
@@ -44,7 +71,9 @@ test('robots.txt allows crawling and points to the absolute sitemap URL', async 
   expect(response.status()).toBe(200);
   const body = await response.text();
   expect(body).toContain('User-agent: *');
-  expect(body).toMatch(new RegExp(`^Sitemap: https?://[^\\s]+${basePath}sitemap\\.xml$`, 'm'));
+  expect(body).toMatch(
+    new RegExp(`^Sitemap: https?://[^\\s]+${escapeRegExp(basePath)}sitemap\\.xml$`, 'm'),
+  );
 });
 
 test('the sitemap lists every section and only published posts, each a live canonical page', async ({
@@ -59,12 +88,10 @@ test('the sitemap lists every section and only published posts, each a live cano
 
   // The Blog index shows published posts only, so the sitemap must list exactly those.
   await page.goto('posts/');
-  const postLinks = await page
-    .locator('main a[href*="/posts/"]')
-    .evaluateAll((links) =>
-      links.map((link) => new URL((link as HTMLAnchorElement).href).pathname),
-    );
-  const sitemapPosts = paths.filter((path) => /\/posts\/[^/]+\/$/.test(path));
+  const postLinks = (await hrefs(page, 'main a[href*="/posts/"]'))
+    .map((href) => new URL(href, page.url()).pathname)
+    .filter((path) => postPathPattern.test(path));
+  const sitemapPosts = paths.filter((path) => postPathPattern.test(path));
   expect(sitemapPosts.sort()).toEqual([...new Set(postLinks)].sort());
 
   for (const url of urls) {
@@ -86,15 +113,15 @@ test('posts carry article metadata, a machine-readable date, and BlogPosting dat
   const published = await page
     .locator('meta[property="article:published_time"]')
     .getAttribute('content');
-  expect(published?.slice(0, 10)).toBe(datetime);
+  expect(published).toBe(datetime);
 
   const [posting] = await jsonLd(page);
   expect(posting).toMatchObject({
     '@type': 'BlogPosting',
     headline: heading?.trim(),
-    author: { '@type': 'Person', name: 'Bernardo Severo' },
+    datePublished: datetime,
+    author: { '@type': 'Person', '@id': expect.stringMatching(/#person$/) },
   });
-  expect(String(posting?.datePublished).slice(0, 10)).toBe(datetime);
 });
 
 test('home and CV describe the person with the profiles the CV links', async ({ page }) => {
@@ -102,13 +129,14 @@ test('home and CV describe the person with the profiles the CV links', async ({ 
   await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'website');
   const homeData = await jsonLd(page);
   expect(homeData.map((data) => data['@type'])).toEqual(['WebSite', 'Person']);
+  const homePerson = homeData[1];
 
   await page.goto('about/');
   const [person] = await jsonLd(page);
-  const profileLinks = await page
-    .locator('[data-professional-profile]')
-    .evaluateAll((links) => links.map((link) => (link as HTMLAnchorElement).href));
+  const profileLinks = await hrefs(page, '[data-professional-profile]');
   expect(person).toMatchObject({ '@type': 'Person', name: 'Bernardo Severo' });
+  // Every page describes the same person, so their identifiers match.
+  expect(person?.['@id']).toBe(homePerson?.['@id']);
   expect(person?.sameAs).toEqual(profileLinks);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(String(person?.name));
 });
