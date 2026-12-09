@@ -5,7 +5,7 @@ title: Product Engineer
 base: Brazil
 location: Brazil (Remote)
 headline: Product Engineer · 7+ years
-summary: Full-stack software engineer with **7+ years** of experience building enterprise tooling, high-throughput backends, and high-performance web applications with React, Next.js, Go, and Python. Track record of cutting resolution times by hours, driving **~50%** web performance gains, and scaling systems at SAP Concur and TAG.
+summary: Full-stack software engineer with **7+ years** of experience building enterprise tooling, high-throughput backends, and high-performance web applications with React, Next.js, Go, and Python. Track record of cutting average case-resolution time by **~3 hours**, driving **~50%** web performance gains, and scaling systems at SAP Concur and TAG.
 teaser: 'Full-stack: React, Next.js, Go and Python. Cut average case-resolution time by ~3 hours at SAP Concur; drove ~50% web-performance gains at TAG.'
 focus:
   - Web
@@ -100,4 +100,4 @@ links:
     url: https://github.com/bernardosevero
 ---
 
-Full-stack software engineer with **7+ years** of experience building enterprise tooling, high-throughput backends, and high-performance web applications with React, Next.js, Go, and Python. Track record of cutting resolution times by hours, driving ~50% web performance gains, and scaling systems at SAP Concur and TAG.
+Full-stack software engineer with **7+ years** of experience building enterprise tooling, high-throughput backends, and high-performance web applications with React, Next.js, Go, and Python. Track record of cutting average case-resolution time by ~3 hours, driving ~50% web performance gains, and scaling systems at SAP Concur and TAG.
