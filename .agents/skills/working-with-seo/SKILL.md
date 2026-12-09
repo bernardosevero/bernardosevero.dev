@@ -22,7 +22,7 @@ The checks reach only pages in the sitemap, so a page missing from it is also mi
 
 ## Judgment calls
 
-1. **Titles and descriptions.** A description says what the page offers in one factual sentence, about 120–160 characters, with no claim the content does not support. Titles follow `Page — Bernardo Severo`; Home and the CV lead with the name instead. Search results cut a full `<title>` near 60 characters, suffix included, so a long post title puts its point first.
+1. **Titles and descriptions.** A description says what the page offers in one factual sentence of 100–160 characters (the section pages are tested for it), with no claim the content does not support. Titles follow `Page — Bernardo Severo`; Home and the CV lead with the name instead. Search results cut a full `<title>` near 60 characters, suffix included, so a long post title puts its point first.
 2. **A new or renamed route.** Check that [the sitemap](../../../docs/architecture.md#routes) covers it; if not, add it to `src/pages/sitemap.xml.ts`. A page that must stay out of results takes `BaseLayout`'s `noindex` and stays out of the sitemap.
 3. **A removed or moved URL.** Add a redirect as the [deployment guide](../../../docs/deployment.md#local-verification) describes.
 4. **Structured data.** Build it with `src/utils/structured-data.ts`. Describe only what the page visibly shows, reuse the shared Person `@id`, and choose a Schema.org type for what the page is, not for the result it might earn.

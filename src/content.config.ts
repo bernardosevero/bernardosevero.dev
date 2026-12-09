@@ -96,6 +96,8 @@ const pages = defineCollection({
       base: z.string(),
       location: z.string(),
       headline: z.string(),
+      /** The page's search-result description; see the working-with-seo skill. */
+      metaDescription: z.string().min(100).max(160),
       summary: z.string(),
       teaser: z.string(),
       focus: z.array(z.string()),
@@ -152,6 +154,8 @@ const pages = defineCollection({
       kind: z.literal('home'),
       greeting: z.string(),
       intro: z.string(),
+      /** The page's search-result description; see the working-with-seo skill. */
+      metaDescription: z.string().min(100).max(160),
       prompt: z.string(),
       choices: z
         .array(

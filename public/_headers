@@ -1,0 +1,4 @@
+# Cloudflare Pages response headers, for every host this project serves. Browsers already
+# require HTTPS on all of .dev (it is HSTS-preloaded); this covers clients without that list.
+/*
+  Strict-Transport-Security: max-age=31536000

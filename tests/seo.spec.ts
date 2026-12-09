@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import process from 'node:process';
 import { publishedReviews } from '../src/utils/book-reviews';
 import { isoCalendarDate } from '../src/utils/format';
@@ -127,6 +128,26 @@ test('every indexable page has a unique title and description, one h1, and no sk
       expect(level, `${url}: h${level} follows h${previous}`).toBeLessThanOrEqual(previous + 1);
     });
   }
+});
+
+// Posts and reviews take their descriptions from content; the range is the
+// working-with-seo skill's.
+test('short descriptions: section pages describe themselves in 100 to 160 characters', async ({
+  page,
+}) => {
+  for (const section of ['', 'about/', 'projects/', 'posts/', 'reading/', 'system/', 'mcp/']) {
+    await page.goto(section);
+    const description = await page.locator('meta[name="description"]').getAttribute('content');
+    if (description === null) throw new Error(`/${section} has no meta description.`);
+    expect(description.length, `/${section}: "${description}"`).toBeGreaterThanOrEqual(100);
+    expect(description.length, `/${section}: "${description}"`).toBeLessThanOrEqual(160);
+  }
+});
+
+// Cloudflare applies _headers only when deployed, so this checks the source file.
+test('every page sends Strict-Transport-Security for a year', () => {
+  const headers = readFileSync('public/_headers', 'utf8');
+  expect(headers).toMatch(/^\/\*\n(?:\s+.+\n)*?\s+Strict-Transport-Security: max-age=31536000/m);
 });
 
 test('every image on an indexable page has alt text and explicit dimensions', async ({ page }) => {

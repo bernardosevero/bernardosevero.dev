@@ -2,6 +2,7 @@
 kind: home
 greeting: Welcome, traveler! I'm Bernardo.
 intro: A product engineer from Brazil.
+metaDescription: Bernardo Severo is a product engineer from Brazil with 7+ years building web apps and backends in React, Next.js, Go, and Python. Explore his work and CV.
 prompt: Where would you like to go?
 choices:
   - label: See my quests

@@ -55,7 +55,9 @@ npm run build
 
 In Git Bash: `MSYS_NO_PATHCONV=1 BASE_PATH=/bernardosevero.dev npm test`. That base path is only a compatibility check; GitHub Pages is unpublished and must not be redeployed. Crawlers read `robots.txt` only at a host's root, so under that base path it has no effect.
 
-Removed routes redirect through `public/_redirects` (Pages format). Use exact rules: a `/projects/*` wildcard would also match `/projects/` and loop. Non-root builds ignore the file.
+`public/_headers` sets Strict-Transport-Security for one year on every host the Pages project serves. Browsers already require HTTPS on all of `.dev`, which is HSTS-preloaded, so every subdomain needs HTTPS regardless; the header covers clients without that list.
+
+Removed routes redirect through `public/_redirects` (Pages format). Use exact rules: a `/projects/*` wildcard would also match `/projects/` and loop. Non-root builds ignore both files.
 
 ## Web vitals
 
