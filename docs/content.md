@@ -44,6 +44,7 @@ Home and About copy lives in `src/content/pages/`, with a `kind` discriminator p
 - `about.md` (`kind: about`) holds the CV facts: keep experience in the CV's order, give each role a `location` and at least one highlight, and copy facts only from the published CV. Its phone number and email are never published: keep them out of content, code, tests, commits, and PRs.
 - `home.md` (`kind: home`) holds the greeting, intro, prompt, and one choice per destination (`projects`, `posts`, `books`, `about`, and `mcp`, which hides while the MCP server is not advertised).
 - `summary` and `highlights` accept `**bold**` and nothing else, rendered through `emphasisRuns` in `src/utils/format.ts`, never `set:html`.
+- About `strengths` and `tools` are not shown on the CV; they only feed the MCP snapshot.
 - About `tools` and profile `links` must be names in `src/config/profile.ts`, which pairs each link with its `PixelIcon` artwork; the build rejects unknown names. Draw a new profile icon before adding its link.
 
 **Company logos:** save an official logo the owner supplied (SVG, or PNG/WebP at least 80×80px) in `src/content/pages/logos/<company-slug>.<ext>` and set `logo: ./logos/<file>` on the role. Never draw, trace, or generate one; a role without a logo shows a monogram.

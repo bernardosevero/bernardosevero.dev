@@ -100,8 +100,9 @@ const roleLine = employment ? `${role} · ${employment}` : role;
     text-align: right;
   }
 
+  /* Prose keeps about 75 characters a line inside the full-width CV column. */
   .cv-job__description {
-    max-inline-size: 70ch;
+    max-inline-size: 32em;
     color: var(--ink-soft);
     font-family: var(--font-text);
     font-size: var(--text-xs);
@@ -119,6 +120,7 @@ const roleLine = employment ? `${role} · ${employment}` : role;
 
   .cv-job__highlights li {
     position: relative;
+    max-inline-size: 32em;
     padding-left: 24px;
     font-family: var(--font-text);
     font-size: var(--text-xs);
