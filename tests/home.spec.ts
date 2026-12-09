@@ -3,6 +3,7 @@ import process from 'node:process';
 import AxeBuilder from '@axe-core/playwright';
 import { cvAsset } from '../src/config/cv';
 import { advertiseMcpServer } from '../src/config/mcp';
+import { maxCharacterDelayMs, typingCharacterDelay, typingDurationMs } from '../src/utils/typing';
 
 const basePath = `${(process.env.BASE_PATH || '/').replace(/\/+$/, '')}/`;
 const siteURL = process.env.SITE_URL || 'https://bernardosevero.dev';
@@ -179,6 +180,39 @@ for (const { widths, rows } of narrowMenuRows) {
     });
   }
 }
+
+test('slow greeting: the dialogue types for about 1.2 s and then shows the choices unprompted', async ({
+  page,
+}) => {
+  // A paused clock keeps page-load time out of the measurement: only runFor moves it.
+  const loadTime = new Date('2026-01-01T00:00:00Z');
+  await page.clock.install({ time: loadTime });
+  await page.clock.pauseAt(new Date(loadTime.getTime() + 1));
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('./');
+  const dialogue = page.locator('[data-home-dialogue]');
+  await expect(dialogue).toHaveAttribute('data-typing', 'true');
+  const firstChoice = page.getByRole('navigation', { name: prompt }).getByRole('link').first();
+
+  // Still typing well into the greeting, so it reads as typed rather than appearing at once.
+  await page.clock.runFor(800);
+  await expect(dialogue).toHaveAttribute('data-typing', 'true');
+  await expect(firstChoice).toBeHidden();
+
+  await page.clock.runFor(500);
+  await expect(dialogue).not.toHaveAttribute('data-typing');
+  await expect(dialogue.getByRole('button', { name: /Skip/ })).toHaveCount(0);
+  await expect(firstChoice).toBeVisible();
+});
+
+test('the typing pace keeps any greeting within the duration cap', () => {
+  expect(typingCharacterDelay(90) * 90).toBeLessThanOrEqual(typingDurationMs);
+  // Short text keeps the original pace instead of crawling to fill the cap.
+  expect(typingCharacterDelay(10)).toBe(maxCharacterDelayMs);
+  // Long Home copy finishes in the same time instead of slowing the page again.
+  expect(typingCharacterDelay(400) * 400).toBeCloseTo(typingDurationMs);
+  expect(typingCharacterDelay(0)).toBe(maxCharacterDelayMs);
+});
 
 test('a click inside the dialogue completes the typing', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
