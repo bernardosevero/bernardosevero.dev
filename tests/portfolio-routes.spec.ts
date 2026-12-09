@@ -314,6 +314,34 @@ test('About shows the first role and one-line name in the first desktop screen',
   }
 });
 
+for (const viewport of [
+  { width: 375, height: 812 },
+  { width: 390, height: 844 },
+]) {
+  test(`About reaches the Summary and first role quickly on a ${viewport.width}px phone`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await page.goto('./about/');
+    await page.evaluate(() => document.fonts.ready);
+    const summary = await page.getByRole('heading', { name: 'Summary' }).boundingBox();
+    const firstRole = await page.locator('.cv-job').first().boundingBox();
+    if (!summary || !firstRole) throw new Error('Summary and the first role must render.');
+    expect(summary.y).toBeLessThan(viewport.height);
+    expect(firstRole.y).toBeLessThan(2 * viewport.height);
+
+    // A small portrait shares the name's row instead of stacking above it.
+    const portrait = await page
+      .getByRole('img', { name: /Bernardo wearing round glasses/ })
+      .boundingBox();
+    const name = await page.getByRole('heading', { level: 1 }).boundingBox();
+    if (!portrait || !name) throw new Error('The portrait and name must render.');
+    expect(portrait.width).toBeLessThanOrEqual(72);
+    expect(portrait.y).toBeLessThan(name.y + name.height);
+    expect(name.y).toBeLessThan(portrait.y + portrait.height);
+  });
+}
+
 for (const width of [390, 1024, 1440]) {
   test(`About prose keeps a readable measure at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
