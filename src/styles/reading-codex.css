@@ -190,14 +190,15 @@ reading-codex[data-enhanced] .codex-shelf-title {
   min-height: 46px;
   padding: 8px 12px;
   font-size: var(--text-md);
-  color: var(--green-dark);
-  text-shadow: none;
   text-decoration: none;
+  background: linear-gradient(var(--green-shade), #285f42);
 }
 .codex-tab[aria-selected='true'] {
   border-color: var(--gold);
   outline: 2px solid var(--wood-dark);
-  background: linear-gradient(var(--green-light), var(--green));
+  color: var(--green-dark);
+  text-shadow: none;
+  background: linear-gradient(var(--green-highlight), var(--green-light));
 }
 .codex-tab[aria-selected='true']::after {
   width: 10px;

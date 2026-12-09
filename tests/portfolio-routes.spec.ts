@@ -3,6 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { cvAsset } from '../src/config/cv';
+import { lowestGradientContrast } from './support/contrast';
 
 const longPostPath =
   'posts/i-kept-forgetting-leetcode-problems-so-i-built-a-spaced-repetition-trainer/';
@@ -362,6 +363,47 @@ test('post topic filters announce correctly pluralized results', async ({ page }
   await expect(status).toHaveText('Showing 1 post tagged Design Systems.');
   await page.getByRole('button', { name: 'All', exact: true }).click();
   await expect(status).toHaveText('Showing 2 posts across all topics.');
+});
+
+// Bug: without JavaScript the topic buttons rendered but did nothing when pressed.
+test('post topic filters stay hidden without JavaScript', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  const page = await context.newPage();
+  await page.goto('./posts/', { waitUntil: 'domcontentloaded' });
+  await expect(page.getByRole('button', { name: 'All', exact: true })).toBeHidden();
+  await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible();
+  await context.close();
+});
+
+// Bug: screen readers heard every topic tag before the post title it belonged to.
+test('each post title comes before its topic tags in reading order', async ({ page }) => {
+  await page.goto('./posts/');
+  const rows = page.locator('.post-title-row');
+  await expect(rows).toHaveCount(2);
+  for (const row of await rows.all()) {
+    expect(await row.evaluate((element) => element.firstElementChild?.tagName)).toBe('H2');
+  }
+});
+
+// Bug: the shelf tabs and the home nameplate put small text on mid green at about 3.1:1.
+test('shelf tabs and the home nameplate meet 4.5:1 text contrast on phones', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const targets = [
+    { path: './reading/', selector: '.codex-tab' },
+    { path: './', selector: '.home-dialogue__plate' },
+  ];
+  for (const { path, selector } of targets) {
+    await page.goto(path);
+    for (const element of await page.locator(selector).all()) {
+      const colors = await element.evaluate((node) => {
+        const style = getComputedStyle(node);
+        return { text: style.color, image: style.backgroundImage };
+      });
+      expect(lowestGradientContrast(colors.text, colors.image), selector).toBeGreaterThanOrEqual(
+        4.5,
+      );
+    }
+  }
 });
 
 test('books and reviews remain available without JavaScript', async ({ browser, baseURL }) => {
