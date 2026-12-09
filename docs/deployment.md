@@ -6,7 +6,7 @@ Production is `https://bernardosevero.dev`: a static Astro build from `dist/`, u
 
 The **Deploy to Cloudflare Pages** workflow checks formatting, CSS lint, and types, then runs the browser suite against the root build and the legacy `/bernardosevero.dev` base path. Only the root build is uploaded, and only from `main` after both suites pass. Pull requests and other branches never publish. There is no preview stage: verify locally, then merge.
 
-Dependabot (`.github/dependabot.yml`) opens weekly update PRs for the site, the MCP Worker, and the workflow actions, grouping minor and patch updates. They run the same CI and merge only like any other PR.
+Dependabot (`.github/dependabot.yml`) opens weekly update PRs for the site, the MCP Worker, and the workflow actions. Minor and patch npm updates share one PR per package, and action updates share one PR. They run the same CI and merge only after review, like any other PR.
 
 The Pages project's own Git deployments must stay off (**Settings > Builds**: no automatic production deployments, previews set to **None**). When both paths were on, an untested build went live first and stayed live when tests failed.
 
