@@ -101,6 +101,55 @@ test('the sitemap lists every section and only published posts, each a live cano
   }
 });
 
+test('every indexable page has a unique title and description, one h1, and no skipped heading levels', async ({
+  page,
+}) => {
+  const titles = new Map<string, string>();
+  const descriptions = new Map<string, string>();
+
+  for (const url of await sitemapUrls(page)) {
+    await page.goto(localPath(url));
+    const title = await page.title();
+    const description = await page.locator('meta[name="description"]').getAttribute('content');
+    expect(title, url).not.toBe('');
+    expect(description?.trim(), url).toBeTruthy();
+    expect(titles.get(title), `${url} repeats a title`).toBeUndefined();
+    expect(descriptions.get(description ?? ''), `${url} repeats a description`).toBeUndefined();
+    titles.set(title, url);
+    descriptions.set(description ?? '', url);
+
+    await expect(page.locator('h1'), url).toHaveCount(1);
+    // Hidden headings (the no-JavaScript fallbacks) still count for assistive technology.
+    const levels = await page
+      .locator('h1, h2, h3, h4, h5, h6')
+      .evaluateAll((headings) => headings.map((heading) => Number(heading.tagName.slice(1))));
+    levels.forEach((level, index) => {
+      const previous = levels[index - 1] ?? 0;
+      expect(level, `${url}: h${level} follows h${previous}`).toBeLessThanOrEqual(previous + 1);
+    });
+  }
+});
+
+test('every image on an indexable page has alt text and explicit dimensions', async ({ page }) => {
+  for (const url of await sitemapUrls(page)) {
+    await page.goto(localPath(url));
+    const images = await page.locator('img').evaluateAll((elements) =>
+      elements.map((image) => ({
+        src: image.getAttribute('src') ?? '',
+        alt: image.getAttribute('alt'),
+        width: image.getAttribute('width'),
+        height: image.getAttribute('height'),
+      })),
+    );
+    for (const image of images) {
+      // Decorative images carry an empty alt; a missing alt attribute is the failure.
+      expect(image.alt, `${url}: ${image.src} has no alt attribute`).not.toBeNull();
+      expect(image.width, `${url}: ${image.src} has no width`).toBeTruthy();
+      expect(image.height, `${url}: ${image.src} has no height`).toBeTruthy();
+    }
+  }
+});
+
 test('posts carry article metadata, a machine-readable date, and BlogPosting data', async ({
   page,
 }) => {
