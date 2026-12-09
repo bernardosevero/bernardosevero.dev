@@ -1,4 +1,4 @@
-import { defineConfig } from 'astro/config';
+import { defineConfig, fontProviders } from 'astro/config';
 import { loadEnv } from 'vite';
 import { cvAsset } from './src/config/cv';
 import { validateCvAsset } from './src/utils/validate-cv';
@@ -21,4 +21,62 @@ export default defineConfig({
     },
   ],
   devToolbar: { enabled: false },
+  // Astro sizes each fallback to its web font, so text does not reflow when the font arrives.
+  fonts: [
+    {
+      name: 'Pixelify Sans',
+      cssVariable: '--font-pixelify-sans',
+      provider: fontProviders.local(),
+      fallbacks: ['Courier New', 'monospace'],
+      options: {
+        variants: [
+          {
+            src: ['@fontsource/pixelify-sans/files/pixelify-sans-latin-700-normal.woff2'],
+            weight: 700,
+            style: 'normal',
+          },
+        ],
+      },
+    },
+    {
+      name: 'VT323',
+      cssVariable: '--font-vt323',
+      provider: fontProviders.local(),
+      fallbacks: ['Courier New', 'monospace'],
+      options: {
+        variants: [
+          {
+            src: ['@fontsource/vt323/files/vt323-latin-400-normal.woff2'],
+            weight: 400,
+            style: 'normal',
+          },
+        ],
+      },
+    },
+    {
+      name: 'Alegreya',
+      cssVariable: '--font-alegreya',
+      provider: fontProviders.local(),
+      fallbacks: ['Georgia', 'serif'],
+      options: {
+        variants: [
+          {
+            src: ['@fontsource/alegreya/files/alegreya-latin-400-normal.woff2'],
+            weight: 400,
+            style: 'normal',
+          },
+          {
+            src: ['@fontsource/alegreya/files/alegreya-latin-400-italic.woff2'],
+            weight: 400,
+            style: 'italic',
+          },
+          {
+            src: ['@fontsource/alegreya/files/alegreya-latin-700-normal.woff2'],
+            weight: 700,
+            style: 'normal',
+          },
+        ],
+      },
+    },
+  ],
 });

@@ -3,6 +3,7 @@ import WoodFrame from './WoodFrame.astro';
 import Ornament from './Ornament.astro';
 import BookTile from './BookTile.astro';
 import BookRating from './BookRating.astro';
+import { defaultShelf } from '../config/reading';
 import '../styles/reading-codex.css';
 
 export interface CodexBook {
@@ -20,6 +21,8 @@ interface Props {
 }
 const { books, id = 'reading-codex' } = Astro.props;
 const shelves = ['finished', 'reading', 'wishlist'] as const;
+// The script opens on this shelf and book; marking them lets CSS paint that state first.
+const initialBookId = books.find((book) => book.status === defaultShelf)?.id;
 ---
 
 <reading-codex id={id}>
@@ -38,6 +41,7 @@ const shelves = ['finished', 'reading', 'wishlist'] as const;
           <section
             class="codex-shelf"
             data-shelf={shelf}
+            data-initial={shelf === defaultShelf ? '' : undefined}
             id={`${id}-${shelf}`}
             aria-label={`${shelf} books`}
             tabindex="0"
@@ -70,6 +74,7 @@ const shelves = ['finished', 'reading', 'wishlist'] as const;
             id={`${id}-book-${book.id}`}
             data-detail={book.id}
             data-status={book.status}
+            data-initial={book.id === initialBookId ? '' : undefined}
             tabindex="-1"
             aria-labelledby={`${id}-title-${book.id}`}
           >
