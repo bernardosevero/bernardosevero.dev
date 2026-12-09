@@ -23,6 +23,7 @@ Write rules as invariants ("every tool is read-only") and say how each is enforc
 | [`writing-pr-descriptions`](../.agents/skills/writing-pr-descriptions/SKILL.md) | Writing a pull request title and body |
 | [`add-project`](../.agents/skills/add-project/SKILL.md) | Scaffolding a draft project |
 | [`sync-notion-books`](../.agents/skills/sync-notion-books/SKILL.md) | Importing books, ratings, covers, and reviews from Notion |
+| [`working-with-seo`](../.agents/skills/working-with-seo/SKILL.md) | Changing content, routes, head metadata, headings, images, crawl files, or structured data |
 
 `add-project` and `sync-notion-books` began as the owner's personal Codex skills; the repository copies are now the source, so update or remove any personal copy.
 

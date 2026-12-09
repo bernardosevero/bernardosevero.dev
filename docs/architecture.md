@@ -30,7 +30,7 @@ Content flows one way: an editor changes an entry, the schema validates it, a ro
 | `/404.html` | Served by Pages for every unknown path, with a 404 status and `noindex` |
 | `/robots.txt`, `/sitemap.xml` | Crawl rules and the list of indexable pages |
 
-`src/pages/sitemap.xml.ts` lists the navigation sections, published posts, and review pages on its own; a new public route outside those needs adding there. Pages describe themselves to search engines through `BaseLayout`: `article` dates for posts, `structuredData` JSON-LD that repeats only visible facts (`src/utils/structured-data.ts`), and `noindex` for pages kept out of results.
+`src/pages/sitemap.xml.ts` lists the navigation sections, published posts, review pages, and the MCP guide while `advertiseMcpServer` is on; a new public route outside those needs adding there. Pages describe themselves to search engines through `BaseLayout`: `article` dates for posts, `structuredData` JSON-LD that repeats only visible facts (`src/utils/structured-data.ts`), and `noindex` for pages kept out of results.
 
 Expose a route as finished only when its content, responsive layout, keyboard behavior, metadata, and tests are ready; otherwise show an honest unavailable state.
 

@@ -42,6 +42,7 @@ Invoke the matching skill before starting. Skills live in `.agents/skills/`, wit
 | Writing a pull request title or body | [`writing-pr-descriptions`](.agents/skills/writing-pr-descriptions/SKILL.md) |
 | Scaffolding a project entry | [`add-project`](.agents/skills/add-project/SKILL.md) |
 | Importing books from Notion | [`sync-notion-books`](.agents/skills/sync-notion-books/SKILL.md) |
+| Content, routes, head metadata, headings, images, crawl files, or structured data | [`working-with-seo`](.agents/skills/working-with-seo/SKILL.md) |
 
 ## Product and content
 

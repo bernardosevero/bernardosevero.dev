@@ -6,7 +6,6 @@ import { renderRobots, renderSitemap } from '../src/utils/sitemap';
 import { serializeJsonLd } from '../src/utils/structured-data';
 
 const basePath = `${(process.env.BASE_PATH || '/').replace(/\/+$/, '')}/`;
-const samplePost = 'posts/building-my-portfolio-with-a-design-system-and-llms/';
 
 const postPathPattern = /\/posts\/[^/]+\/$/;
 
@@ -101,27 +100,85 @@ test('the sitemap lists every section and only published posts, each a live cano
   }
 });
 
-test('posts carry article metadata, a machine-readable date, and BlogPosting data', async ({
+test('every indexable page has a unique title and description, one h1, and no skipped heading levels', async ({
   page,
 }) => {
-  await page.goto(samplePost);
-  const heading = await page.getByRole('heading', { level: 1 }).textContent();
-  const datetime = await page.locator('.article-date time').getAttribute('datetime');
-  expect(datetime).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  const titles = new Map<string, string>();
+  const descriptions = new Map<string, string>();
 
-  await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'article');
-  const published = await page
-    .locator('meta[property="article:published_time"]')
-    .getAttribute('content');
-  expect(published).toBe(datetime);
+  for (const url of await sitemapUrls(page)) {
+    await page.goto(localPath(url));
+    const title = await page.title();
+    const description = await page.locator('meta[name="description"]').getAttribute('content');
+    expect(title, url).not.toBe('');
+    expect(description?.trim(), url).toBeTruthy();
+    expect(titles.get(title), `${url} repeats a title`).toBeUndefined();
+    expect(descriptions.get(description ?? ''), `${url} repeats a description`).toBeUndefined();
+    titles.set(title, url);
+    descriptions.set(description ?? '', url);
 
-  const [posting] = await jsonLd(page);
-  expect(posting).toMatchObject({
-    '@type': 'BlogPosting',
-    headline: heading?.trim(),
-    datePublished: datetime,
-    author: { '@type': 'Person', '@id': expect.stringMatching(/#person$/) },
-  });
+    await expect(page.locator('h1'), url).toHaveCount(1);
+    // Headings hidden by CSS still count: assistive technology and crawlers read them.
+    const levels = await page
+      .locator('h1, h2, h3, h4, h5, h6')
+      .evaluateAll((headings) => headings.map((heading) => Number(heading.tagName.slice(1))));
+    levels.forEach((level, index) => {
+      const previous = levels[index - 1] ?? 0;
+      expect(level, `${url}: h${level} follows h${previous}`).toBeLessThanOrEqual(previous + 1);
+    });
+  }
+});
+
+test('every image on an indexable page has alt text and explicit dimensions', async ({ page }) => {
+  for (const url of await sitemapUrls(page)) {
+    await page.goto(localPath(url));
+    const images = await page.locator('img').evaluateAll((elements) =>
+      elements.map((image) => ({
+        src: image.getAttribute('src') ?? '',
+        alt: image.getAttribute('alt'),
+        width: image.getAttribute('width'),
+        height: image.getAttribute('height'),
+      })),
+    );
+    for (const image of images) {
+      // Decorative images carry an empty alt; a missing alt attribute is the failure.
+      expect(image.alt, `${url}: ${image.src} has no alt attribute`).not.toBeNull();
+      // Pixel values reserve space before the image loads; "auto" or "100%" would not.
+      expect(image.width, `${url}: ${image.src} has no pixel width`).toMatch(/^\d+$/);
+      expect(image.height, `${url}: ${image.src} has no pixel height`).toMatch(/^\d+$/);
+    }
+  }
+});
+
+test('every post carries article metadata, a machine-readable date, and BlogPosting data', async ({
+  page,
+}) => {
+  const posts = (await sitemapUrls(page)).filter((url) => postPathPattern.test(localPath(url)));
+  expect(posts.length).toBeGreaterThan(0);
+
+  for (const url of posts) {
+    await page.goto(localPath(url));
+    const heading = await page.getByRole('heading', { level: 1 }).textContent();
+    const datetime = await page.locator('.article-date time').getAttribute('datetime');
+    expect(datetime, url).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+
+    await expect(page.locator('meta[property="og:type"]'), url).toHaveAttribute(
+      'content',
+      'article',
+    );
+    const published = await page
+      .locator('meta[property="article:published_time"]')
+      .getAttribute('content');
+    expect(published, url).toBe(datetime);
+
+    const [posting] = await jsonLd(page);
+    expect(posting, url).toMatchObject({
+      '@type': 'BlogPosting',
+      headline: heading?.trim(),
+      datePublished: datetime,
+      author: { '@type': 'Person', '@id': expect.stringMatching(/#person$/) },
+    });
+  }
 });
 
 test('home and CV describe the person with the profiles the CV links', async ({ page }) => {
