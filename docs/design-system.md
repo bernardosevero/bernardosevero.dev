@@ -69,7 +69,7 @@ Each component's file is its reference. These are the rules that are not obvious
 `/` is the village scene, `HomeDialogue.astro`, and the notice board.
 
 - The first screen fills the viewport below the navigation with `min-height`, never `height` or `overflow: hidden`, so taller content scrolls. `--home-chrome` holds the measured navigation height; re-measure it when the navigation changes height.
-- The dialogue is server-rendered and complete. `src/scripts/home-dialogue.ts` types an `aria-hidden` copy over the real text, keeps the choices' space while hiding them, and finishes on Skip, any key, or any click. No timer runs after completion; missing markup throws before enhancing.
+- The dialogue is server-rendered and complete. `src/scripts/home-dialogue.ts` types an `aria-hidden` copy over the real text, keeps the choices' space while hiding them, and finishes by itself 1.2 seconds after typing starts, or sooner for short text, (`src/utils/typing.ts`), or earlier on Skip, any key, or any click. No timer runs after completion; missing markup throws before enhancing.
 - Choices are real links, at least 44px tall on phones; text and touch targets never shrink further.
 - Motion animates only `transform` and `opacity`. Decoration is `aria-hidden` and ignores pointer events. Under reduced motion nothing moves, the decorative layer hides, and the dialogue shows in full with no Skip button.
 - The notice board reads its notes through the pure selectors in `src/utils/home-previews.ts`. An empty source shows a short honest line instead of disappearing. Notes drop in when the board enters the viewport; without JavaScript or with reduced motion they are simply visible.
