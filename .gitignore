@@ -28,3 +28,6 @@ Thumbs.db
 # Wrangler local state
 .wrangler/
 .dev.vars
+
+# Lighthouse CI reports
+.lighthouseci/

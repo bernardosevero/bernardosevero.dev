@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.12.0",
+    "node": ">=22.19.0",
     "npm": ">=9.6.5"
   },
   "scripts": {
@@ -21,7 +21,8 @@
     "content:fetch-project-images": "node scripts/fetch-project-images.mjs",
     "add:book": "node scripts/add-book.mjs",
     "content:import-books": "node scripts/import-books.mjs",
-    "astro": "astro"
+    "astro": "astro",
+    "test:lighthouse": "lhci collect && lhci assert"
   },
   "dependencies": {
     "@fontsource/alegreya": "^5.3.0",
@@ -33,6 +34,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
     "@axe-core/playwright": "^4.13.0",
+    "@lhci/cli": "^0.16.1",
     "@playwright/test": "^1.63.0",
     "@types/node": "^24.13.6",
     "postcss-html": "^2.0.0",

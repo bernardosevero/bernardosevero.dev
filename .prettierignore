@@ -19,3 +19,6 @@ src/components/posthog.astro
 
 # Impeccable design hook cache, local to each checkout
 .impeccable/hook.cache.json
+
+# Lighthouse CI reports
+.lighthouseci/
