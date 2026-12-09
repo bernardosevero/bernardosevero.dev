@@ -56,34 +56,54 @@ test.describe('the guide while the server is advertised', () => {
     try {
       const page = await context.newPage();
       await page.goto('./mcp/');
-      const disclosures = page.locator('.mcp-client');
-      await expect(disclosures.locator('summary')).toHaveText(clients);
+      const choices = page.getByRole('group', { name: 'Your client' }).getByRole('radio');
+      await expect(choices).toHaveCount(clients.length);
 
-      for (const disclosure of await disclosures.all()) {
-        const value = disclosure.locator('code').first();
-        await expect(value).toBeHidden();
-        await disclosure.locator('summary').click();
-        await expect(value).toBeVisible();
+      for (const name of clients) {
+        await page.getByRole('radio', { name, exact: true }).check();
+        const shown = page.locator('.mcp-client:visible');
+        // Exactly one setup shows: the chosen client's.
+        await expect(shown).toHaveCount(1);
+        await expect(shown.getByRole('heading', { level: 3 })).toHaveText(name);
         // Every client's setup names this server's address, and no copy button shows without JS.
-        await expect(disclosure).toContainText(mcpServer.endpoint);
-        await expect(disclosure.getByRole('button')).toHaveCount(0);
+        await expect(shown).toContainText(mcpServer.endpoint);
+        await expect(shown.getByRole('button')).toHaveCount(0);
       }
     } finally {
       await context.close();
     }
   });
 
+  test('the first client is chosen on arrival and arrow keys move the choice', async ({ page }) => {
+    await page.goto('./mcp/');
+    const first = page.getByRole('radio', { name: clients[0], exact: true });
+    await expect(first).toBeChecked();
+    await expect(page.locator('.mcp-client:visible h3')).toHaveText(clients[0]);
+
+    await first.focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(page.getByRole('radio', { name: clients[1], exact: true })).toBeChecked();
+    await expect(page.locator('.mcp-client:visible h3')).toHaveText(clients[1]);
+  });
+
   test('client commands copy in one action', async ({ page }) => {
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
     await page.goto('./mcp/');
+    await page.getByRole('radio', { name: 'Claude Code', exact: true }).check();
     const claudeCode = page.locator('#client-claude-code');
-    await claudeCode.locator('summary').click();
     await claudeCode.getByRole('button', { name: 'Copy Claude Code Command' }).click();
 
     await expect(claudeCode.getByRole('status')).toHaveText('Copied');
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
       `claude mcp add --transport http ${mcpServer.name} ${mcpServer.endpoint}`,
     );
+  });
+
+  test('print shows every client setup without the picker', async ({ page }) => {
+    await page.goto('./mcp/');
+    await page.emulateMedia({ media: 'print' });
+    await expect(page.locator('.mcp-client:visible')).toHaveCount(clients.length);
+    await expect(page.getByRole('group', { name: 'Your client' })).toBeHidden();
   });
 
   test('the tools section lists the six tools the Worker serves', async ({ page }) => {
@@ -104,30 +124,38 @@ test.describe('the guide while the server is advertised', () => {
     );
   });
 
-  // Bug: display: flex on summary dropped the native marker, so only a border showed the state.
-  test('each client disclosure shows open or closed by shape', async ({ page }) => {
+  test('the chosen client is marked by shape, not only by color', async ({ page }) => {
     await page.goto('./mcp/');
-    const client = page.locator('.mcp-client').first();
-    const summary = client.locator('summary');
-    const glyph = () =>
-      summary.evaluate((element) => getComputedStyle(element, '::before').content);
+    const marker = (name: string) =>
+      page
+        .locator('.mcp-picker__choice', { hasText: name })
+        .first()
+        .evaluate((element) => getComputedStyle(element, '::before').clipPath);
 
-    expect(await glyph()).toContain('▶');
-    await summary.click();
-    await expect(client).toHaveAttribute('open', '');
-    expect(await glyph()).toContain('▼');
+    expect(await marker(clients[0])).toContain('polygon');
+    expect(await marker(clients[2])).toBe('none');
   });
 
-  // Bug: summaries fell back to the browser's focus ring instead of the shared gold one.
-  test('client summaries show the gold focus ring', async ({ page }) => {
+  test('client choices use the readable text face, not the pixel font', async ({ page }) => {
     await page.goto('./mcp/');
-    const summary = page.locator('.mcp-client summary').first();
+    const family = await page
+      .locator('.mcp-picker__choice')
+      .first()
+      .evaluate((element) => getComputedStyle(element).fontFamily);
+    expect(family).toContain('Alegreya');
+  });
+
+  test('a keyboard-focused client choice shows the gold focus ring', async ({ page }) => {
+    await page.goto('./mcp/');
     // No pointer has been used, so programmatic focus counts as keyboard focus.
-    await summary.focus();
-    const outline = await summary.evaluate((element) => {
-      const style = getComputedStyle(element);
-      return { style: style.outlineStyle, width: style.outlineWidth, color: style.outlineColor };
-    });
+    await page.getByRole('radio', { name: clients[0], exact: true }).focus();
+    const outline = await page
+      .locator('.mcp-picker__choice')
+      .first()
+      .evaluate((element) => {
+        const style = getComputedStyle(element);
+        return { style: style.outlineStyle, width: style.outlineWidth, color: style.outlineColor };
+      });
     expect(outline).toEqual({ style: 'solid', width: '3px', color: 'rgb(248, 196, 84)' });
   });
 
@@ -153,13 +181,16 @@ test.describe('the guide while the server is advertised', () => {
     }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto('./mcp/');
-      for (const summary of await page.locator('.mcp-client summary').all()) await summary.click();
-
       const results = await new AxeBuilder({ page }).include('main').analyze();
       expect(results.violations).toEqual([]);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
-        width,
-      );
+
+      // Every client's setup fits the page once chosen.
+      for (const name of clients) {
+        await page.getByRole('radio', { name, exact: true }).check();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+          width,
+        );
+      }
     });
   }
 });
