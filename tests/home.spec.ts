@@ -3,7 +3,7 @@ import process from 'node:process';
 import AxeBuilder from '@axe-core/playwright';
 import { cvAsset } from '../src/config/cv';
 import { advertiseMcpServer } from '../src/config/mcp';
-import { maxCharacterDelayMs, typingCharacterDelay, typingDurationMs } from '../src/utils/typing';
+import { maxCharacterDelayMs, typedCharacterCount, typingDurationMs } from '../src/utils/typing';
 
 const basePath = `${(process.env.BASE_PATH || '/').replace(/\/+$/, '')}/`;
 const siteURL = process.env.SITE_URL || 'https://bernardosevero.dev';
@@ -187,7 +187,7 @@ test('slow greeting: the dialogue types for about 1.2 s and then shows the choic
   // A paused clock keeps page-load time out of the measurement: only runFor moves it.
   const loadTime = new Date('2026-01-01T00:00:00Z');
   await page.clock.install({ time: loadTime });
-  await page.clock.pauseAt(new Date(loadTime.getTime() + 1));
+  await page.clock.pauseAt(new Date(loadTime.getTime() + 1000));
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('./');
   const dialogue = page.locator('[data-home-dialogue]');
@@ -205,13 +205,17 @@ test('slow greeting: the dialogue types for about 1.2 s and then shows the choic
   await expect(firstChoice).toBeVisible();
 });
 
-test('the typing pace keeps any greeting within the duration cap', () => {
-  expect(typingCharacterDelay(90) * 90).toBeLessThanOrEqual(typingDurationMs);
+test('the typing pace reaches every character exactly at the duration cap', () => {
+  // 73 and 149 characters once rounded one character short at the cap.
+  for (const length of [1, 73, 90, 149, 400, 5000]) {
+    const durationMs = Math.min(maxCharacterDelayMs * length, typingDurationMs);
+    expect(typedCharacterCount(durationMs, length), `${length} characters`).toBe(length);
+    expect(typedCharacterCount(durationMs - 1, length)).toBeLessThan(length);
+  }
   // Short text keeps the original pace instead of crawling to fill the cap.
-  expect(typingCharacterDelay(10)).toBe(maxCharacterDelayMs);
-  // Long Home copy finishes in the same time instead of slowing the page again.
-  expect(typingCharacterDelay(400) * 400).toBeCloseTo(typingDurationMs);
-  expect(typingCharacterDelay(0)).toBe(maxCharacterDelayMs);
+  expect(typedCharacterCount(maxCharacterDelayMs * 10, 10)).toBe(10);
+  expect(typedCharacterCount(0, 90)).toBe(0);
+  expect(typedCharacterCount(0, 0)).toBe(0);
 });
 
 test('a click inside the dialogue completes the typing', async ({ page }) => {

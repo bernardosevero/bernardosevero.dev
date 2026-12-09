@@ -1,4 +1,4 @@
-import { typingCharacterDelay } from '../utils/typing';
+import { typedCharacterCount } from '../utils/typing';
 
 const SKIP_LABEL = 'Skip ▸▸';
 
@@ -43,8 +43,6 @@ function enhanceHomeDialogue(root: HTMLElement): void {
 
   const lines = lineElements.map(createLine);
   const totalCharacters = lines.reduce((sum, line) => sum + line.text.length, 0);
-  // Longer Home copy types faster, so the choices never wait more than the duration cap.
-  const characterDelay = typingCharacterDelay(totalCharacters);
   const caret = document.createElement('span');
   caret.className = 'home-dialogue__caret';
   caret.setAttribute('aria-hidden', 'true');
@@ -71,7 +69,8 @@ function enhanceHomeDialogue(root: HTMLElement): void {
 
   const tick = (now: number) => {
     start ??= now;
-    const count = Math.floor((now - start) / characterDelay);
+    // Longer Home copy types faster, so the choices never wait more than the duration cap.
+    const count = typedCharacterCount(now - start, totalCharacters);
     if (count >= totalCharacters) {
       complete();
       return;
