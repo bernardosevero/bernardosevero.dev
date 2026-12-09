@@ -5,32 +5,32 @@ description: Keeps search metadata, crawl files, and structured data correct. Us
 
 # Working with SEO
 
-Most rules are enforced by `tests/seo.spec.ts`; this skill covers what a test cannot judge and the steps that keep the tests meaningful.
+`tests/seo.spec.ts` enforces the rules a check can see; this skill covers the judgment around them.
 
-## What the tests already enforce
+## What the tests enforce
 
-Run `npm test -- tests/seo.spec.ts` at both base paths ([how](../../../docs/deployment.md#local-verification)). It fails when:
+The spec fails when:
 
 - an unknown path stops returning the `404` page, or that page loses `noindex`;
 - `robots.txt` or `sitemap.xml` breaks, a sitemap URL does not load, or its canonical differs from the URL listed;
 - the sitemap's posts differ from the Blog index, so a draft leaked in or a published post is missing;
-- an indexable page repeats another page's title or description, has no description, has other than one `h1`, or skips a heading level;
-- an image on an indexable page has no `alt` attribute, `width`, or `height`;
-- posts lose `og:type="article"`, their `<time datetime>`, or `BlogPosting` data, or Home and the CV lose `Person` data.
+- a sitemap page repeats another's title or description, has no description, has other than one `h1`, or skips a heading level;
+- an image on a sitemap page lacks an `alt` attribute or a pixel `width` and `height`;
+- a post loses `og:type="article"`, its `<time datetime>`, or `BlogPosting` data, or Home and the CV lose `Person` data.
 
-Never weaken one of these checks to make a change pass.
+The checks reach only pages in the sitemap, so a page missing from it is also missing from them.
 
 ## Judgment calls
 
-1. **Titles and descriptions.** Write a description that says what the page offers in a factual sentence, about 120–160 characters, with no invented claims (see AGENTS.md). Keep titles in the `Page — Bernardo Severo` pattern; a post title past about 60 characters is truncated in results, so put its point first.
-2. **A new or renamed route.** `src/pages/sitemap.xml.ts` lists navigation sections, published posts, review pages, and the MCP guide on its own. Add any other public route there. A page that must stay out of results (like the 404) gets `noindex` on `BaseLayout` and stays out of the sitemap.
-3. **A removed or moved URL.** Add an exact 301 rule to `public/_redirects`; never a wildcard that also matches the section index.
-4. **Structured data.** Use the builders in `src/utils/structured-data.ts` and pass them through the layout's `structuredData` prop. Describe only facts the page visibly shows, reuse the shared Person `@id`, and keep content dates as calendar dates. Pick a Schema.org type for what the page is, not for the result it might earn.
-5. **Images.** Meaningful images describe their content in `alt`; decorative ones use `alt=""` and are hidden from assistive technology.
+1. **Titles and descriptions.** A description says what the page offers in one factual sentence, about 120–160 characters, with no claim the content does not support. Titles follow `Page — Bernardo Severo`; Home and the CV lead with the name instead. Search results cut a full `<title>` near 60 characters, suffix included, so a long post title puts its point first.
+2. **A new or renamed route.** Check that [the sitemap](../../../docs/architecture.md#routes) covers it; if not, add it to `src/pages/sitemap.xml.ts`. A page that must stay out of results takes `BaseLayout`'s `noindex` and stays out of the sitemap.
+3. **A removed or moved URL.** Add a redirect as the [deployment guide](../../../docs/deployment.md#local-verification) describes.
+4. **Structured data.** Build it with `src/utils/structured-data.ts`. Describe only what the page visibly shows, reuse the shared Person `@id`, and choose a Schema.org type for what the page is, not for the result it might earn.
+5. **Alt text.** The test checks that `alt` exists, not that it is right: follow the [accessibility rules](../../../docs/design-system.md#accessibility) for what it says.
 
 ## Verification
 
 1. `npm run build`, then read the changed pages' `<head>` in `dist/`.
-2. Run `tests/seo.spec.ts` at both base paths, plus the rows that match the change in AGENTS.md.
-3. When JSON-LD changes, validate one built page with Google's Rich Results Test or the Schema.org validator, and report it as a manual check.
+2. Run `npm test -- tests/seo.spec.ts` at both base paths ([how](../../../docs/deployment.md#local-verification)), plus the AGENTS.md rows that match the change.
+3. When JSON-LD changes, validate one built page with Google's Rich Results Test or the Schema.org validator, and report it as manual.
 4. Report anything left to the owner, such as description wording that needs facts only they have.
