@@ -172,9 +172,11 @@ for (const width of [320, 390, 760, 1024, 1586]) {
       .filter({ has: page.getByRole('heading', { name: 'CTA icons', exact: true }) });
     await expect(cvSpecimen.locator('.pixel-icon')).toHaveCount(4);
     // The labelled profile-row variant keeps the shared 48px height and shows its text.
-    const labelledLink = cvSpecimen.locator('.social-link--labelled');
-    await expect(labelledLink).toHaveText('Ask AI');
-    expect((await labelledLink.boundingBox())?.height).toBe(48);
+    const labelledLinks = cvSpecimen.locator('.social-link--labelled');
+    await expect(labelledLinks).toHaveText(['LinkedIn', 'Ask AI']);
+    for (const link of await labelledLinks.all()) {
+      expect((await link.boundingBox())?.height).toBe(48);
+    }
     await expect(
       cvSpecimen.getByRole('link', { name: 'LinkedIn (opens in a new tab)' }),
     ).toHaveAttribute('href', 'https://www.linkedin.com/in/bernardosevero/');

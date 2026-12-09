@@ -205,7 +205,7 @@ test('the connect block is left out of print', async ({ page }) => {
 
 test('the CV page advertises the server only while the switch is on', async ({ page }) => {
   await page.goto('./about/');
-  const ribbon = page.locator('.cv-header .mcp-connect');
+  const ribbon = page.locator('.cv-sheet .mcp-connect');
   const contactLink = page
     .getByRole('navigation', { name: /Professional profiles/ })
     .getByRole('link', { name: 'Ask AI' });
@@ -217,15 +217,20 @@ test('the CV page advertises the server only while the switch is on', async ({ p
     return;
   }
 
-  // The ribbon replaces the former sidebar block.
-  await expect(page.locator('.cv-sidebar .mcp-connect')).toHaveCount(0);
+  // One MCP entry in the header (Ask AI); the full ribbon closes the CV, after Side projects.
+  await expect(page.locator('.cv-header .mcp-connect')).toHaveCount(0);
+  await expect(ribbon).toHaveCount(1);
+  const sideProjects = await page.getByRole('region', { name: 'Side projects' }).boundingBox();
+  const ribbonBox = await ribbon.boundingBox();
+  if (!sideProjects || !ribbonBox) throw new Error('Side projects and the ribbon must render.');
+  expect(ribbonBox.y).toBeGreaterThanOrEqual(sideProjects.y + sideProjects.height);
   await expect(ribbon.locator('code')).toHaveText(mcpServer.endpoint);
   await expect(ribbon.getByRole('link', { name: /Setup for every agent/ })).toHaveAttribute(
     'href',
     guideHref,
   );
   await expect(contactLink).toHaveAttribute('href', guideHref);
-  const results = await new AxeBuilder({ page }).include('.cv-header').analyze();
+  const results = await new AxeBuilder({ page }).include('.cv-sheet').analyze();
   expect(results.violations).toEqual([]);
 
   await page.emulateMedia({ media: 'print' });
