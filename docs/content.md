@@ -39,7 +39,7 @@ Covers load from each entry's `coverUrl`; do not copy them into the project. For
 
 ## Pages
 
-Home and About copy lives in `src/content/pages/`, with a `kind` discriminator per page; behavior and layout stay in code.
+Home and About copy lives in `src/content/pages/`, with a `kind` discriminator per page; behavior and layout stay in code. Each entry's `metaDescription` is its search-result description (100–160 characters, enforced by `tests/seo.spec.ts`).
 
 - `about.md` (`kind: about`) holds the CV facts: keep experience in the CV's order, give each role a `location` and at least one highlight, and copy facts only from the published CV. Its phone number and email are never published: keep them out of content, code, tests, commits, and PRs.
 - `home.md` (`kind: home`) holds the greeting, intro, prompt, and one choice per destination (`projects`, `posts`, `books`, `about`, and `mcp`, which hides while the MCP server is not advertised).

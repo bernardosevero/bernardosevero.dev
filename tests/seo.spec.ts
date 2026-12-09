@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import process from 'node:process';
 import { publishedReviews } from '../src/utils/book-reviews';
 import { isoCalendarDate } from '../src/utils/format';
@@ -127,6 +128,25 @@ test('every indexable page has a unique title and description, one h1, and no sk
       expect(level, `${url}: h${level} follows h${previous}`).toBeLessThanOrEqual(previous + 1);
     });
   }
+});
+
+// Section pages describe themselves in a full sentence; posts and reviews take theirs from
+// content. Search results show about 160 characters.
+test('short descriptions: section pages describe themselves in 100 to 160 characters', async ({
+  page,
+}) => {
+  for (const section of ['', 'about/', 'projects/', 'posts/', 'reading/', 'system/', 'mcp/']) {
+    await page.goto(section);
+    const description = await page.locator('meta[name="description"]').getAttribute('content');
+    expect(description?.length ?? 0, `/${section}: "${description}"`).toBeGreaterThanOrEqual(100);
+    expect(description?.length ?? 0, `/${section}: "${description}"`).toBeLessThanOrEqual(160);
+  }
+});
+
+test('HSTS covers the apex domain without locking in subdomains', () => {
+  const headers = readFileSync('public/_headers', 'utf8');
+  expect(headers).toMatch(/^\/\*\n\s+Strict-Transport-Security: max-age=31536000$/m);
+  expect(headers).not.toContain('includeSubDomains');
 });
 
 test('every image on an indexable page has alt text and explicit dimensions', async ({ page }) => {

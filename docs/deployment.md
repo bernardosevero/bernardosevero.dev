@@ -55,7 +55,7 @@ npm run build
 
 In Git Bash: `MSYS_NO_PATHCONV=1 BASE_PATH=/bernardosevero.dev npm test`. That base path is only a compatibility check; GitHub Pages is unpublished and must not be redeployed. Crawlers read `robots.txt` only at a host's root, so under that base path it has no effect.
 
-Removed routes redirect through `public/_redirects` (Pages format). Use exact rules: a `/projects/*` wildcard would also match `/projects/` and loop. Non-root builds ignore the file.
+`public/_headers` sets Strict-Transport-Security for one year on the apex only; adding `includeSubDomains` would lock every subdomain to HTTPS, so do it only once each one serves HTTPS. Removed routes redirect through `public/_redirects` (Pages format). Use exact rules: a `/projects/*` wildcard would also match `/projects/` and loop. Non-root builds ignore the file.
 
 ## Web vitals
 

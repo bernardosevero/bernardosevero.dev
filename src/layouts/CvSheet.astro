@@ -42,7 +42,7 @@ const sideProjects = selectSideProjects(visibleProjects, companies).map((data) =
 
 <PortfolioPage
   title={`${cv.name} — ${cv.title} · CV`}
-  description={`${cv.headline}. ${cv.location}.`}
+  description={cv.metaDescription}
   mainClass="cv-page"
   shellClass="cv-shell"
   structuredData={structuredData}
