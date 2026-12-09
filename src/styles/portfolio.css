@@ -97,7 +97,7 @@
 
 .tag-list li,
 .status-badge {
-  padding: 6px 9px;
+  padding: 6px 10px;
   border: 2px solid var(--green-dark);
   background: var(--green-light);
   box-shadow:

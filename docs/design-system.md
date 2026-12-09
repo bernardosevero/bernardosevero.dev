@@ -76,7 +76,7 @@ Each component's file is its reference. These are the rules that are not obvious
 
 ## CV page
 
-`/about/` renders `src/layouts/CvSheet.astro` with styles in `src/styles/cv.css`. The name is the only `h1`. `Emphasis.astro` turns `**bold**` into `<strong>` without `set:html`. Side-quest titles link only to verified hosts. The print stylesheet removes navigation, actions, decoration, and the MCP ribbon, prints black on white, and keeps each role on one page.
+`/about/` renders `src/layouts/CvSheet.astro` with styles in `src/styles/cv.css`. The name is the only `h1`. One reading column at every width holds Summary, Skills, Experience, Education, and Side quests; prose is capped at `32em` (about 75 characters a line). Skills is a keyword index: group labels beside soft chips, stacked at `<= 520px`. No self-rated stats or tool list. `Emphasis.astro` turns `**bold**` into `<strong>` without `set:html`. Side-quest titles link only to verified hosts. The print stylesheet removes navigation, actions, decoration, and the MCP ribbon, prints black on white, and keeps each role on one page.
 
 ## Responsive behavior
 
@@ -90,7 +90,7 @@ Write queries in range syntax (`width <= 520px`) so ranges leave no fractional-p
 | Viewport | `<= 560px` | Shell gutters shrink; Home dialogue stacks |
 | Viewport | `<= 760px` | `/system/` specimen grid |
 | Viewport | `<= 838px`, `< 376px` | Home `--home-chrome` follows the navigation's 3×2 and 2×3 layouts |
-| Viewport | `<= 1080px`, `<= 900px` | CV header actions wrap; sidebar follows the main column |
+| Viewport | `<= 1080px`, `<= 520px` | CV header actions wrap; header and skill rows stack |
 | Viewport | `<= 900px` | MCP guide flow stacks |
 | Viewport | `> 720px` | MCP client picker becomes a side column |
 | Container | `<= 850px`, `<= 650px` | Reading Codex: three columns, then stacked panels |

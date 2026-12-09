@@ -4,6 +4,7 @@ import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { cvAsset } from '../src/config/cv';
 import { lowestGradientContrast } from './support/contrast';
+import { longestRenderedLine } from './support/line-length';
 
 const longPostPath =
   'posts/i-kept-forgetting-leetcode-problems-so-i-built-a-spaced-repetition-trainer/';
@@ -166,11 +167,26 @@ test('About is a CV with a logical outline, profile links, and the CV download',
   await expect(page.locator('h1')).toHaveCount(1);
 
   const sections = await page.locator('h2').allInnerTexts();
-  const order = ['Summary', 'Experience', 'Education', 'Side quests', 'Skills'].map((name) =>
-    sections.findIndex((text) => text.trim().toLowerCase() === name.toLowerCase()),
-  );
-  expect(order.every((index) => index >= 0)).toBe(true);
-  expect(order).toEqual([...order].sort((first, second) => first - second));
+  expect(sections.map((text) => text.trim().toLowerCase())).toEqual([
+    'summary',
+    'skills',
+    'experience',
+    'education',
+    'side quests',
+  ]);
+
+  // Skills is a quiet keyword index under Summary, not a loud sidebar card.
+  const skills = page.getByRole('region', { name: 'Skills' });
+  await expect(skills.locator('h3')).toHaveText([
+    'Languages',
+    'Technologies',
+    'Databases',
+    'Infrastructure',
+  ]);
+  await expect(skills.getByRole('listitem').filter({ hasText: 'TypeScript' })).toHaveCount(1);
+  for (const list of await skills.getByRole('list').all()) {
+    await expect(list).toHaveClass(/tag-list--soft/);
+  }
 
   const jobs = page.locator('#experience-heading ~ article');
   await expect(jobs.locator('h3')).toHaveText(['SAP Concur', 'TAG Livros', 'Alura']);
@@ -190,7 +206,9 @@ test('About is a CV with a logical outline, profile links, and the CV download',
     'https://github.com/bernardosevero',
   );
   await expect(page.locator('[data-professional-profile] .pixel-icon')).toHaveCount(2);
-  await expect(page.getByRole('list', { name: 'Working strengths' })).toBeVisible();
+  // Self-rated stats and a generic tool list are not CV evidence.
+  await expect(page.getByRole('heading', { name: /Character stats|Daily tools/i })).toHaveCount(0);
+  await expect(page.getByRole('list', { name: 'Working strengths' })).toHaveCount(0);
 
   const download = page.getByRole('link', { name: 'Download CV (PDF)', exact: true });
   await expect(download).toHaveCount(cvAsset ? 1 : 0);
@@ -204,12 +222,11 @@ test('About is a CV with a logical outline, profile links, and the CV download',
   await expect(allProjects).toHaveAttribute('href', /projects\/$/);
 });
 
-test('About prints as a plain CV without navigation or character stats', async ({ page }) => {
+test('About prints as a plain CV without navigation', async ({ page }) => {
   await page.goto('./about/');
   await page.emulateMedia({ media: 'print' });
   await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeHidden();
-  await expect(page.locator('.cv-box--stats')).toBeHidden();
-  await expect(page.locator('.cv-box--tools')).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'Skills' })).toBeVisible();
   await expect(page.locator('.site-footer')).toBeHidden();
   await expect(page.getByRole('heading', { name: 'Experience' })).toBeVisible();
   expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(
@@ -242,13 +259,37 @@ for (const width of [320, 390, 760, 1024, 1586]) {
       expect(box.height).toBeGreaterThanOrEqual(40);
       expect(box.x + box.width).toBeLessThanOrEqual(width);
     }
-    const columns = await page
-      .locator('.cv-columns')
-      .evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(' ').length);
-    expect(columns).toBe(width > 900 ? 2 : 1);
+    // One reading column: every section starts at the same edge and spans the same width,
+    // so nothing sits beside an empty column.
+    const sections = await page.locator('.cv-sheet section').evaluateAll((elements) =>
+      elements.map((element) => {
+        const box = element.getBoundingClientRect();
+        return { left: Math.round(box.left), width: Math.round(box.width) };
+      }),
+    );
+    expect(sections.length).toBeGreaterThanOrEqual(5);
+    for (const section of sections) expect(section).toEqual(sections[0]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
+  });
+}
+
+for (const width of [390, 1024, 1440]) {
+  test(`About prose keeps a readable measure at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('./about/');
+    await page.evaluate(() => document.fonts.ready);
+    const prose = [
+      page.locator('.cv-summary p'),
+      page.locator('.cv-job__highlights li'),
+      page.locator('.cv-quests li'),
+    ];
+    for (const group of prose) {
+      for (const block of await group.all()) {
+        expect(await longestRenderedLine(block)).toBeLessThanOrEqual(80);
+      }
+    }
   });
 }
 

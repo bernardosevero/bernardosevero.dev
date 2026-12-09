@@ -107,119 +107,86 @@ const sideQuests = (await getCollection('projects', isVisibleContent))
       </p>
     </section>
 
-    <div class="cv-columns">
-      <div class="cv-main">
-        <section aria-labelledby="experience-heading">
-          <h2 id="experience-heading" class="cv-heading">
-            <PixelIcon name="briefcase" size={28} />
-            Experience
-          </h2>
-          {cv.experience.map((job) => (
-            <CvExperience {...job} />
-          ))}
-        </section>
-
-        {cv.education.length > 0 && (
-          <section aria-labelledby="education-heading">
-            <h2 id="education-heading" class="cv-heading">
-              <PixelIcon name="cap" size={28} />
-              Education
-            </h2>
-            {cv.education.map((item) => (
-              <div class="cv-education">
-                <div>
-                  <h3>{item.degree}</h3>
-                  <p>
-                    {item.school}, {item.location}
-                  </p>
-                  {item.coursework && (
-                    <p class="cv-education__coursework">Relevant coursework: {item.coursework}</p>
-                  )}
-                </div>
-                <p class="cv-education__period">{item.period}</p>
-              </div>
-            ))}
-          </section>
-        )}
-
-        <section aria-labelledby="side-quests-heading">
-          <h2 id="side-quests-heading" class="cv-heading">
-            <PixelIcon name="star" size={28} />
-            Side quests
-          </h2>
-          {sideQuests.length > 0 ? (
-            <ul class="cv-quests">
-              {sideQuests.map((quest) => (
-                <li>
-                  {quest.url ? (
-                    <a class="cv-quests__title" href={quest.url}>
-                      {quest.title} <span aria-hidden="true">↗</span>
-                    </a>
-                  ) : (
-                    <span class="cv-quests__title">{quest.title}</span>
-                  )}
-                  <span class="cv-quests__summary"> · {quest.summary}</span>
-                </li>
+    <section class="cv-skills" aria-labelledby="skills-heading">
+      <h2 id="skills-heading" class="cv-heading">
+        Skills
+      </h2>
+      <div class="cv-skill-groups">
+        {cv.skills.map(({ group, items }) => (
+          <div class="cv-skill-group">
+            <h3 class="cv-label">{group}</h3>
+            <ul class="tag-list tag-list--soft">
+              {items.map((item) => (
+                <li>{item}</li>
               ))}
             </ul>
-          ) : (
-            <p class="cv-quests__empty">Published projects will appear here.</p>
-          )}
-          <p class="cv-quests__all">
-            <a href={`${basePath}projects/`}>
-              All projects <span aria-hidden="true">→</span>
-            </a>
-          </p>
-        </section>
+          </div>
+        ))}
       </div>
+    </section>
 
-      <aside class="cv-sidebar" aria-label="Skills and stats">
-        <section class="cv-box" aria-labelledby="skills-heading">
-          <h2 id="skills-heading" class="cv-heading">
-            Skills
-          </h2>
-          {cv.skills.map(({ group, items }) => (
-            <div class="cv-skill-group">
-              <h3 class="cv-label">{group}</h3>
-              <ul class="tag-list">
-                {items.map((item) => (
-                  <li>{item}</li>
-                ))}
-              </ul>
+    <section aria-labelledby="experience-heading">
+      <h2 id="experience-heading" class="cv-heading">
+        <PixelIcon name="briefcase" size={28} />
+        Experience
+      </h2>
+      {cv.experience.map((job) => (
+        <CvExperience {...job} />
+      ))}
+    </section>
+
+    {cv.education.length > 0 && (
+      <section aria-labelledby="education-heading">
+        <h2 id="education-heading" class="cv-heading">
+          <PixelIcon name="cap" size={28} />
+          Education
+        </h2>
+        {cv.education.map((item) => (
+          <div class="cv-education">
+            <div>
+              <h3>{item.degree}</h3>
+              <p>
+                {item.school}, {item.location}
+              </p>
+              {item.coursework && (
+                <p class="cv-education__coursework">Relevant coursework: {item.coursework}</p>
+              )}
             </div>
+            <p class="cv-education__period">{item.period}</p>
+          </div>
+        ))}
+      </section>
+    )}
+
+    <section aria-labelledby="side-quests-heading">
+      <h2 id="side-quests-heading" class="cv-heading">
+        <PixelIcon name="star" size={28} />
+        Side quests
+      </h2>
+      {sideQuests.length > 0 ? (
+        <ul class="cv-quests">
+          {sideQuests.map((quest) => (
+            <li>
+              {quest.url ? (
+                <a class="cv-quests__title" href={quest.url}>
+                  {quest.title} <span aria-hidden="true">↗</span>
+                </a>
+              ) : (
+                <span class="cv-quests__title">{quest.title}</span>
+              )}
+              <span class="cv-quests__summary"> · {quest.summary}</span>
+            </li>
           ))}
-        </section>
-
-        <section class="cv-box cv-box--stats" aria-labelledby="stats-heading">
-          <h2 id="stats-heading" class="cv-heading">
-            Character stats
-          </h2>
-          <ul class="strength-list" aria-label="Working strengths">
-            {cv.strengths.map(({ label, level }) => (
-              <li>
-                <span>{label}</span>
-                <span class="strength-meter" role="img" aria-label={`${level} out of 10`}>
-                  {Array.from({ length: 10 }, (_, index) => (
-                    <i data-filled={index < level ? 'true' : 'false'}></i>
-                  ))}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section class="cv-box cv-box--tools" aria-labelledby="tools-heading">
-          <h2 id="tools-heading" class="cv-heading">
-            Daily tools
-          </h2>
-          <ul class="tag-list tag-list--soft">
-            {cv.tools.map((tool) => (
-              <li>{tool}</li>
-            ))}
-          </ul>
-        </section>
-      </aside>
-    </div>
+        </ul>
+      ) : (
+        <p class="cv-quests__empty">Published projects will appear here.</p>
+      )}
+      <p class="cv-quests__all">
+        <a href={`${basePath}projects/`}>
+          All projects <span aria-hidden="true">→</span>
+        </a>
+      </p>
+    </section>
   </WoodFrame>
 </PortfolioPage>
 
