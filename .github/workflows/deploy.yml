@@ -65,6 +65,28 @@ jobs:
           path: dist
           retention-days: 7
 
+  # Lighthouse audits the root build as a phone visitor would load it. Accessibility, best
+  # practices, SEO, and layout shift fail the run; performance scores only warn, because a
+  # shared runner's CPU makes them noisy (lighthouserc.json, docs/deployment.md#web-vitals).
+  lighthouse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run test:lighthouse
+      - name: Keep the Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci
+          retention-days: 7
+
   mcp:
     runs-on: ubuntu-latest
     defaults:
@@ -82,7 +104,7 @@ jobs:
       - run: npm test
 
   deploy:
-    needs: [build, mcp]
+    needs: [build, mcp, lighthouse]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:

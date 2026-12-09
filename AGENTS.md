@@ -16,6 +16,7 @@ npm run build
 npx playwright install chromium # first browser-test setup
 npm test                        # builds, then runs Chromium tests
 npm test -- tests/design-consistency.spec.ts # focused iteration only
+npm run test:lighthouse         # after a build: Lighthouse budgets (CI runs it too)
 ```
 
 The MCP Worker in `mcp/` is a separate package; its commands are in the [MCP guide](docs/mcp.md).
