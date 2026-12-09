@@ -72,7 +72,13 @@ reading-codex {
   font-size: var(--text-lg);
   text-transform: uppercase;
 }
-reading-codex[data-enhanced] .codex-shelf-title {
+reading-codex[data-enhanced] .codex-shelf-title,
+.js reading-codex:not([data-enhanced]) .codex-shelf-title {
+  display: none;
+}
+/* With scripts on, paint the shelf and book the script opens on before it runs. */
+.js reading-codex:not([data-enhanced]) .codex-shelf:not([data-initial]),
+.js reading-codex:not([data-enhanced]) .codex-detail:not([data-initial]) {
   display: none;
 }
 .codex-grid {
@@ -218,8 +224,8 @@ reading-codex[data-enhanced] .codex-shelf-title {
 reading-codex [hidden] {
   display: none;
 }
-reading-codex:not([data-enhanced]) .codex-shelf + .codex-shelf,
-reading-codex:not([data-enhanced]) .codex-detail + .codex-detail {
+html:not(.js) reading-codex:not([data-enhanced]) .codex-shelf + .codex-shelf,
+html:not(.js) reading-codex:not([data-enhanced]) .codex-detail + .codex-detail {
   margin-top: 28px;
 }
 @container (width <= 850px) {

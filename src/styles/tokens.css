@@ -51,9 +51,9 @@
     --button-shadow: #493e20;
     --gold: #f8c454;
     --gold-highlight: #fff0a0;
-    --font-heading: 'Pixelify Sans', 'Courier New', monospace;
-    --font-body: 'VT323', 'Courier New', monospace;
-    --font-text: 'Alegreya', georgia, serif;
+    --font-heading: var(--font-pixelify-sans);
+    --font-body: var(--font-vt323);
+    --font-text: var(--font-alegreya);
     --text-2xs: 1rem;
     --text-xs: 1.125rem;
     --text-sm: 1.25rem;

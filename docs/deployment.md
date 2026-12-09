@@ -88,6 +88,15 @@ The workflow publishes only to Cloudflare Pages. The `github-compatibility` matr
 
 On 2026-09-20, repository Settings > Pages confirmed **GitHub Pages unpublished**. A subsequent check of `https://bernardosevero.github.io/bernardosevero.dev/` returned HTTP 404, confirming removal of the former hosted copy. This URL does not redirect to the custom domain. Do not rerun historical GitHub Pages deployment workflows.
 
+## Web vitals
+
+PostHog's **Web analytics → Web vitals** tab must stay green at p90 for every page: LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1, FCP ≤ 1.8 s. These are Google's "good" bands, read at PostHog's default p90.
+
+- **Before merge:** `tests/web-vitals.spec.ts` runs in `npm test`. It loads each main route in a fresh browser with fonts delayed, as on a first visit, scrolls it, and fails above 0.05 CLS. Layout shift is the vital a static build controls; the others depend on the visitor's device and network.
+- **In the PR:** fill the template's **Web vitals (p90)** line with the lab result and production's current p90, or say it was not checked. A percentile on a few dozen samples is noise, so name the sample count.
+- **After deploy:** read the tab again once a day of visits has arrived. A page that left green gets a fix before other work.
+- **Common causes here:** a script that changes layout after the first paint (gate it on the `js` class `BaseLayout` sets before paint, as `/posts/` and `/reading/` do), an image without `width` and `height`, or a font loaded outside Astro's fonts API.
+
 ## Rollback and ownership
 
 Bernardo owns the Cloudflare domain, DNS zone, Pages project, and GitHub repository. Keep domain renewal and payment details current in Cloudflare Registrar; changing hosting does not cancel or replace the domain registration.

@@ -98,6 +98,7 @@ Requirements are cumulative; apply each matching row.
 | Code or configuration | `npm run check`, `npm run format:check`, `npm run lint:css`, `npm run build`. |
 | Editorial content | Schema validation via check/build; review facts, links, headings, draft visibility, and affected pages at mobile/desktop widths. |
 | Routes, UI, behavior, accessibility, or shared styles | Full `npm test` at both base paths using the deployment guide; inspect affected pages and follow the design-system visual/accessibility checklist. |
+| Anything a visitor loads: pages, styles, scripts, fonts, images | Keep PostHog web vitals green at p90; see [Web vitals](docs/deployment.md#web-vitals). |
 | MCP snapshot, serializer, or Worker | The matching rows in the [MCP guide](docs/mcp.md#verification). |
 | Build/test/deployment pipeline | Run both base-path browser suites locally; preserve deployment's dependency on successful checks. |
 

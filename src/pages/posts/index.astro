@@ -26,7 +26,7 @@ const topics = [...new Set(posts.flatMap((post) => post.data.topics))].sort();
     </header>
     {posts.length ? (
       <>
-        <div class="topic-nav" role="group" aria-label="Filter posts by topic" hidden>
+        <div class="topic-nav" role="group" aria-label="Filter posts by topic">
           <button
             class="topic-filter"
             type="button"
@@ -91,8 +91,6 @@ const topics = [...new Set(posts.flatMap((post) => post.data.topics))].sort();
     document.querySelectorAll<HTMLElement>('.post-list > li[data-topics]'),
   );
   const status = document.querySelector<HTMLElement>('[data-filter-status]');
-  // Without this script the buttons would do nothing, so the group starts hidden.
-  document.querySelector<HTMLElement>('.topic-nav')?.removeAttribute('hidden');
   for (const control of controls) {
     control.addEventListener('click', () => {
       const topic = control.dataset.topic ?? 'all';
@@ -131,7 +129,9 @@ const topics = [...new Set(posts.flatMap((post) => post.data.topics))].sort();
     margin-bottom: 22px;
   }
 
-  .topic-nav[hidden] {
+  /* Without scripts the buttons would do nothing. The js class is set before first paint, so
+     showing the group never pushes the list down. */
+  :global(html:not(.js)) .topic-nav {
     display: none;
   }
 
