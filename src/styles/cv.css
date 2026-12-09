@@ -2,10 +2,11 @@
   padding: clamp(22px, 3.5vw, 40px) clamp(14px, 3.5vw, 48px);
 }
 
+/* The name owns the identity column; the actions sit on their own row beneath it. */
 .cv-header {
   display: grid;
-  grid-template-columns: 168px minmax(0, 1fr) auto;
-  gap: 24px 32px;
+  grid-template-columns: 168px minmax(0, 1fr);
+  gap: 16px 32px;
   align-items: center;
   padding-bottom: 28px;
   border-bottom: 3px solid var(--ornament);
@@ -13,6 +14,7 @@
 
 .cv-portrait {
   display: block;
+  grid-row: span 2;
   width: 168px;
   height: auto;
   image-rendering: pixelated;
@@ -54,18 +56,18 @@
   font-size: var(--text-md);
 }
 
-/* The MCP invitation is a ribbon across the whole header, under the name row: one
-   line where the sheet is wide enough, wrapping on narrow screens. */
+/* The MCP invitation closes the CV, after the evidence; the header keeps only Ask AI. */
 .cv-mcp-ribbon {
-  grid-column: 1 / -1;
-  padding-top: 12px;
+  margin-top: 30px;
+  padding-top: 16px;
   border-top: 2px dashed var(--parchment-edge);
 }
 
 .cv-actions {
-  display: grid;
-  justify-items: end;
-  gap: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
 }
 
 .cv-profiles {
@@ -205,14 +207,6 @@
   .cv-portrait {
     width: 136px;
   }
-
-  .cv-actions {
-    grid-column: 1 / -1;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-start;
-  }
 }
 
 @media (width <= 520px) {
@@ -222,6 +216,7 @@
   }
 
   .cv-portrait {
+    grid-row: auto;
     width: 120px;
   }
 

@@ -169,13 +169,13 @@ test('About is a CV with a logical outline, profile links, and the CV download',
   const sections = await page.locator('h2').allInnerTexts();
   expect(sections.map((text) => text.trim().toLowerCase())).toEqual([
     'summary',
-    'skills',
     'experience',
+    'skills',
     'education',
     'side projects',
   ]);
 
-  // Skills is a quiet keyword index under Summary, not a loud sidebar card.
+  // Skills is a quiet keyword index after the roles, not a loud sidebar card.
   const skills = page.getByRole('region', { name: 'Skills' });
   await expect(skills.locator('h3')).toHaveText([
     'Languages',
@@ -206,6 +206,13 @@ test('About is a CV with a logical outline, profile links, and the CV download',
     'https://github.com/bernardosevero',
   );
   await expect(page.locator('[data-professional-profile] .pixel-icon')).toHaveCount(2);
+  // LinkedIn is the contact the site exists to earn, so its name is visible, not only announced.
+  const linkedIn = page.locator('[data-professional-profile="linkedin"]');
+  await expect(linkedIn).toHaveText('LinkedIn');
+  await expect(linkedIn).toHaveClass(/social-link--labelled/);
+  await expect(linkedIn.locator('.sr-only')).toHaveCount(0);
+  await expect(linkedIn).toHaveAttribute('target', '_blank');
+  await expect(page.locator('[data-professional-profile="github"] .sr-only')).toHaveText('GitHub');
   // Self-rated stats and a generic tool list are not CV evidence.
   await expect(page.getByRole('heading', { name: /Character stats|Daily tools/i })).toHaveCount(0);
   await expect(page.getByRole('list', { name: 'Working strengths' })).toHaveCount(0);
@@ -287,6 +294,25 @@ for (const width of [320, 390, 760, 1024, 1586]) {
     );
   });
 }
+
+test('About shows the first role and one-line name in the first desktop screen', async ({
+  page,
+}) => {
+  for (const width of [1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('./about/');
+    await page.evaluate(() => document.fonts.ready);
+    const firstRole = await page.locator('.cv-job h3').first().boundingBox();
+    if (!firstRole) throw new Error('The first role heading must render.');
+    expect(firstRole.y + firstRole.height).toBeLessThanOrEqual(900);
+    const name = page.getByRole('heading', { level: 1 });
+    const lines = await name.evaluate((element) => {
+      const lineHeight = parseFloat(getComputedStyle(element).lineHeight);
+      return Math.round(element.getBoundingClientRect().height / lineHeight);
+    });
+    expect(lines, `name lines at ${width}px`).toBe(1);
+  }
+});
 
 for (const width of [390, 1024, 1440]) {
   test(`About prose keeps a readable measure at ${width}px`, async ({ page }) => {

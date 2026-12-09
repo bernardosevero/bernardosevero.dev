@@ -8,7 +8,7 @@ import Emphasis from '../components/Emphasis.astro';
 import { cvAsset } from '../config/cv';
 import { advertiseMcpServer, mcpGuide, mcpServer } from '../config/mcp';
 import McpConnect from '../components/McpConnect.astro';
-import { profileLinkIcons } from '../config/profile';
+import { labelledProfileLinks, profileLinkIcons } from '../config/profile';
 import { isVisibleContent } from '../utils/content';
 import { getDestinationType, primaryProjectUrl } from '../utils/project-links';
 import { selectSideProjects } from '../utils/side-projects';
@@ -58,7 +58,7 @@ const sideProjects = selectSideProjects(visibleProjects, companies).map((data) =
       <div class="cv-identity">
         <p class="cv-kicker">Character sheet · CV</p>
         <h1 class="cv-name">{cv.name}</h1>
-        <p class="cv-class">{cv.title} · Full-stack software engineer</p>
+        <p class="cv-class">{cv.title} · Full-stack</p>
         <p class="cv-meta">
           <PixelIcon name="pin" size={18} />
           {[cv.location, ...cv.focus].join(' · ')}
@@ -73,7 +73,10 @@ const sideProjects = selectSideProjects(visibleProjects, companies).map((data) =
         <div class="cv-profiles">
           {cv.links.map(({ label, url }) => (
             <a
-              class="social-link"
+              class:list={[
+                'social-link',
+                { 'social-link--labelled': labelledProfileLinks.has(label) },
+              ]}
               href={url}
               target="_blank"
               rel="noreferrer"
@@ -82,7 +85,7 @@ const sideProjects = selectSideProjects(visibleProjects, companies).map((data) =
               title={label}
             >
               <PixelIcon name={profileLinkIcons[label]} size={31} />
-              <span class="sr-only">{label}</span>
+              <span class:list={{ 'sr-only': !labelledProfileLinks.has(label) }}>{label}</span>
             </a>
           ))}
           {advertiseMcpServer && (
@@ -93,7 +96,6 @@ const sideProjects = selectSideProjects(visibleProjects, companies).map((data) =
           )}
         </div>
       </nav>
-      {advertiseMcpServer && <McpConnect endpoint={mcpServer.endpoint} class="cv-mcp-ribbon" />}
     </header>
 
     <section class="cv-summary" aria-labelledby="summary-heading">
@@ -103,6 +105,16 @@ const sideProjects = selectSideProjects(visibleProjects, companies).map((data) =
       <p>
         <Emphasis text={cv.summary} />
       </p>
+    </section>
+
+    <section aria-labelledby="experience-heading">
+      <h2 id="experience-heading" class="cv-heading">
+        <PixelIcon name="briefcase" size={28} />
+        Experience
+      </h2>
+      {cv.experience.map((job) => (
+        <CvExperience {...job} />
+      ))}
     </section>
 
     <section class="cv-skills" aria-labelledby="skills-heading">
@@ -121,16 +133,6 @@ const sideProjects = selectSideProjects(visibleProjects, companies).map((data) =
           </div>
         ))}
       </div>
-    </section>
-
-    <section aria-labelledby="experience-heading">
-      <h2 id="experience-heading" class="cv-heading">
-        <PixelIcon name="briefcase" size={28} />
-        Experience
-      </h2>
-      {cv.experience.map((job) => (
-        <CvExperience {...job} />
-      ))}
     </section>
 
     {cv.education.length > 0 && (
@@ -185,6 +187,7 @@ const sideProjects = selectSideProjects(visibleProjects, companies).map((data) =
         </a>
       </p>
     </section>
+    {advertiseMcpServer && <McpConnect endpoint={mcpServer.endpoint} class="cv-mcp-ribbon" />}
   </WoodFrame>
 </PortfolioPage>
 
