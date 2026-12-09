@@ -21,12 +21,15 @@ export default defineConfig({
     },
   ],
   devToolbar: { enabled: false },
-  // Astro sizes each fallback to its web font, so text does not reflow when the font arrives.
+  // Fonts never swap in after the first paint (display: optional), so text cannot move when
+  // one arrives late; BaseLayout preloads the faces used above the fold so they rarely do.
+  // Astro also sizes each fallback to its font, for the visits that keep the fallback.
   fonts: [
     {
       name: 'Pixelify Sans',
       cssVariable: '--font-pixelify-sans',
       provider: fontProviders.local(),
+      display: 'optional',
       fallbacks: ['Courier New', 'monospace'],
       options: {
         variants: [
@@ -42,6 +45,7 @@ export default defineConfig({
       name: 'VT323',
       cssVariable: '--font-vt323',
       provider: fontProviders.local(),
+      display: 'optional',
       fallbacks: ['Courier New', 'monospace'],
       options: {
         variants: [
@@ -57,6 +61,7 @@ export default defineConfig({
       name: 'Alegreya',
       cssVariable: '--font-alegreya',
       provider: fontProviders.local(),
+      display: 'optional',
       fallbacks: ['Georgia', 'serif'],
       options: {
         variants: [

@@ -75,7 +75,7 @@ Rule: anything read as sentences uses the text face, and so do post and project 
 
 The post page title uses the route-local `.page-title--text` modifier in `src/pages/posts/[slug].astro` (Alegreya 700, no uppercase, `clamp(var(--text-2xl), 5vw, var(--text-4xl))`, 1.1 line height, centered `22ch` measure); the shared `.page-title` stays pixel. The topic tags under a post header are centered by the route-local `.article-tags` class; the shared `.tag-list` and the tags on `/posts/` stay left-aligned.
 
-All fonts are self-hosted from the Fontsource packages through Astro's fonts API in `astro.config.mjs`, with their SIL Open Font License texts in `public/licenses/` (`pixelify-sans.txt`, `vt323.txt`, `alegreya.txt`). `BaseLayout` preloads Pixelify Sans, VT323, and regular Alegreya, and Astro sizes each fallback to its font, so text does not move when a font arrives. The `--font-*` tokens point at the variables Astro generates. Pixel typography is thematic, not permission to use cramped sizes.
+All fonts are self-hosted from the Fontsource packages through Astro's fonts API in `astro.config.mjs`, with their SIL Open Font License texts in `public/licenses/` (`pixelify-sans.txt`, `vt323.txt`, `alegreya.txt`). Every face uses `font-display: optional`, so a font that misses the first paint never swaps in and moves text; `BaseLayout` preloads Pixelify Sans, VT323, and regular Alegreya so they rarely miss it, and Astro sizes each fallback to its font for the visits that keep it. The `--font-*` tokens point at the variables Astro generates. Pixel typography is thematic, not permission to use cramped sizes.
 
 #### Long-form prose
 
