@@ -1,4 +1,4 @@
-# Cloudflare Pages response headers. HSTS covers the apex only: a subdomain that is not yet
-# serving HTTPS (such as a new analytics proxy) must not be locked out for a year.
+# Cloudflare Pages response headers, for every host this project serves. Browsers already
+# require HTTPS on all of .dev (it is HSTS-preloaded); this covers clients without that list.
 /*
   Strict-Transport-Security: max-age=31536000

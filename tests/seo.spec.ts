@@ -130,23 +130,24 @@ test('every indexable page has a unique title and description, one h1, and no sk
   }
 });
 
-// Section pages describe themselves in a full sentence; posts and reviews take theirs from
-// content. Search results show about 160 characters.
+// Posts and reviews take their descriptions from content; the range is the
+// working-with-seo skill's.
 test('short descriptions: section pages describe themselves in 100 to 160 characters', async ({
   page,
 }) => {
   for (const section of ['', 'about/', 'projects/', 'posts/', 'reading/', 'system/', 'mcp/']) {
     await page.goto(section);
     const description = await page.locator('meta[name="description"]').getAttribute('content');
-    expect(description?.length ?? 0, `/${section}: "${description}"`).toBeGreaterThanOrEqual(100);
-    expect(description?.length ?? 0, `/${section}: "${description}"`).toBeLessThanOrEqual(160);
+    if (description === null) throw new Error(`/${section} has no meta description.`);
+    expect(description.length, `/${section}: "${description}"`).toBeGreaterThanOrEqual(100);
+    expect(description.length, `/${section}: "${description}"`).toBeLessThanOrEqual(160);
   }
 });
 
-test('HSTS covers the apex domain without locking in subdomains', () => {
+// Cloudflare applies _headers only when deployed, so this checks the source file.
+test('every page sends Strict-Transport-Security for a year', () => {
   const headers = readFileSync('public/_headers', 'utf8');
-  expect(headers).toMatch(/^\/\*\n\s+Strict-Transport-Security: max-age=31536000$/m);
-  expect(headers).not.toContain('includeSubDomains');
+  expect(headers).toMatch(/^\/\*\n(?:\s+.+\n)*?\s+Strict-Transport-Security: max-age=31536000/m);
 });
 
 test('every image on an indexable page has alt text and explicit dimensions', async ({ page }) => {
