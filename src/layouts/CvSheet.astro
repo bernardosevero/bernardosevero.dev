@@ -12,6 +12,7 @@ import { profileLinkIcons } from '../config/profile';
 import { isVisibleContent } from '../utils/content';
 import { getDestinationType, primaryProjectUrl } from '../utils/project-links';
 import { basePath } from '../utils/paths';
+import { personSchema } from '../utils/structured-data';
 import { Image } from 'astro:assets';
 import wizardPortrait from '../assets/bernardo-wizard.png';
 import { getCollection, getEntry } from 'astro:content';
@@ -23,6 +24,7 @@ const about = await getEntry('pages', 'about');
 if (!about || about.data.kind !== 'about')
   throw new Error('The About content entry is missing or invalid.');
 const cv = about.data;
+const structuredData = [personSchema(cv, new URL(basePath, Astro.site))];
 
 // Side quests mirror the Projects list order; only verified destinations become links.
 const sideQuests = (await getCollection('projects', isVisibleContent))
@@ -42,6 +44,7 @@ const sideQuests = (await getCollection('projects', isVisibleContent))
   description={`${cv.headline}. ${cv.location}.`}
   mainClass="cv-page"
   shellClass="cv-shell"
+  structuredData={structuredData}
 >
   <WoodFrame class="cv-sheet">
     <header class="cv-header">

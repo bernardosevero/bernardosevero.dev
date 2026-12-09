@@ -11,6 +11,11 @@ export function formatCalendarDate(date: Date, style: CalendarDateStyle): string
   return date.toLocaleDateString('en-US', { ...calendarDateOptions[style], timeZone: 'UTC' });
 }
 
+/** The YYYY-MM-DD form of a content date, for a `<time datetime>` attribute. */
+export function isoCalendarDate(date: Date): string {
+  return date.toISOString().slice(0, 10);
+}
+
 export function formatCount(count: number, singular: string, plural = `${singular}s`): string {
   return `${count} ${count === 1 ? singular : plural}`;
 }

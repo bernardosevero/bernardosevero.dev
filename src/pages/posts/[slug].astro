@@ -1,12 +1,14 @@
 ---
 import { isVisibleContent } from '../../utils/content';
-import { formatCalendarDate } from '../../utils/format';
+import { formatCalendarDate, isoCalendarDate } from '../../utils/format';
 import PortfolioPage from '../../layouts/PortfolioPage.astro';
 import WoodFrame from '../../components/WoodFrame.astro';
 import Ornament from '../../components/Ornament.astro';
 import ChapterBar from '../../components/ChapterBar.astro';
 import { outlineSections } from '../../utils/outline';
-import { getCollection, render } from 'astro:content';
+import { basePath } from '../../utils/paths';
+import { blogPostingSchema } from '../../utils/structured-data';
+import { getCollection, getEntry, render } from 'astro:content';
 import '../../styles/portfolio.css';
 
 export async function getStaticPaths() {
@@ -21,19 +23,34 @@ export async function getStaticPaths() {
 const { post } = Astro.props;
 const { Content, headings } = await render(post);
 const sections = outlineSections(post.body ?? '', headings);
+
+const about = await getEntry('pages', 'about');
+if (!about || about.data.kind !== 'about')
+  throw new Error('The About content entry is missing or invalid.');
+const { publishedAt, updatedAt } = post.data;
+const postUrl = new URL(Astro.url.pathname, Astro.site);
+const author = { name: about.data.name, url: new URL(basePath, Astro.site) };
+const structuredData = [blogPostingSchema(post.data, postUrl, author)];
 ---
 
 <PortfolioPage
   title={`${post.data.title} — Bernardo Severo`}
   description={post.data.description}
   shellTag="article"
+  article={{ publishedTime: publishedAt, modifiedTime: updatedAt }}
+  structuredData={structuredData}
 >
   <WoodFrame class="portfolio-frame article">
     <header>
       <p class="page-kicker">{post.data.readingMinutes} min read</p>
       <h1 class="page-title page-title--text">{post.data.title}</h1>
       <p class="page-intro">{post.data.description}</p>
-      <p class="meta article-date">Published {formatCalendarDate(post.data.publishedAt, 'long')}</p>
+      <p class="meta article-date">
+        Published{' '}
+        <time datetime={isoCalendarDate(publishedAt)}>
+          {formatCalendarDate(publishedAt, 'long')}
+        </time>
+      </p>
       <Ornament variant="divider" />
     </header>
     <ul class="tag-list article-tags">

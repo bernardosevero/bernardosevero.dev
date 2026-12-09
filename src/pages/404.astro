@@ -1,0 +1,40 @@
+---
+import PortfolioPage from '../layouts/PortfolioPage.astro';
+import WoodFrame from '../components/WoodFrame.astro';
+import Ornament from '../components/Ornament.astro';
+import { basePath } from '../utils/paths';
+import '../styles/portfolio.css';
+
+// Cloudflare Pages serves this for every unknown path with a 404 status, instead of the
+// home page with a 200.
+---
+
+<PortfolioPage
+  title="Page not found — Bernardo Severo"
+  description="This page does not exist on Bernardo Severo's portfolio."
+  noindex
+>
+  <WoodFrame class="portfolio-frame">
+    <header>
+      <p class="page-kicker">Lost trail</p>
+      <h1 class="page-title">Page not found</h1>
+      <p class="page-intro">
+        No page lives at this address. It may have moved, or the link may have a typo.
+      </p>
+      <Ornament variant="divider" />
+    </header>
+    <p class="not-found__home">
+      <a class="rpg-button" href={basePath}>
+        Back to the village
+      </a>
+    </p>
+  </WoodFrame>
+</PortfolioPage>
+
+<style>
+  .not-found__home {
+    display: flex;
+    justify-content: center;
+    margin-block: 24px 8px;
+  }
+</style>

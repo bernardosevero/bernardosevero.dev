@@ -1,5 +1,5 @@
 ---
-import { isVisibleContent } from '../../utils/content';
+import { publishedReviews } from '../../utils/book-reviews';
 import { formatCalendarDate } from '../../utils/format';
 import PortfolioPage from '../../layouts/PortfolioPage.astro';
 import WoodFrame from '../../components/WoodFrame.astro';
@@ -12,19 +12,11 @@ export async function getStaticPaths() {
     getCollection('books'),
     getCollection('bookReviews'),
   ]);
-  const booksById = new Map(books.map((book) => [book.id, book]));
 
-  return reviews.flatMap((review) => {
-    const book = booksById.get(review.id);
-    if (!book) throw new Error(`Book review has no catalog entry: ${review.id}`);
-    if (!review.body?.trim() || !isVisibleContent(book)) return [];
-    return [
-      {
-        params: { slug: review.id },
-        props: { book, review },
-      },
-    ];
-  });
+  return publishedReviews(books, reviews).map(({ book, review }) => ({
+    params: { slug: review.id },
+    props: { book, review },
+  }));
 }
 
 const { book, review } = Astro.props;

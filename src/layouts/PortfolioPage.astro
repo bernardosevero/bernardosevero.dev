@@ -1,6 +1,7 @@
 ---
 import { basePath as base } from '../utils/paths';
-import BaseLayout from './BaseLayout.astro';
+import BaseLayout, { type ArticleDates } from './BaseLayout.astro';
+import type { StructuredData } from '../utils/structured-data';
 
 interface Props {
   title: string;
@@ -11,13 +12,32 @@ interface Props {
   shellTag?: 'div' | 'article';
   /** Extra classes appended to the content shell (e.g. "cv-shell"). */
   shellClass?: string;
+  article?: ArticleDates;
+  structuredData?: readonly StructuredData[];
+  noindex?: boolean;
 }
 
-const { title, description, mainClass, shellTag = 'div', shellClass } = Astro.props;
+const {
+  title,
+  description,
+  mainClass,
+  shellTag = 'div',
+  shellClass,
+  article,
+  structuredData,
+  noindex,
+} = Astro.props;
 const Shell = shellTag;
 ---
 
-<BaseLayout title={title} description={description} preloadVillage>
+<BaseLayout
+  title={title}
+  description={description}
+  article={article}
+  structuredData={structuredData}
+  noindex={noindex}
+  preloadVillage
+>
   <main
     id="main-content"
     class:list={['portfolio-page', mainClass]}

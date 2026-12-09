@@ -14,6 +14,7 @@ import { latestPosts, latestProject, readingDesk } from '../utils/home-previews'
 import { getDestinationType, primaryProjectUrl } from '../utils/project-links';
 import { resolveProjectImage } from '../utils/project-images';
 import { basePath } from '../utils/paths';
+import { personSchema, websiteSchema } from '../utils/structured-data';
 import { getCollection, getEntry } from 'astro:content';
 import '../styles/portfolio.css';
 
@@ -41,6 +42,8 @@ const choices: DialogueChoice[] = home.data.choices
 const about = await getEntry('pages', 'about');
 if (!about || about.data.kind !== 'about')
   throw new Error('The About content entry is missing or invalid.');
+const homeUrl = new URL(basePath, Astro.site);
+const structuredData = [websiteSchema(about.data.name, homeUrl), personSchema(about.data, homeUrl)];
 const sectionHref = (id: NavigationItemId) => `${basePath}${getNavigationItem(id).path}`;
 
 // Notice board previews, read at build time from visible (non-draft) entries only.
@@ -82,6 +85,7 @@ const fireflies = [
   description={intro}
   mainClass="home-page"
   shellClass="home-shell"
+  structuredData={structuredData}
 >
   <div class="home-scene" aria-hidden="true">
     <div class="home-scene__art">
