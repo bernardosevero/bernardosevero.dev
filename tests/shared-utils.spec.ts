@@ -11,6 +11,7 @@ import {
 import { getActiveNavigationItem, getNavigationItem } from '../src/config/navigation';
 import { latestPosts, latestProject, readingDesk } from '../src/utils/home-previews';
 import { selectProjectImage } from '../src/utils/project-image';
+import { selectSideProjects } from '../src/utils/side-projects';
 import { chapterStatusText, outlineSections, summarizeReading } from '../src/utils/outline';
 
 test('base paths preserve root and GitHub Pages navigation', () => {
@@ -252,4 +253,26 @@ test('distinct values reject repeats', () => {
   expect(hasDistinctValues(['projects', 'posts', 'books', 'about', 'mcp'])).toBe(true);
   expect(hasDistinctValues(['projects', 'posts', 'books', 'about', 'about'])).toBe(false);
   expect(hasDistinctValues([])).toBe(true);
+});
+
+test('side projects leave out work already shown as a CV role and keep the Projects order', () => {
+  const projects = [
+    { title: 'Trainer', featured: false },
+    { title: 'Courses', featured: true, cvRole: 'Alura' },
+    { title: 'Spark', featured: true },
+    { title: 'Notes', featured: false },
+  ];
+  expect(selectSideProjects(projects, ['SAP Concur', 'Alura']).map(({ title }) => title)).toEqual([
+    'Spark',
+    'Trainer',
+    'Notes',
+  ]);
+  expect(selectSideProjects([], ['Alura'])).toEqual([]);
+  expect(projects.map(({ title }) => title)).toEqual(['Trainer', 'Courses', 'Spark', 'Notes']);
+});
+
+test('side projects reject a CV role that names no listed company', () => {
+  expect(() =>
+    selectSideProjects([{ title: 'Courses', featured: true, cvRole: 'Alur' }], ['Alura']),
+  ).toThrow('Courses');
 });

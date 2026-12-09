@@ -11,6 +11,7 @@ import McpConnect from '../components/McpConnect.astro';
 import { profileLinkIcons } from '../config/profile';
 import { isVisibleContent } from '../utils/content';
 import { getDestinationType, primaryProjectUrl } from '../utils/project-links';
+import { selectSideProjects } from '../utils/side-projects';
 import { basePath } from '../utils/paths';
 import { personSchema } from '../utils/structured-data';
 import { Image } from 'astro:assets';
@@ -26,17 +27,17 @@ if (!about || about.data.kind !== 'about')
 const cv = about.data;
 const structuredData = [personSchema(cv, new URL(basePath, Astro.site))];
 
-// Side quests mirror the Projects list order; only verified destinations become links.
-const sideQuests = (await getCollection('projects', isVisibleContent))
-  .sort((a, b) => Number(b.data.featured) - Number(a.data.featured))
-  .map(({ data }) => {
-    const url = primaryProjectUrl(data);
-    return {
-      title: data.title,
-      summary: data.summary,
-      url: url && getDestinationType(url) ? url : undefined,
-    };
-  });
+// Side projects mirror the Projects list order; only verified destinations become links.
+const companies = cv.experience.map(({ company }) => company);
+const visibleProjects = (await getCollection('projects', isVisibleContent)).map(({ data }) => data);
+const sideProjects = selectSideProjects(visibleProjects, companies).map((data) => {
+  const url = primaryProjectUrl(data);
+  return {
+    title: data.title,
+    summary: data.summary,
+    url: url && getDestinationType(url) ? url : undefined,
+  };
+});
 ---
 
 <PortfolioPage
@@ -158,30 +159,30 @@ const sideQuests = (await getCollection('projects', isVisibleContent))
       </section>
     )}
 
-    <section aria-labelledby="side-quests-heading">
-      <h2 id="side-quests-heading" class="cv-heading">
+    <section aria-labelledby="side-projects-heading">
+      <h2 id="side-projects-heading" class="cv-heading">
         <PixelIcon name="star" size={28} />
-        Side quests
+        Side projects
       </h2>
-      {sideQuests.length > 0 ? (
-        <ul class="cv-quests">
-          {sideQuests.map((quest) => (
+      {sideProjects.length > 0 ? (
+        <ul class="cv-projects">
+          {sideProjects.map((project) => (
             <li>
-              {quest.url ? (
-                <a class="cv-quests__title" href={quest.url}>
-                  {quest.title} <span aria-hidden="true">↗</span>
+              {project.url ? (
+                <a class="cv-projects__title" href={project.url}>
+                  {project.title} <span aria-hidden="true">↗</span>
                 </a>
               ) : (
-                <span class="cv-quests__title">{quest.title}</span>
+                <span class="cv-projects__title">{project.title}</span>
               )}
-              <span class="cv-quests__summary"> · {quest.summary}</span>
+              <span class="cv-projects__summary"> · {project.summary}</span>
             </li>
           ))}
         </ul>
       ) : (
-        <p class="cv-quests__empty">Published projects will appear here.</p>
+        <p class="cv-projects__empty">Published projects will appear here.</p>
       )}
-      <p class="cv-quests__all">
+      <p class="cv-projects__all">
         <a href={`${basePath}projects/`}>
           All projects <span aria-hidden="true">→</span>
         </a>

@@ -130,7 +130,7 @@
   font-size: var(--text-sm);
 }
 
-.cv-quests {
+.cv-projects {
   display: grid;
   max-inline-size: 32em;
   gap: 14px;
@@ -142,35 +142,35 @@
   line-height: 1.5;
 }
 
-.cv-quests a,
-.cv-quests__all a {
+.cv-projects a,
+.cv-projects__all a {
   color: var(--green-dark);
   text-decoration-thickness: 2px;
   text-underline-offset: 4px;
 }
 
-.cv-quests a:hover,
-.cv-quests__all a:hover {
+.cv-projects a:hover,
+.cv-projects__all a:hover {
   color: var(--green);
 }
 
-.cv-quests__title {
+.cv-projects__title {
   font-size: var(--text-sm);
   font-weight: 700;
 }
 
-.cv-quests__summary {
+.cv-projects__summary {
   color: var(--wood-shadow);
   font-size: var(--text-xs);
 }
 
-.cv-quests__empty {
+.cv-projects__empty {
   padding-top: 16px;
   font-family: var(--font-text);
   font-size: var(--text-xs);
 }
 
-.cv-quests__all {
+.cv-projects__all {
   margin-top: 12px;
   font-family: var(--font-heading);
   font-size: var(--text-2xs);
@@ -273,7 +273,7 @@
   .base-navigation,
   .site-footer,
   .cv-actions,
-  .cv-quests__all,
+  .cv-projects__all,
   .cv-sheet > .iron-corner,
   .cv-page::before,
   .cv-page::after {
@@ -308,7 +308,7 @@
   .cv-meta,
   .cv-education__coursework,
   .cv-education__period,
-  .cv-quests__summary {
+  .cv-projects__summary {
     color: #000;
   }
 
@@ -324,7 +324,7 @@
     color: #222;
   }
 
-  .cv-quests a {
+  .cv-projects a {
     color: #000;
   }
 }

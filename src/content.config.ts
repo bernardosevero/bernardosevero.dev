@@ -30,6 +30,8 @@ const projects = defineCollection({
       technologies: z.array(z.string()).default([]),
       outcomes: z.array(z.string()).default([]),
       featured: z.boolean().default(false),
+      // The CV company whose role already presents this project; the CV leaves it out of Side projects.
+      cvRole: z.string().optional(),
       draft: z.boolean().default(true),
       publishedAt: date.optional(),
       repositoryUrl: z.url().optional(),

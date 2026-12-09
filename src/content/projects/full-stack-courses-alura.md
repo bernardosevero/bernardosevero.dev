@@ -3,6 +3,7 @@ title: "Full-stack development courses for beginners"
 summary: "Created and delivered a three-course full-stack learning path for the greatest online courses platform in Latin America with React and Node.js. Reached 12,300+ students with an average rating of 9.2/10.
 "
 role: "Freelance Instructor"
+cvRole: Alura
 technologies:
   - React
   - Node.js

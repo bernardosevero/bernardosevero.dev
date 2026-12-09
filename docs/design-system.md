@@ -76,7 +76,7 @@ Each component's file is its reference. These are the rules that are not obvious
 
 ## CV page
 
-`/about/` renders `src/layouts/CvSheet.astro` with styles in `src/styles/cv.css`. The name is the only `h1`. One reading column at every width holds Summary, Skills, Experience, Education, and Side quests; prose is capped at `32em` (about 75 characters a line). Skills is a keyword index: group labels beside soft chips, stacked at `<= 520px`. No self-rated stats or tool list. `Emphasis.astro` turns `**bold**` into `<strong>` without `set:html`. Side-quest titles link only to verified hosts. The print stylesheet removes navigation, actions, decoration, and the MCP ribbon, prints black on white, and keeps each role on one page.
+`/about/` renders `src/layouts/CvSheet.astro` with styles in `src/styles/cv.css`. The name is the only `h1`. One reading column at every width holds Summary, Skills, Experience, Education, and Side projects; prose is capped at `32em` (about 75 characters a line). Skills is a keyword index: group labels beside soft chips, stacked at `<= 520px`. No self-rated stats or tool list. `Emphasis.astro` turns `**bold**` into `<strong>` without `set:html`. Side projects follow the Projects order, leave out projects whose `cvRole` names a CV company (the build fails on an unknown company), and link titles only to verified hosts. The print stylesheet removes navigation, actions, decoration, and the MCP ribbon, prints black on white, and keeps each role on one page.
 
 ## Responsive behavior
 

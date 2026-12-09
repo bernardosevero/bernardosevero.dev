@@ -172,7 +172,7 @@ test('About is a CV with a logical outline, profile links, and the CV download',
     'skills',
     'experience',
     'education',
-    'side quests',
+    'side projects',
   ]);
 
   // Skills is a quiet keyword index under Summary, not a loud sidebar card.
@@ -217,6 +217,19 @@ test('About is a CV with a logical outline, profile links, and the CV download',
     await expect(download).toHaveAttribute('href', new RegExp(`${cvAsset.path}$`));
     await expect(download).toHaveAttribute('download', cvAsset.downloadName);
   }
+
+  // The Summary names the verified figure, and a project already shown as a role is not repeated.
+  await expect(page.locator('.cv-summary strong', { hasText: '~3 hours' })).toHaveCount(1);
+  const sideProjects = page.getByRole('region', { name: 'Side projects' });
+  await expect(sideProjects.getByRole('listitem')).not.toHaveCount(0);
+  await expect(sideProjects.getByText('Full-stack development courses for beginners')).toHaveCount(
+    0,
+  );
+  await page.goto('./projects/');
+  await expect(
+    page.getByRole('heading', { name: 'Full-stack development courses for beginners' }),
+  ).toBeVisible();
+  await page.goto('./about/');
 
   const allProjects = page.getByRole('link', { name: /All projects/ });
   await expect(allProjects).toHaveAttribute('href', /projects\/$/);
@@ -283,7 +296,7 @@ for (const width of [390, 1024, 1440]) {
     const prose = [
       page.locator('.cv-summary p'),
       page.locator('.cv-job__highlights li'),
-      page.locator('.cv-quests li'),
+      page.locator('.cv-projects li'),
     ];
     for (const group of prose) {
       for (const block of await group.all()) {
