@@ -4,7 +4,7 @@ Production is `https://bernardosevero.dev`: a static Astro build from `dist/`, u
 
 ## How a release ships
 
-The **Deploy to Cloudflare Pages** workflow checks formatting, CSS lint, and types, then runs the browser suite against the root build and the legacy `/bernardosevero.dev` base path. Only the root build is uploaded, and only from `main` after both suites pass. Pull requests and other branches never publish. There is no preview stage: verify locally, then merge.
+The **Deploy to Cloudflare Pages** workflow checks formatting, CSS lint, and types, then runs the browser suite against the root build and the legacy `/bernardosevero.dev` base path, and Lighthouse against the root build. Only the root build is uploaded, and only from `main` after all of them pass. Pull requests and other branches never publish. There is no preview stage: verify locally, then merge.
 
 The Pages project's own Git deployments must stay off (**Settings > Builds**: no automatic production deployments, previews set to **None**). When both paths were on, an untested build went live first and stayed live when tests failed.
 
@@ -64,7 +64,7 @@ Removed routes redirect through `public/_redirects` (Pages format). Use exact ru
 PostHog's **Web analytics → Web vitals** tab must stay green at p90 for every page: LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1, FCP ≤ 1.8 s. These are Google's "good" bands, read at PostHog's default p90.
 
 - **Before merge:** `tests/web-vitals.spec.ts` runs in `npm test`. It loads each main route in a fresh browser with fonts delayed, as on a first visit, scrolls it, and fails above 0.05 CLS. Layout shift is the vital a static build controls; the others depend on the visitor's device and network.
-- **Lighthouse:** the `lighthouse` job runs `npm run test:lighthouse` on every PR, and the deploy waits for it. Over the main pages, the median of three mobile runs must keep accessibility, best practices, and SEO at 95 or above and CLS at 0.1 or below; performance score, LCP, and TBT only warn, since a shared runner makes them noisy. Its reports are a job artifact. Locally, set `CHROME_PATH` if Chrome is not found, and build first.
+- **Lighthouse:** the `lighthouse` job runs `npm run test:lighthouse` on every PR, on the root build without analytics. Over the main pages, the median of three mobile runs must keep accessibility, best practices, and SEO at 95 or above and CLS at 0.1 or below; performance score, LCP, and TBT only warn, since a shared runner makes them noisy. Its reports are a job artifact. Locally, set `CHROME_PATH` if Chrome is not found, and build first.
 - **In the PR:** fill the template's **Web vitals (p90)** line with the lab result and production's current p90, or say it was not checked. A percentile on a few dozen samples is noise, so name the sample count.
 - **After deploy:** read the tab again once a day of visits has arrived. A page that left green gets a fix before other work.
 - **Common causes here:** a script that changes layout after the first paint (gate it on the `js` class `BaseLayout` sets before paint, as `/posts/` and `/reading/` do), an image without `width` and `height`, or a font loaded outside Astro's fonts API.
