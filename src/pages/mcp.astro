@@ -13,6 +13,14 @@ import '../styles/portfolio.css';
 const repositoryUrl = 'https://github.com/bernardosevero/bernardosevero.dev';
 const clients = mcpClientSetups(mcpServer);
 
+// The checked radio shows its client's setup with no script; CSS needs one rule per client.
+const clientPanelRules = clients
+  .map(
+    ({ id }) =>
+      `.mcp-picker:has(input[value="${id}"]:checked) [data-client="${id}"] { display: grid; }`,
+  )
+  .join('\n');
+
 const exampleQuestions = [
   { question: 'Where has Bernardo worked, and what did he do there?', tools: ['get_profile'] },
   { question: 'What has he built outside his jobs?', tools: ['get_projects'] },
@@ -113,33 +121,52 @@ const flow = [
           <h2 id="mcp-connect-heading" class="page-heading">
             Connect your agent
           </h2>
-          <p class="mcp-text">
-            Every client uses the same address. Open yours below; they are listed alphabetically.
-          </p>
-          <div class="mcp-clients">
+          <p class="mcp-text">Every client uses the same address. Pick yours to see its setup.</p>
+          <div class="mcp-picker">
+            <fieldset class="mcp-picker__choices">
+              <legend class="sr-only">Your client</legend>
+              {clients.map((client, index) => (
+                <label class="mcp-picker__choice">
+                  <input
+                    type="radio"
+                    name="mcp-client"
+                    value={client.id}
+                    aria-controls={`client-${client.id}`}
+                    checked={index === 0}
+                  />
+                  <span>{client.name}</span>
+                </label>
+              ))}
+            </fieldset>
             {clients.map((client) => (
-              <details class="parchment-card mcp-client" id={`client-${client.id}`}>
-                <summary class="mcp-client__summary">{client.name}</summary>
-                <div class="mcp-client__body">
-                  <ol class="mcp-client__steps">
-                    {client.steps.map((step) => (
-                      <li>{step}</li>
-                    ))}
-                  </ol>
-                  {client.snippets.map((snippet) => (
-                    <div class="mcp-client__snippet">
-                      <p class="mcp-client__label">{snippet.label}</p>
-                      <CopyCode
-                        value={snippet.value}
-                        label={`${client.name} ${snippet.label}`}
-                        multiline={snippet.multiline}
-                      />
-                    </div>
+              <section
+                class="parchment-card mcp-client"
+                id={`client-${client.id}`}
+                data-client={client.id}
+                aria-labelledby={`client-${client.id}-heading`}
+              >
+                <h3 class="mcp-client__name" id={`client-${client.id}-heading`}>
+                  {client.name}
+                </h3>
+                <ol class="mcp-client__steps">
+                  {client.steps.map((step) => (
+                    <li>{step}</li>
                   ))}
-                </div>
-              </details>
+                </ol>
+                {client.snippets.map((snippet) => (
+                  <div class="mcp-client__snippet">
+                    <p class="mcp-client__label">{snippet.label}</p>
+                    <CopyCode
+                      value={snippet.value}
+                      label={`${client.name} ${snippet.label}`}
+                      multiline={snippet.multiline}
+                    />
+                  </div>
+                ))}
+              </section>
             ))}
           </div>
+          <Fragment set:html={`<style>${clientPanelRules}</style>`} />
         </section>
 
         <section class="mcp-section" aria-labelledby="mcp-tools-heading">
@@ -272,49 +299,118 @@ const flow = [
     font-size: var(--text-sm);
   }
 
-  .mcp-clients {
+  .mcp-picker {
     display: grid;
-    gap: 8px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
   }
 
-  .mcp-client__summary {
+  .mcp-picker__choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 128px), 1fr));
+    gap: 6px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .mcp-picker__choice {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 10px;
-    min-height: 48px;
-    padding: 6px 14px;
-    font-family: var(--font-heading);
+    gap: 8px;
+    min-height: 44px;
+    padding: 6px 10px;
+    border: 2px solid var(--parchment-edge);
+    background: var(--parchment-light);
+    color: var(--ink);
+    font-family: var(--font-text);
     font-size: var(--text-sm);
-    list-style: none;
+    font-weight: 700;
+    line-height: 1.2;
     cursor: pointer;
   }
 
-  .mcp-client__summary::-webkit-details-marker {
-    display: none;
+  /* The native radio stays in the accessibility tree and takes keyboard focus. */
+  .mcp-picker__choice input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
   }
 
-  .mcp-client__summary::before {
-    content: '▶' / '';
-    color: var(--wood);
-    font-size: var(--text-2xs);
+  /* An empty pixel box marks each choice; the chosen one fills with an arrow. */
+  .mcp-picker__choice::before {
+    flex: none;
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--wood);
+    content: '';
   }
 
-  .mcp-client[open] > .mcp-client__summary::before {
-    content: '▼' / '';
+  .mcp-picker__choice:hover {
+    border-color: var(--wood);
   }
 
-  .mcp-client__summary:hover {
-    color: var(--green-dark);
+  .mcp-picker__choice:has(input:checked) {
+    border-color: var(--wood-dark);
+    background: var(--green-dark);
+    color: var(--parchment-light);
   }
 
-  .mcp-client[open] > .mcp-client__summary {
-    border-bottom: 2px dashed var(--parchment-edge);
+  .mcp-picker__choice:has(input:checked)::before {
+    border-color: var(--gold);
+    background: var(--gold);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
   }
 
-  .mcp-client__body {
+  .mcp-picker__choice:has(input:focus-visible) {
+    outline: 3px solid var(--gold);
+    outline-offset: 3px;
+  }
+
+  .mcp-client {
     display: grid;
     gap: 12px;
-    padding: 12px 14px 16px;
+    min-width: 0;
+    padding: 14px 16px 18px;
+  }
+
+  @media screen {
+    .mcp-client {
+      display: none;
+    }
+  }
+
+  .mcp-client__name {
+    margin: 0;
+    font-family: var(--font-text);
+    font-size: var(--text-md);
+    line-height: 1.2;
+  }
+
+  @media (width > 720px) {
+    .mcp-picker {
+      grid-template-columns: 15rem minmax(0, 1fr);
+    }
+
+    .mcp-picker__choices {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* Paper gets every client's setup, without the picker. */
+  @media print {
+    .mcp-picker {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .mcp-picker__choices {
+      display: none;
+    }
   }
 
   .mcp-client__steps {
