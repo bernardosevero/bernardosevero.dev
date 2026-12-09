@@ -1,10 +1,6 @@
 ---
+import { Font } from 'astro:assets';
 import { basePath as base } from '../utils/paths';
-import '@fontsource/pixelify-sans/latin-700.css';
-import '@fontsource/vt323/latin-400.css';
-import '@fontsource/alegreya/latin-400.css';
-import '@fontsource/alegreya/latin-400-italic.css';
-import '@fontsource/alegreya/latin-700.css';
 import '../styles/tokens.css';
 import '../styles/global.css';
 import SiteNavigation from '../components/SiteNavigation.astro';
@@ -34,6 +30,13 @@ const socialImageAlt =
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Lets CSS lay out scripted widgets in their final state from the first paint. -->
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+    <Font cssVariable="--font-pixelify-sans" preload />
+    <Font cssVariable="--font-vt323" preload />
+    <Font cssVariable="--font-alegreya" preload={[{ weight: 400, style: 'normal' }]} />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#315746" />
     <link rel="canonical" href={canonicalUrl} />

@@ -16,3 +16,6 @@ src/content
 
 # Vendored PostHog bootstrap snippet — keep verbatim, do not reformat
 src/components/posthog.astro
+
+# Impeccable design hook cache, local to each checkout
+.impeccable/hook.cache.json

@@ -1,8 +1,8 @@
+import { defaultShelf } from '../config/reading';
 import { formatCount } from '../utils/format';
 
 // Keep in sync with the stacked-panel container query in reading-codex.css.
 const STACKED_LAYOUT_MAX_WIDTH = 650;
-const DEFAULT_SHELF = 'finished';
 
 function getTabDestination(key: string, index: number, tabCount: number): number | undefined {
   if (tabCount === 0 || index < 0 || index >= tabCount) return undefined;
@@ -131,7 +131,7 @@ class ReadingCodex extends HTMLElement {
     const fragmentDetail = details.find((detail) => `#${detail.element.id}` === location.hash);
     const fragmentShelf = shelves.find((section) => `#${section.element.id}` === location.hash);
     this.dataset.enhanced = 'true';
-    selectShelf(fragmentDetail?.shelf ?? fragmentShelf?.shelf ?? DEFAULT_SHELF, false);
+    selectShelf(fragmentDetail?.shelf ?? fragmentShelf?.shelf ?? defaultShelf, false);
     if (fragmentDetail) selectBook(fragmentDetail.bookId);
   }
 }

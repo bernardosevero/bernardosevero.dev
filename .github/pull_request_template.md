@@ -19,6 +19,8 @@
 
 **Manual:**
 
+**Web vitals (p90):** <!-- Visitor-facing changes: the tests/web-vitals.spec.ts result, plus production p90 LCP, INP, CLS, and FCP from PostHog with sample counts, or "not checked". See docs/deployment.md#web-vitals. -->
+
 **Not checked:**
 
 ## Agent context
