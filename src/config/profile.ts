@@ -9,6 +9,3 @@ export const profileLinkIcons = {
   LinkedIn: 'linkedin',
   GitHub: 'github',
 } as const satisfies Record<ProfileLinkLabel, string>;
-
-// LinkedIn is how a visit should end, so the CV shows its name beside the icon.
-export const labelledProfileLinks: ReadonlySet<ProfileLinkLabel> = new Set(['LinkedIn']);

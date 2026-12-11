@@ -8,7 +8,7 @@ import Emphasis from '../components/Emphasis.astro';
 import { cvAsset } from '../config/cv';
 import { advertiseMcpServer, mcpGuide, mcpServer } from '../config/mcp';
 import McpConnect from '../components/McpConnect.astro';
-import { labelledProfileLinks, profileLinkIcons } from '../config/profile';
+import { profileLinkIcons } from '../config/profile';
 import { isVisibleContent } from '../utils/content';
 import { getDestinationType, primaryProjectUrl } from '../utils/project-links';
 import { selectSideProjects } from '../utils/side-projects';
@@ -76,10 +76,7 @@ const sideProjects = selectSideProjects(visibleProjects, companies).map((data) =
         <div class="cv-profiles">
           {cv.links.map(({ label, url }) => (
             <a
-              class:list={[
-                'social-link',
-                { 'social-link--labelled': labelledProfileLinks.has(label) },
-              ]}
+              class="social-link social-link--labelled"
               href={url}
               target="_blank"
               rel="noreferrer"
@@ -88,7 +85,7 @@ const sideProjects = selectSideProjects(visibleProjects, companies).map((data) =
               title={label}
             >
               <PixelIcon name={profileLinkIcons[label]} size={31} />
-              <span class:list={{ 'sr-only': !labelledProfileLinks.has(label) }}>{label}</span>
+              {label}
             </a>
           ))}
           {advertiseMcpServer && (

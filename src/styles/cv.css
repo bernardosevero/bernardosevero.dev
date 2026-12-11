@@ -1,3 +1,8 @@
+/* The Summary and Side projects share their column gap. */
+.cv-sheet {
+  --cv-column-gap: 40px;
+}
+
 .cv-sheet .frame-surface {
   padding: clamp(22px, 3.5vw, 40px) clamp(14px, 3.5vw, 48px);
 }
@@ -92,9 +97,9 @@
   padding-top: 30px;
 }
 
-/* Prose keeps about 75 characters a line; headings, job rows, and skill rows use the full width. */
 .cv-summary p {
-  max-inline-size: 32em;
+  columns: 2 290px;
+  column-gap: var(--cv-column-gap);
   margin-top: 14px;
   font-family: var(--font-text);
   font-size: var(--text-sm);
@@ -134,14 +139,18 @@
 
 .cv-projects {
   display: grid;
-  max-inline-size: 32em;
-  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 14px var(--cv-column-gap);
   margin: 0;
   padding: 16px 0 0;
   list-style: none;
   font-family: var(--font-text);
   font-size: var(--text-xs);
   line-height: 1.5;
+}
+
+.cv-projects li {
+  max-inline-size: 33em; /* Under 80 characters a line. */
 }
 
 .cv-projects a,

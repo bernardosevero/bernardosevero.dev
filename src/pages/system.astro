@@ -190,7 +190,7 @@ const specimenCoverUrl = 'https://images1.penguinrandomhouse.com/cover/978024161
                   LinkedIn
                 </a>
                 <a
-                  class="social-link"
+                  class="social-link social-link--labelled"
                   href="https://github.com/bernardosevero"
                   target="_blank"
                   rel="noreferrer"
@@ -198,6 +198,7 @@ const specimenCoverUrl = 'https://images1.penguinrandomhouse.com/cover/978024161
                   title="GitHub"
                 >
                   <PixelIcon name="github" size={31} />
+                  GitHub
                 </a>
                 {cvAsset ? <CvDownloadLink /> : <PixelIcon name="download" />}
                 <a class="social-link social-link--labelled" href={`${base}system/`}>
@@ -207,8 +208,8 @@ const specimenCoverUrl = 'https://images1.penguinrandomhouse.com/cover/978024161
               </div>
               <p>
                 LinkedIn, GitHub, and CV download share the profile-link styles. The labelled
-                variant adds visible text beside its icon, as the CV's LinkedIn and Ask AI links do.
-                Tab to inspect focus; hover and press to inspect interaction states.
+                variant adds visible text beside its icon, as every link in the CV's profile row
+                does. Tab to inspect focus; hover and press to inspect interaction states.
               </p>
               {!cvAsset && (
                 <p>
@@ -352,6 +353,7 @@ const specimenCoverUrl = 'https://images1.penguinrandomhouse.com/cover/978024161
               <h3>CV job entry</h3>
               <CvExperience
                 company="Example Company"
+                url="https://example.com/"
                 role="Example role"
                 employment="Part-time"
                 period="2020 — 2022"
@@ -361,8 +363,9 @@ const specimenCoverUrl = 'https://images1.penguinrandomhouse.com/cover/978024161
                 tech={['React', 'Go']}
               />
               <p>
-                One role on the CV page: company tile, role and dates, italic description, diamond
-                highlights with bold metrics, and soft tech chips.
+                One role on the CV page: company tile and name linking to the company's site, role
+                and dates, italic description, diamond highlights with bold metrics, and soft tech
+                chips.
               </p>
             </article>
             <article class="mcp-connect-specimen">

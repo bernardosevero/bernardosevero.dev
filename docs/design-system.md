@@ -76,7 +76,7 @@ Each component's file is its reference. These are the rules that are not obvious
 
 ## CV page
 
-`/about/` renders `src/layouts/CvSheet.astro` with styles in `src/styles/cv.css`. The name is the only `h1` and sits on one line beside the portrait, with the CV button and profile links on a row beneath it. LinkedIn uses the labelled `social-link` variant (`labelledProfileLinks` in `src/config/profile.ts`); GitHub stays icon-only. The header's only MCP entry is Ask AI; the `McpConnect` ribbon closes the sheet after Side projects. One reading column at every width holds Summary, Experience, Skills, Education, and Side projects, so the first role shows in the first desktop screen; prose is capped at `32em` (about 75 characters a line). Skills is a keyword index: group labels beside soft chips, stacked at `<= 520px`. No self-rated stats or tool list. `Emphasis.astro` turns `**bold**` into `<strong>` without `set:html`. Side projects follow the Projects order, leave out projects whose `cvRole` names a CV company (the build fails on an unknown company), and link titles only to verified hosts. The print stylesheet removes navigation, actions, decoration, and the MCP ribbon, prints black on white, and keeps each role on one page.
+`/about/` renders `src/layouts/CvSheet.astro` with styles in `src/styles/cv.css`. The name is the only `h1` and sits on one line beside the portrait, with the CV button and profile links on a row beneath it. Every profile link uses the labelled `social-link` variant. Each company name and logo links to its `url` in a new tab. The header's only MCP entry is Ask AI; the `McpConnect` ribbon closes the sheet after Side projects. One reading column at every width holds Summary, Experience, Skills, Education, and Side projects, so the first role shows in the first desktop screen; prose fills the sheet in columns of at most 80 characters a line: the Summary and Side projects in two where they fit, each role's highlights in three above `900px` and one below. The exception is each role's one-sentence company description, which spans the sheet. Skills is a keyword index: group labels beside soft chips, stacked at `<= 520px`. No self-rated stats or tool list. `Emphasis.astro` turns `**bold**` into `<strong>` without `set:html`. Side projects follow the Projects order, leave out projects whose `cvRole` names a CV company (the build fails on an unknown company), and link titles only to verified hosts. The print stylesheet removes navigation, actions, decoration, and the MCP ribbon, prints black on white, and keeps each role on one page.
 
 ## Responsive behavior
 
@@ -91,7 +91,7 @@ Write queries in range syntax (`width <= 520px`) so ranges leave no fractional-p
 | Viewport | `<= 760px` | `/system/` specimen grid |
 | Viewport | `<= 838px`, `< 376px` | Home `--home-chrome` follows the navigation's 3×2 and 2×3 layouts |
 | Viewport | `<= 1080px`, `<= 520px` | CV portrait narrows; on phones a 64px portrait sits beside the name, the eyebrow hides, actions take a full row, and skill rows stack |
-| Viewport | `<= 900px` | MCP guide flow stacks |
+| Viewport | `<= 900px` | MCP guide flow stacks; CV highlights stack, slightly larger |
 | Viewport | `> 720px` | MCP client picker becomes a side column |
 | Container | `<= 850px`, `<= 650px` | Reading Codex: three columns, then stacked panels |
 | Container | `<= 760px`, `< 314px` | `SiteNavigation`: 3×2, then 2×3 |
