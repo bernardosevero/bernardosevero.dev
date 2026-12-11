@@ -206,13 +206,30 @@ test('About is a CV with a logical outline, profile links, and the CV download',
     'https://github.com/bernardosevero',
   );
   await expect(page.locator('[data-professional-profile] .pixel-icon')).toHaveCount(2);
-  // LinkedIn is the contact the site exists to earn, so its name is visible, not only announced.
+  // Every profile shows its name beside the icon, not only to assistive technology.
   const linkedIn = page.locator('[data-professional-profile="linkedin"]');
   await expect(linkedIn).toHaveText('LinkedIn');
   await expect(linkedIn).toHaveClass(/social-link--labelled/);
   await expect(linkedIn.locator('.sr-only')).toHaveCount(0);
   await expect(linkedIn).toHaveAttribute('target', '_blank');
-  await expect(page.locator('[data-professional-profile="github"] .sr-only')).toHaveText('GitHub');
+  const github = page.locator('[data-professional-profile="github"]');
+  await expect(github).toHaveText('GitHub');
+  await expect(github).toHaveClass(/social-link--labelled/);
+  await expect(github.locator('.sr-only')).toHaveCount(0);
+
+  for (const [company, url] of [
+    ['SAP Concur', 'https://www.concur.com/'],
+    ['TAG Livros', 'https://taglivros.com/'],
+    ['Alura', 'https://www.alura.com.br/'],
+  ] as const) {
+    const job = jobs.filter({ has: page.getByRole('heading', { name: company }) });
+    const link = job.getByRole('link', { name: `${company} (opens in a new tab)` });
+    await expect(link).toHaveAttribute('href', url);
+    await expect(link).toHaveAttribute('target', '_blank');
+    // The logo opens the same site without adding a second stop for keyboards.
+    await expect(job.locator('.cv-job__logo')).toHaveAttribute('href', url);
+    await expect(job.locator('.cv-job__logo')).toHaveAttribute('tabindex', '-1');
+  }
   // Self-rated stats and a generic tool list are not CV evidence.
   await expect(page.getByRole('heading', { name: /Character stats|Daily tools/i })).toHaveCount(0);
   await expect(page.getByRole('list', { name: 'Working strengths' })).toHaveCount(0);
@@ -359,6 +376,27 @@ for (const width of [390, 1024, 1440]) {
     }
   });
 }
+
+// Bug: a narrow cap left CV prose hugging the left half of the sheet beside empty parchment.
+test('About prose fills the sheet instead of only its left side', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('./about/');
+  await page.evaluate(() => document.fonts.ready);
+  const sheet = await page.locator('.cv-summary').boundingBox();
+  if (!sheet) throw new Error('The Summary section must render.');
+  for (const selector of ['.cv-summary p', '.cv-job:first-of-type .cv-job__highlights li']) {
+    const rightEdge = await page.locator(selector).evaluateAll((blocks) =>
+      Math.max(
+        ...blocks.flatMap((block) => {
+          const range = document.createRange();
+          range.selectNodeContents(block);
+          return [...range.getClientRects()].map(({ right }) => right);
+        }),
+      ),
+    );
+    expect(rightEdge, selector).toBeGreaterThan(sheet.x + sheet.width * 0.9);
+  }
+});
 
 test('Reading selects a book and opens its review', async ({ page }) => {
   await page.goto('./reading/', { waitUntil: 'domcontentloaded' });

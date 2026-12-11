@@ -5,6 +5,8 @@ import Emphasis from './Emphasis.astro';
 
 interface Props {
   company: string;
+  /** The company's own website. */
+  url?: string | undefined;
   role: string;
   period: string;
   location: string;
@@ -17,6 +19,7 @@ interface Props {
 
 const {
   company,
+  url,
   role,
   period,
   location,
@@ -31,9 +34,35 @@ const roleLine = employment ? `${role} · ${employment}` : role;
 
 <article class="cv-job">
   <div class="cv-job__heading">
-    <CompanyTile company={company} logo={logo} />
+    {url ? (
+      <a
+        class="cv-job__logo"
+        href={url}
+        target="_blank"
+        rel="noreferrer"
+        tabindex="-1"
+        aria-hidden="true"
+      >
+        <CompanyTile company={company} logo={logo} />
+      </a>
+    ) : (
+      <CompanyTile company={company} logo={logo} />
+    )}
     <div class="cv-job__title">
-      <h3>{company}</h3>
+      <h3>
+        {url ? (
+          <a
+            href={url}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={`${company} (opens in a new tab)`}
+          >
+            {company}
+          </a>
+        ) : (
+          company
+        )}
+      </h3>
       <p class="cv-job__role">{roleLine}</p>
     </div>
     <div class="cv-job__when">
@@ -88,6 +117,22 @@ const roleLine = employment ? `${role} · ${employment}` : role;
     line-height: 1.1;
   }
 
+  /* The logo repeats the name's link for pointers only; keyboards and screen readers get one. */
+  .cv-job__logo {
+    text-decoration: none;
+  }
+
+  .cv-job h3 a {
+    color: inherit;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+
+  .cv-job h3 a:hover,
+  .cv-job__heading:has(.cv-job__logo:hover) h3 a {
+    color: var(--green-dark);
+  }
+
   .cv-job__role {
     font-size: var(--text-md);
     line-height: 1;
@@ -100,9 +145,7 @@ const roleLine = employment ? `${role} · ${employment}` : role;
     text-align: right;
   }
 
-  /* Prose keeps about 75 characters a line inside the full-width CV column. */
   .cv-job__description {
-    max-inline-size: 32em;
     color: var(--ink-soft);
     font-family: var(--font-text);
     font-size: var(--text-xs);
@@ -110,9 +153,11 @@ const roleLine = employment ? `${role} · ${employment}` : role;
     line-height: 1.5;
   }
 
+  /* Highlights sit side by side where they fit, so they fill the sheet in short lines. */
   .cv-job__highlights {
     display: grid;
-    gap: 8px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 272px), 1fr));
+    gap: 8px 28px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -120,7 +165,7 @@ const roleLine = employment ? `${role} · ${employment}` : role;
 
   .cv-job__highlights li {
     position: relative;
-    max-inline-size: 32em;
+    max-inline-size: 33em; /* Under 80 characters a line. */
     padding-left: 24px;
     font-family: var(--font-text);
     font-size: var(--text-xs);
@@ -139,7 +184,22 @@ const roleLine = employment ? `${role} · ${employment}` : role;
     transform: rotate(45deg);
   }
 
+  /* Two columns would strand a third highlight beside an empty cell. */
+  @media (width <= 1080px) {
+    .cv-job__highlights {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .cv-job__highlights li {
+      font-size: var(--text-sm);
+    }
+  }
+
   @media (width <= 520px) {
+    .cv-job__highlights li {
+      font-size: var(--text-xs);
+    }
+
     .cv-job__when {
       flex-basis: 100%;
       text-align: left;

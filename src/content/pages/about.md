@@ -28,6 +28,7 @@ strengths:
     level: 8
 experience:
   - company: SAP Concur
+    url: https://www.concur.com/
     role: Software Engineer
     period: February 2022 — Present
     location: São Leopoldo, Brazil (Remote)
@@ -39,6 +40,7 @@ experience:
       - Built a scalable data-control system (Go, AWS) that automated a manual workflow for Concur, saving the client's team **8 hours per week.**
     tech: [React, Next.js, Go, Python, Node.js, GraphQL, AWS, LangChain, Terraform]
   - company: TAG Livros
+    url: https://taglivros.com/
     role: Software Engineer
     period: April 2019 — February 2022
     location: Porto Alegre, Brazil
@@ -50,6 +52,7 @@ experience:
       - Built web applications across React (Next.js/Gatsby), Django (Python), and Node.js microservices, integrating AWS Lambda and SQS for performance.
     tech: [React, Next.js, Django, Node.js, PostgreSQL, Terraform, SQS, Lambda]
   - company: Alura
+    url: https://www.alura.com.br/
     role: Software Engineering Instructor
     employment: Freelance, part-time
     period: June 2022 — April 2023

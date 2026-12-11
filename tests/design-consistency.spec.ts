@@ -173,7 +173,7 @@ for (const width of [320, 390, 760, 1024, 1586]) {
     await expect(cvSpecimen.locator('.pixel-icon')).toHaveCount(4);
     // The labelled profile-row variant keeps the shared 48px height and shows its text.
     const labelledLinks = cvSpecimen.locator('.social-link--labelled');
-    await expect(labelledLinks).toHaveText(['LinkedIn', 'Ask AI']);
+    await expect(labelledLinks).toHaveText(['LinkedIn', 'GitHub', 'Ask AI']);
     for (const link of await labelledLinks.all()) {
       expect((await link.boundingBox())?.height).toBe(48);
     }

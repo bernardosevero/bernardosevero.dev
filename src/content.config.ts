@@ -111,6 +111,7 @@ const pages = defineCollection({
       experience: z.array(
         z.object({
           company: z.string(),
+          url: z.url().optional(),
           role: z.string(),
           period: z.string(),
           description: z.string(),

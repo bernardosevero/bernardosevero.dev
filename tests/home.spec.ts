@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import process from 'node:process';
 import AxeBuilder from '@axe-core/playwright';
 import { cvAsset } from '../src/config/cv';
@@ -78,9 +78,20 @@ test('every menu item reaches its implemented route', async ({ page }) => {
   }
 });
 
-test('the typewriter hides choices until Skip completes the full text', async ({ page }) => {
+/**
+ * Opens Home with the greeting held at its first character. A paused clock keeps page-load and
+ * test time out of the 1.2 s greeting: only `page.clock.runFor` types on.
+ */
+async function openWithPausedGreeting(page: Page): Promise<void> {
+  const loadTime = new Date('2026-01-01T00:00:00Z');
+  await page.clock.install({ time: loadTime });
+  await page.clock.pauseAt(new Date(loadTime.getTime() + 1000));
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('./');
+}
+
+test('the typewriter hides choices until Skip completes the full text', async ({ page }) => {
+  await openWithPausedGreeting(page);
   const dialogue = page.locator('[data-home-dialogue]');
   const choiceLinks = page.getByRole('navigation', { name: prompt }).getByRole('link');
   const skip = dialogue.getByRole('button', { name: /Skip/ });
@@ -104,12 +115,12 @@ for (const viewport of [
   { width: 1440, height: 900 },
   { width: 390, height: 844 },
 ]) {
+  // Bug: on a busy machine the 1.2 s greeting ended before the test could press Skip.
   test(`the dialogue keeps its height when typing completes at ${viewport.width}px`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport);
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await page.goto('./');
+    await openWithPausedGreeting(page);
     await page.evaluate(() => document.fonts.ready);
     const dialogue = page.locator('.home-dialogue');
     const skip = dialogue.getByRole('button', { name: /Skip/ });
@@ -184,12 +195,7 @@ for (const { widths, rows } of narrowMenuRows) {
 test('slow greeting: the dialogue types for about 1.2 s and then shows the choices unprompted', async ({
   page,
 }) => {
-  // A paused clock keeps page-load time out of the measurement: only runFor moves it.
-  const loadTime = new Date('2026-01-01T00:00:00Z');
-  await page.clock.install({ time: loadTime });
-  await page.clock.pauseAt(new Date(loadTime.getTime() + 1000));
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('./');
+  await openWithPausedGreeting(page);
   const dialogue = page.locator('[data-home-dialogue]');
   await expect(dialogue).toHaveAttribute('data-typing', 'true');
   const firstChoice = page.getByRole('navigation', { name: prompt }).getByRole('link').first();
