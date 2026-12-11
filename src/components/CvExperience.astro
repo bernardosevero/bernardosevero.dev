@@ -156,7 +156,7 @@ const roleLine = employment ? `${role} · ${employment}` : role;
   /* Highlights sit side by side where they fit, so they fill the sheet in short lines. */
   .cv-job__highlights {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 272px), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
     gap: 8px 28px;
     margin: 0;
     padding: 0;
@@ -185,7 +185,7 @@ const roleLine = employment ? `${role} · ${employment}` : role;
   }
 
   /* Two columns would strand a third highlight beside an empty cell. */
-  @media (width <= 1080px) {
+  @media (width <= 900px) {
     .cv-job__highlights {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -207,6 +207,10 @@ const roleLine = employment ? `${role} · ${employment}` : role;
   }
 
   @media print {
+    .cv-job__highlights li {
+      font-size: var(--text-xs);
+    }
+
     .cv-job {
       break-inside: avoid;
     }

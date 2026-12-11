@@ -359,7 +359,7 @@ for (const viewport of [
   });
 }
 
-for (const width of [390, 1024, 1440]) {
+for (const width of [390, 768, 820, 860, 1024, 1440]) {
   test(`About prose keeps a readable measure at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('./about/');

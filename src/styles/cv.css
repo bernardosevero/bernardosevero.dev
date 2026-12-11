@@ -98,7 +98,7 @@
 }
 
 .cv-summary p {
-  columns: 2 340px;
+  columns: 2 290px;
   column-gap: var(--cv-column-gap);
   margin-top: 14px;
   font-family: var(--font-text);
@@ -139,7 +139,7 @@
 
 .cv-projects {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
   gap: 14px var(--cv-column-gap);
   margin: 0;
   padding: 16px 0 0;
@@ -147,6 +147,10 @@
   font-family: var(--font-text);
   font-size: var(--text-xs);
   line-height: 1.5;
+}
+
+.cv-projects li {
+  max-inline-size: 33em; /* Under 80 characters a line. */
 }
 
 .cv-projects a,

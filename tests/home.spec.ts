@@ -79,7 +79,7 @@ test('every menu item reaches its implemented route', async ({ page }) => {
 });
 
 /**
- * Opens Home with the greeting held at its first character. A paused clock keeps page-load and
+ * Opens Home with the greeting held before its first character. A paused clock keeps page-load and
  * test time out of the 1.2 s greeting: only `page.clock.runFor` types on.
  */
 async function openWithPausedGreeting(page: Page): Promise<void> {
@@ -225,8 +225,7 @@ test('the typing pace reaches every character exactly at the duration cap', () =
 });
 
 test('a click inside the dialogue completes the typing', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('./');
+  await openWithPausedGreeting(page);
   await page.locator('.home-dialogue__parchment').click({ position: { x: 20, y: 20 } });
   await expect(page.locator('[data-home-dialogue]').getByRole('button')).toHaveCount(0);
   await expect(
