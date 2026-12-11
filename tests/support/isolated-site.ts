@@ -19,10 +19,11 @@ export async function copySite(
   await symlink(resolve('node_modules'), join(root, 'node_modules'), 'junction');
 }
 
-export function buildSite(root: string, basePath: string) {
+/** Builds without analytics unless `env` supplies the PostHog settings. */
+export function buildSite(root: string, basePath: string, env: Record<string, string> = {}) {
   return run(process.execPath, [resolve('node_modules/astro/bin/astro.mjs'), 'build'], {
     cwd: root,
-    env: { ...process.env, BASE_PATH: basePath, PUBLIC_POSTHOG_KEY: '' },
+    env: { ...process.env, BASE_PATH: basePath, PUBLIC_POSTHOG_KEY: '', ...env },
     maxBuffer: 4 * 1024 * 1024,
   });
 }
