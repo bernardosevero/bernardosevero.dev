@@ -4,7 +4,7 @@ Production is `https://bernardosevero.dev`: a static Astro build from `dist/`, u
 
 ## How a release ships
 
-The **Deploy to Cloudflare Pages** workflow checks formatting, CSS lint, and types, then runs the browser suite against the root build and the legacy `/bernardosevero.dev` base path, and Lighthouse against the root build. Only the root build is uploaded, and only from `main` after all of them pass. Pull requests and other branches never publish. There is no preview stage: verify locally, then merge.
+The **CI and deploy** workflow checks formatting, CSS lint, and types, then runs the browser suite against the root build and the legacy `/bernardosevero.dev` base path, and Lighthouse against the root build. Only the root build is uploaded, and only from `main` after all of them pass. Pull requests and other branches never publish. There is no preview stage: verify locally, then merge.
 
 Dependabot (`.github/dependabot.yml`) opens weekly update PRs for the site, the MCP Worker, and the workflow actions. Minor and patch npm updates share one PR per package, and action updates share one PR. They run the same CI and merge only after review, like any other PR.
 
