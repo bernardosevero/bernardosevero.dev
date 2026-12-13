@@ -189,10 +189,12 @@ const promptId = preview ? undefined : 'home-dialogue-prompt';
     margin-top: 2px;
   }
 
+  /* At large text sizes the page name wraps under the label instead of overflowing. */
   .home-dialogue__choice {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 12px;
+    gap: 4px 12px;
     min-height: 44px;
     padding: 6px 10px;
     color: var(--ink);

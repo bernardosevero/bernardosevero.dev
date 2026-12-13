@@ -1,14 +1,73 @@
+---
+import { getEntry } from 'astro:content';
+
+// Every page ends with a way to reach Bernardo, so a visitor who arrives on a post or a
+// project never has to find the CV first. The links come from the CV's verified profiles.
+const about = await getEntry('pages', 'about');
+if (!about || about.data.kind !== 'about')
+  throw new Error('The About content entry is missing or invalid.');
+const profiles = about.data.links;
+---
+
 <footer class="site-footer">
-  <span aria-hidden="true">© Bernardo Severo - 2026 | Made with ❤️ in 🇧🇷</span>
-  <span class="sr-only">© Bernardo Severo - 2026. Made with love in Brazil.</span>
+  {profiles.length > 0 && (
+    <p class="site-footer__contact">
+      Hiring, or want to talk shop? Find me on{' '}
+      {profiles.map(({ label, url }, index) => (
+        <>
+          {index > 0 && (index === profiles.length - 1 ? ' or ' : ', ')}
+          <a href={url} target="_blank" rel="noreferrer" data-footer-profile={label.toLowerCase()}>
+            {label}
+            <span class="sr-only"> (opens in a new tab)</span>
+          </a>
+          {index === profiles.length - 1 && '.'}
+        </>
+      ))}
+    </p>
+  )}
+  <p>
+    <span aria-hidden="true">© Bernardo Severo - 2026 | Made with ❤️ in 🇧🇷</span>
+    <span class="sr-only">© Bernardo Severo - 2026. Made with love in Brazil.</span>
+  </p>
 </footer>
 
+<script>
+  document.querySelectorAll<HTMLAnchorElement>('[data-footer-profile]').forEach((link) => {
+    link.addEventListener('click', () => {
+      window.posthog?.capture('professional_profile_opened', {
+        profile: link.dataset.footerProfile,
+        placement: 'footer',
+      });
+    });
+  });
+</script>
+
 <style>
+  /* No display here: the CV print stylesheet hides the footer with `display: none`. */
   .site-footer {
     padding: 0 16px clamp(24px, 5vw, 72px);
     color: var(--parchment-light);
     font-family: var(--font-text);
     font-size: var(--text-xs);
     text-align: center;
+  }
+
+  .site-footer__contact {
+    margin-bottom: 4px;
+    font-size: var(--text-sm);
+  }
+
+  .site-footer__contact a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--parchment-light);
+    font-weight: 700;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+
+  .site-footer__contact a:hover {
+    color: var(--gold-highlight);
   }
 </style>

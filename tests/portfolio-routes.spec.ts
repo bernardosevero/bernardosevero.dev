@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { readdirSync } from 'node:fs';
+import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { cvAsset } from '../src/config/cv';
 import { lowestGradientContrast } from './support/contrast';
@@ -29,7 +29,8 @@ const footerRoutes = [
 ];
 
 for (const route of footerRoutes) {
-  test(`${route || 'home'} has one shared author credit without duplicate profile links`, async ({
+  // Bug: LinkedIn, the contact a visit should end in, was reachable only from the CV.
+  test(`${route || 'home'} has one shared footer with the author credit and contact links`, async ({
     page,
   }) => {
     await page.goto(`./${route}`);
@@ -40,10 +41,25 @@ for (const route of footerRoutes) {
     await expect(footer.locator('[aria-hidden="true"]')).toHaveText(
       '© Bernardo Severo - 2026 | Made with ❤️ in 🇧🇷',
     );
-    await expect(footer.locator('.sr-only')).toHaveText(
+    await expect(footer.locator('p > .sr-only')).toHaveText(
       '© Bernardo Severo - 2026. Made with love in Brazil.',
     );
-    await expect(footer.locator('a, svg')).toHaveCount(0);
+    await expect(footer.locator('svg')).toHaveCount(0);
+    const profiles = footer.getByRole('link');
+    await expect(profiles).toHaveCount(2);
+    await expect(
+      footer.getByRole('link', { name: 'LinkedIn (opens in a new tab)' }),
+    ).toHaveAttribute('href', 'https://www.linkedin.com/in/bernardosevero/');
+    await expect(footer.getByRole('link', { name: 'GitHub (opens in a new tab)' })).toHaveAttribute(
+      'href',
+      'https://github.com/bernardosevero',
+    );
+    // The footer repeats the CV's profiles without joining the structured-data profile set.
+    await expect(footer.locator('[data-professional-profile]')).toHaveCount(0);
+    for (const box of await profiles.evaluateAll((links) =>
+      links.map((link) => link.getBoundingClientRect().height),
+    ))
+      expect(box).toBeGreaterThanOrEqual(44);
     await expect(
       page.getByText('All we have to decide is what to do with the time that is given us'),
     ).toHaveCount(0);
@@ -106,7 +122,7 @@ test('sentence-length copy and post and project names use the text face', async 
   expect(await family('.cv-summary p')).toMatch(/^Alegreya/);
   expect(await family('.cv-job__description')).toMatch(/^Alegreya/);
   expect(await family('.cv-job__highlights li')).toMatch(/^Alegreya/);
-  expect(await family('.cv-job h3')).toMatch(/^"?Pixelify Sans/);
+  expect(await family('.cv-job h3')).toMatch(/^"?Tiny5/);
 
   await page.goto('./projects/');
   await page.evaluate(() => document.fonts.ready);
@@ -133,7 +149,7 @@ test('decorative page titles stay uppercase pixel type', async ({ page }) => {
         const style = getComputedStyle(element);
         return { family: style.fontFamily, transform: style.textTransform };
       });
-    expect(title.family).toMatch(/^"?Pixelify Sans/);
+    expect(title.family).toMatch(/^"?Tiny5/);
     expect(title.transform).toBe('uppercase');
   }
 });
@@ -197,11 +213,11 @@ test('About is a CV with a logical outline, profile links, and the CV download',
   await expect(page.getByText('**', { exact: false })).toHaveCount(0);
   await expect(page.getByText('Better tools. Kinder humans.')).toHaveCount(0);
 
-  await expect(page.getByRole('link', { name: /LinkedIn/ })).toHaveAttribute(
+  await expect(page.locator('main').getByRole('link', { name: /LinkedIn/ })).toHaveAttribute(
     'href',
     'https://www.linkedin.com/in/bernardosevero/',
   );
-  await expect(page.getByRole('link', { name: /GitHub/ })).toHaveAttribute(
+  await expect(page.locator('main').getByRole('link', { name: /GitHub/ })).toHaveAttribute(
     'href',
     'https://github.com/bernardosevero',
   );
@@ -433,7 +449,7 @@ test('mobile codex keeps navigation, bookshelf, and details separate', async ({ 
     'aria-current',
     'page',
   );
-  const about = await menu.getByRole('link', { name: 'About', exact: true }).boundingBox();
+  const about = await menu.getByRole('link', { name: 'Resume', exact: true }).boundingBox();
   const projects = await menu.getByRole('link', { name: 'Projects', exact: true }).boundingBox();
   const posts = await menu.getByRole('link', { name: 'Blog', exact: true }).boundingBox();
   expect(about!.y).toBe(projects!.y);
@@ -689,7 +705,7 @@ test('project card images link to the main destination without adding a focus st
   expect(listedLinks.length).toBeGreaterThan(0);
 
   // Tab from the page start until focus leaves the project list, recording each stop inside it.
-  const stops: Array<{ href: string | null; listed: boolean }> = [];
+  const stops: Array<{ href: string | null; listed: boolean; disclosure: boolean }> = [];
   for (let press = 0; press < 100; press += 1) {
     await page.keyboard.press('Tab');
     const stop = await page.evaluate(() => {
@@ -698,13 +714,15 @@ test('project card images link to the main destination without adding a focus st
       return {
         href: active.getAttribute('href'),
         listed: active.matches('.project-card__links a'),
+        disclosure: active.matches('.project-card__case summary'),
       };
     });
     if (stop) stops.push(stop);
     else if (stops.length > 0) break;
   }
-  expect(stops.every((stop) => stop.listed)).toBe(true);
-  expect(stops.map((stop) => stop.href)).toEqual(listedLinks);
+  // Besides its listed links, a card's only stop is its decisions disclosure.
+  expect(stops.every((stop) => stop.listed || stop.disclosure)).toBe(true);
+  expect(stops.filter((stop) => stop.listed).map((stop) => stop.href)).toEqual(listedLinks);
 });
 
 test('project card image links report the image trigger to analytics', async ({ page }) => {
@@ -782,6 +800,33 @@ test('Projects list exposes verified destinations without case-study actions', a
   );
 });
 
+// Bug: each project's problem, constraints, and decisions were written but never shown.
+test('project cards disclose the role, problem, and decisions behind each project', async ({
+  page,
+}) => {
+  await page.goto('./projects/');
+  const card = page.locator('.project-card').filter({
+    has: page.getByRole('heading', { name: 'Scroll Spark: capture ideas while you scroll' }),
+  });
+  const disclosure = card.locator('details.project-card__case');
+  await expect(disclosure).toHaveCount(1);
+  await expect(disclosure).not.toHaveAttribute('open');
+  const decisions = disclosure.getByRole('heading', { name: 'Decisions', level: 3 });
+  await expect(decisions).toBeHidden();
+
+  await disclosure.getByText('Decisions and trade-offs').click();
+  await expect(decisions).toBeVisible();
+  await expect(disclosure).toContainText('Role Solo creator and developer');
+  await expect(disclosure.getByRole('heading', { name: 'Problem', level: 3 })).toBeVisible();
+  await expect(disclosure.getByRole('heading', { name: 'Constraints', level: 3 })).toBeVisible();
+  await expect(disclosure.locator('section:last-child li')).toHaveCount(5);
+  await expect(disclosure).toContainText("Lock each user's token row");
+
+  const summary = await disclosure.locator('summary').boundingBox();
+  if (!summary) throw new Error('The disclosure summary must render.');
+  expect(summary.height).toBeGreaterThanOrEqual(44);
+});
+
 test('the build ships no project detail pages', () => {
   const projectsOutput = join(process.cwd(), 'dist', 'projects');
   expect(readdirSync(projectsOutput)).toEqual(['index.html']);
@@ -840,7 +885,7 @@ const proseRoutes = [
   {
     path: 'reading/fyodor-dostoevsky-white-nights/',
     container: '.review-content',
-    titleFace: /^"?Pixelify Sans/,
+    titleFace: /^"?Tiny5/,
   },
 ];
 
@@ -893,7 +938,7 @@ test('post subheads keep the pixel face and the page does not overflow at 390px'
   await page.evaluate(() => document.fonts.ready);
   const heading = page.locator('.article-content h2').first();
   expect(await heading.evaluate((element) => getComputedStyle(element).fontFamily)).toMatch(
-    /^"?Pixelify Sans/,
+    /^"?Tiny5/,
   );
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
@@ -924,3 +969,20 @@ for (const width of [390, 1586]) {
     }
   });
 }
+
+// Bug: first visits drew post, project, and CV titles in Times, because bold Alegreya was not
+// preloaded and `font-display: optional` keeps whatever face is ready at first paint.
+test('every page preloads the bold text face that its titles use', async ({ page }) => {
+  await page.goto('./projects/', { waitUntil: 'domcontentloaded' });
+  const hrefs = await page
+    .locator('link[rel="preload"][as="font"]')
+    .evaluateAll((links) => links.map((link) => link.getAttribute('href') ?? ''));
+  const sizes = await Promise.all(
+    hrefs.map(async (href) => (await (await page.request.get(href)).body()).length),
+  );
+  const boldFile = join(
+    process.cwd(),
+    'node_modules/@fontsource/alegreya/files/alegreya-latin-700-normal.woff2',
+  );
+  expect(sizes).toContain(statSync(boldFile).size);
+});

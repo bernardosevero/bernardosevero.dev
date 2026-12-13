@@ -50,9 +50,16 @@ const socialImageAlt =
     <script is:inline>
       document.documentElement.classList.add('js');
     </script>
-    <Font cssVariable="--font-pixelify-sans" preload />
+    <Font cssVariable="--font-tiny5" preload />
     <Font cssVariable="--font-vt323" preload />
-    <Font cssVariable="--font-alegreya" preload={[{ weight: 400, style: 'normal' }]} />
+    <!-- Bold carries post, project, and CV titles in the first screen; italic stays lazy. -->
+    <Font
+      cssVariable="--font-alegreya"
+      preload={[
+        { weight: 400, style: 'normal' },
+        { weight: 700, style: 'normal' },
+      ]}
+    />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#315746" />
     {noindex ? (
