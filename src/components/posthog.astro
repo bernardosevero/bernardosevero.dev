@@ -27,3 +27,9 @@ const posthogEnabled = Boolean(apiKey && apiHost);
     });
   </script>
 )}
+
+{posthogEnabled && (
+  <script>
+    import '../scripts/layout-shift-attribution';
+  </script>
+)}

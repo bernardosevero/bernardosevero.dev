@@ -69,6 +69,7 @@ PostHog's **Web analytics → Web vitals** tab must stay green at p90 for every 
 - **Lighthouse:** the `lighthouse` job runs `npm run test:lighthouse` on every PR, on the root build without analytics. Over the main pages, the median of three mobile runs must keep accessibility, best practices, and SEO at 95 or above and CLS at 0.1 or below; performance score, LCP, and TBT only warn, since a shared runner makes them noisy. Its reports are a job artifact. Locally, set `CHROME_PATH` if Chrome is not found, and build first.
 - **In the PR:** fill the template's **Web vitals (p90)** line with the lab result and production's current p90, or say it was not checked. A percentile on a few dozen samples is noise, so name the sample count.
 - **After deploy:** read the tab again once a day of visits has arrived. A page that left green gets a fix before other work.
+- **Finding a shift:** the tab gives CLS but not its cause. When a page's CLS passes 0.1, `src/scripts/layout-shift-attribution.ts` sends a `poor_layout_shift` event as the visitor leaves. `largest_shift_source` names the element that moved most and its position before and after; `shifts` lists up to five shifts from the worst burst. Shifts within 500 ms of a click or key press are left out, as CLS leaves them out.
 - **Common causes here:** a script that changes layout after the first paint (gate it on the `js` class `BaseLayout` sets before paint, as `/posts/` and `/reading/` do), an image without `width` and `height`, or a font loaded outside Astro's fonts API.
 
 ## Rollback and ownership
