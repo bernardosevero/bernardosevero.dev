@@ -21,7 +21,7 @@ npm ci
 npm run dev
 ```
 
-Open `http://localhost:4321/`. Astro will reload the page while you edit. PostHog analytics stays off unless `PUBLIC_POSTHOG_KEY` and `PUBLIC_POSTHOG_HOST` are both set (see `.env.example`).
+Open `http://localhost:4321/`. Astro will reload the page while you edit. PostHog analytics stays off unless `PUBLIC_POSTHOG_KEY` and `PUBLIC_POSTHOG_HOST` are both set (see `.env.example`). Production sends through a reverse proxy, so it also sets `PUBLIC_POSTHOG_UI_HOST`.
 
 Useful spells:
 
