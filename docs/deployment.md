@@ -16,7 +16,7 @@ The project, domain, and redirects exist; these steps are for rebuilding them. D
 
 1. Create a **Pages** project with **Direct Upload** named `bernardosevero-dev`, production branch `main` (`npx wrangler@4 pages project create bernardosevero-dev --production-branch=main`).
 2. Create an API token with **Account > Cloudflare Pages > Edit** on the domain's account.
-3. In GitHub **Settings > Secrets and variables > Actions**, add the secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`, and the variables `PUBLIC_POSTHOG_KEY` and `PUBLIC_POSTHOG_HOST` (public, since they ship in the HTML; production builds fail without them).
+3. In GitHub **Settings > Secrets and variables > Actions**, add the secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`, and the variables `PUBLIC_POSTHOG_KEY`, `PUBLIC_POSTHOG_HOST`, and `PUBLIC_POSTHOG_UI_HOST` (public, since they ship in the HTML; production builds fail without the first two). The host is `https://t.bernardosevero.dev`, PostHog's managed reverse proxy, so ad blockers do not drop events; its `CNAME` record must stay DNS only. The UI host is `https://us.posthog.com`, which the toolbar needs behind a proxy.
 4. After a deploy, add `bernardosevero.dev` under the project's **Custom domains**; a DNS record alone is not enough. The zone must be in the same account; keep email records.
 5. Redirect `www` with a Bulk Redirect to `https://bernardosevero.dev` (301, preserve query string, subpath matching, preserve path suffix) and a proxied `A` record `www` → `192.0.2.1`. The same `redirect_www` list sends `bernardosevero-dev.pages.dev` to the domain, without subdomains.
 

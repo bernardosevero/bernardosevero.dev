@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { stat } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { buildSite, copySite } from './support/isolated-site';
 
@@ -8,38 +8,32 @@ interface CapturedEvent {
   properties: Record<string, unknown>;
 }
 
+interface PostHogConfig {
+  api_host?: string;
+  ui_host?: string;
+  capture_performance?: unknown;
+  before_send?: (event: CapturedEvent | null) => CapturedEvent | null;
+}
+
 const exception = (value: string): CapturedEvent => ({
   event: '$exception',
   properties: { $exception_list: [{ type: 'Error', value }] },
 });
 
-const origin = 'https://site.test';
-let dist = '';
-
-test.describe.configure({ mode: 'serial' });
-
-test.beforeAll(async ({}, testInfo) => {
-  test.setTimeout(180_000);
-  const root = testInfo.outputPath('site');
+/** Builds the site alone with these PostHog settings and returns its Home page HTML. */
+async function buildHome(root: string, env: Record<string, string>): Promise<string> {
   await copySite(root);
-  await buildSite(root, '/', {
-    PUBLIC_POSTHOG_KEY: 'test-key',
-    PUBLIC_POSTHOG_HOST: 'https://analytics.test',
-  });
-  dist = join(root, 'dist');
-});
+  await buildSite(root, '/', env);
+  return readFile(join(root, 'dist/index.html'), 'utf8');
+}
 
-/** Serves the analytics build and records the config the page gives PostHog. */
-async function openWithRecordedAnalytics(page: Page, path: string) {
-  await page.route(`${origin}/**`, async (route) => {
-    const { pathname } = new URL(route.request().url());
-    const file = join(dist, pathname.endsWith('/') ? `${pathname}index.html` : pathname);
-    const exists = await stat(file).then(
-      (found) => found.isFile(),
-      () => false,
-    );
-    await (exists ? route.fulfill({ path: file }) : route.fulfill({ status: 404 }));
-  });
+/** Opens `html` and returns the config the snippet passes to `posthog.init`. */
+async function initConfig(page: Page, html: string): Promise<PostHogConfig> {
+  await page.route('https://site.test/**', (route) =>
+    route.request().resourceType() === 'document'
+      ? route.fulfill({ contentType: 'text/html', body: html })
+      : route.abort(),
+  );
   await page.addInitScript(() => {
     Object.assign(window, {
       // `__SV` marks the SDK as already loaded, so the snippet calls this `init`.
@@ -49,20 +43,39 @@ async function openWithRecordedAnalytics(page: Page, path: string) {
       },
     });
   });
-  await page.goto(`${origin}${path}`);
+  await page.goto('https://site.test/');
+  return page.evaluate(() => {
+    const { posthogConfig } = window as unknown as { posthogConfig: PostHogConfig };
+    return { api_host: posthogConfig.api_host, ui_host: posthogConfig.ui_host };
+  });
 }
 
 // Bug: Instagram's in-app browser injects a script whose failures were reported as site errors.
 test('analytics drops in-app browser bridge errors and keeps every other event', async ({
   page,
-}) => {
-  await openWithRecordedAnalytics(page, '/');
+}, testInfo) => {
+  test.setTimeout(180_000);
+  const html = await buildHome(testInfo.outputPath('site'), {
+    PUBLIC_POSTHOG_KEY: 'test-key',
+    PUBLIC_POSTHOG_HOST: 'https://analytics.test',
+  });
+  // Without a UI host the SDK keeps its own default.
+  expect(await initConfig(page, html)).toEqual({
+    api_host: 'https://analytics.test',
+    ui_host: undefined,
+  });
+  // Production reported poor CLS that no lab run reproduced, and PostHog gave no cause.
+  // `web_vitals` stays unset, so PostHog's project setting still decides whether vitals are on.
+  expect(
+    await page.evaluate(
+      () =>
+        (window as unknown as { posthogConfig: PostHogConfig }).posthogConfig.capture_performance,
+    ),
+  ).toEqual({ web_vitals_attribution: ['CLS', 'INP', 'LCP'] });
 
   const sent = (events: (CapturedEvent | null)[]) =>
     page.evaluate((candidates) => {
-      const { posthogConfig } = window as unknown as {
-        posthogConfig: { before_send?: (event: CapturedEvent | null) => CapturedEvent | null };
-      };
+      const { posthogConfig } = window as unknown as { posthogConfig: PostHogConfig };
       const { before_send: beforeSend } = posthogConfig;
       return candidates.map((event) => (beforeSend ? beforeSend(event) : event));
     }, events);
@@ -79,15 +92,30 @@ test('analytics drops in-app browser bridge errors and keeps every other event',
   expect(await sent(kept)).toEqual(kept);
 });
 
-// Production reported poor CLS that no lab run reproduced, and PostHog gave no cause.
-// `web_vitals` stays unset, so PostHog's project setting still decides whether vitals are on.
-test('analytics records which element moved in each layout shift score', async ({ page }) => {
-  await openWithRecordedAnalytics(page, '/');
-  const capturePerformance: unknown = await page.evaluate(
-    () =>
-      (window as unknown as { posthogConfig: { capture_performance?: unknown } }).posthogConfig
-        .capture_performance,
-  );
+test('analytics sends through the reverse proxy and links to the PostHog app', async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(180_000);
+  const html = await buildHome(testInfo.outputPath('site'), {
+    PUBLIC_POSTHOG_KEY: 'test-key',
+    PUBLIC_POSTHOG_HOST: 'https://proxy.test',
+    PUBLIC_POSTHOG_UI_HOST: 'https://us.posthog.com',
+  });
 
-  expect(capturePerformance).toEqual({ web_vitals_attribution: ['CLS', 'INP', 'LCP'] });
+  expect(await initConfig(page, html)).toEqual({
+    api_host: 'https://proxy.test',
+    ui_host: 'https://us.posthog.com',
+  });
+});
+
+test('a build without a PostHog host renders no analytics script', async ({}, testInfo) => {
+  test.setTimeout(180_000);
+  const html = await buildHome(testInfo.outputPath('site'), {
+    PUBLIC_POSTHOG_KEY: 'test-key',
+    PUBLIC_POSTHOG_HOST: '',
+    PUBLIC_POSTHOG_UI_HOST: 'https://us.posthog.com',
+  });
+
+  expect(html).not.toContain('posthog.init');
+  expect(html).not.toContain('us.posthog.com');
 });
