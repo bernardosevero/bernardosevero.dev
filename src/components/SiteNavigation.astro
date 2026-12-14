@@ -124,24 +124,44 @@ const homeActive = activeItem === 'home';
     }
   }
 
-  /* Below 314px (a 376px viewport), a third of the menu cannot fit PROJECTS at
+  /* Below 327px (a 369px viewport), a third of the menu cannot fit PROJECTS at
      --text-xs, so the same cells form an even 2×3 grid instead. */
-  @container (width < 314px) {
+  @container (width < 327px) {
     .site-navigation__list {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
+  /* Phones: a thinner frame and 44px rows keep the menu from eating the first screen. */
   @media (width <= 520px) {
+    :global(.site-navigation) {
+      --frame-width: 10px;
+    }
     :global(.site-navigation .frame-surface) {
-      padding: 8px;
+      padding: 6px;
     }
-    /* Narrow padding gives PROJECTS room in a third of the menu near the 314px switch. */
+    .site-navigation__list {
+      gap: 6px;
+    }
+    .site-navigation__home {
+      height: 44px;
+    }
+    /* Narrow padding gives PROJECTS room; enlarged text wraps instead of running off the screen. */
     .site-navigation__link {
+      min-height: 44px;
       padding-inline: 4px;
+      overflow-wrap: anywhere;
     }
+    .site-navigation__home img {
+      width: 38px;
+      height: 38px;
+    }
+    /* On the button's top edge, so it never covers the first letter. */
     .site-navigation__gem {
-      left: -10px;
+      left: calc(50% - 7px);
+      top: -9px;
+      width: 14px;
+      height: 14px;
     }
   }
 </style>

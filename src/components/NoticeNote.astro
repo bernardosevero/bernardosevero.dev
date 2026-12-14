@@ -83,6 +83,9 @@ const { kicker } = Astro.props;
 
   /* Action links share the pixel style; the CV button keeps its own RPG look. */
   .notice-note__actions :global(a:not(.rpg-button)) {
+    display: inline-block;
+    padding-block: calc((44px - 1lh) / 2);
+    margin-block: calc((1lh - 44px) / 2);
     color: var(--green-dark);
     font-family: var(--font-heading);
     font-size: var(--text-2xs);
@@ -93,7 +96,7 @@ const { kicker } = Astro.props;
   }
 
   .notice-note__actions :global(a:not(.rpg-button):hover) {
-    color: var(--green);
+    color: var(--wood-dark);
   }
 
   /* Hover lifts the note but keeps its rotation when motion is reduced. */

@@ -18,10 +18,13 @@ export const GET: APIRoute = async ({ site }) => {
   ]);
 
   // The MCP guide only shows an offline notice while the server is not advertised.
+  // The design system left the menu for the footer but stays indexable.
   const sectionPaths = [
     '',
-    ...navigationItems.map(({ path }) => path),
-    ...(advertiseMcpServer ? [mcpGuide.path] : []),
+    ...navigationItems
+      .map(({ path }) => path)
+      .filter((path) => path !== mcpGuide.path || advertiseMcpServer),
+    'system/',
   ];
 
   const entries: SitemapEntry[] = [

@@ -3,8 +3,7 @@ import { basePath as base } from '../utils/paths';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Ornament from '../components/Ornament.astro';
 import PixelIcon from '../components/PixelIcon.astro';
-import CvDownloadLink from '../components/CvDownloadLink.astro';
-import { cvAsset } from '../config/cv';
+import CvPrintButton from '../components/CvPrintButton.astro';
 import WoodFrame from '../components/WoodFrame.astro';
 import SiteNavigation from '../components/SiteNavigation.astro';
 import SiteFooter from '../components/SiteFooter.astro';
@@ -181,9 +180,6 @@ const specimenCoverUrl = 'https://images1.penguinrandomhouse.com/cover/978024161
                 <a
                   class="social-link social-link--labelled"
                   href="https://www.linkedin.com/in/bernardosevero/"
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="LinkedIn (opens in a new tab)"
                   title="LinkedIn"
                 >
                   <PixelIcon name="linkedin" size={31} />
@@ -192,42 +188,31 @@ const specimenCoverUrl = 'https://images1.penguinrandomhouse.com/cover/978024161
                 <a
                   class="social-link social-link--labelled"
                   href="https://github.com/bernardosevero"
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="GitHub (opens in a new tab)"
                   title="GitHub"
                 >
                   <PixelIcon name="github" size={31} />
                   GitHub
                 </a>
-                {cvAsset ? <CvDownloadLink /> : <PixelIcon name="download" />}
                 <a class="social-link social-link--labelled" href={`${base}system/`}>
                   <PixelIcon name="oracle" size={31} />
                   Ask AI
                 </a>
               </div>
               <p>
-                LinkedIn, GitHub, and CV download share the profile-link styles. The labelled
-                variant adds visible text beside its icon, as every link in the CV's profile row
-                does. Tab to inspect focus; hover and press to inspect interaction states.
+                LinkedIn, GitHub, and Ask AI share the profile-link styles. The labelled variant
+                adds visible text beside its icon, as every link in the resume's profile row does.
+                Tab to inspect focus; hover and press to inspect interaction states.
               </p>
-              {!cvAsset && (
-                <p>
-                  The CV action stays hidden until the public PDF is supplied; only its icon is
-                  shown here.
-                </p>
-              )}
             </article>
             <article>
-              <h3>CV download button</h3>
-              {cvAsset ? (
-                <CvDownloadLink variant="button" />
-              ) : (
-                <p>The button variant stays hidden until the public PDF is supplied.</p>
-              )}
+              <h3>Save as PDF</h3>
+              <div>
+                <CvPrintButton link />
+              </div>
               <p>
-                The CV page's primary action: the same native download as the icon, labelled as an
-                RPG button.
+                The resume's primary action opens the browser's print dialog for the resume page, so
+                the PDF is always the page itself. Elsewhere it links to the resume and opens the
+                dialog there; without JavaScript, the browser's own print does the same.
               </p>
             </article>
             <article class="navigation-specimen" aria-labelledby="navigation-specimen-heading">
@@ -350,7 +335,7 @@ const specimenCoverUrl = 'https://images1.penguinrandomhouse.com/cover/978024161
               </p>
             </article>
             <article>
-              <h3>CV job entry</h3>
+              <h3>Resume job entry</h3>
               <CvExperience
                 company="Example Company"
                 url="https://example.com/"
@@ -363,7 +348,7 @@ const specimenCoverUrl = 'https://images1.penguinrandomhouse.com/cover/978024161
                 tech={['React', 'Go']}
               />
               <p>
-                One role on the CV page: company tile and name linking to the company's site, role
+                One role on the resume: company tile and name linking to the company's site, role
                 and dates, italic description, diamond highlights with bold metrics, and soft tech
                 chips.
               </p>
@@ -372,9 +357,9 @@ const specimenCoverUrl = 'https://images1.penguinrandomhouse.com/cover/978024161
               <h3>MCP connect</h3>
               <McpConnect endpoint="https://mcp.example.dev/mcp" />
               <p>
-                The CV ribbon under the name: one sentence, the server URL with a copy button, and a
-                link to the MCP guide, shown with a placeholder address. It appears on the CV page
-                only while the server is advertised, and never in print.
+                The resume ribbon: one sentence, the server URL with a copy button, and a link to
+                the MCP guide, shown with a placeholder address. It appears on the resume only while
+                the server is advertised, and never in print.
               </p>
             </article>
             <article class="text-link-specimen" id="text-link-specimen">

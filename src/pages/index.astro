@@ -5,9 +5,9 @@ import NoticeBoard from '../components/NoticeBoard.astro';
 import NoticeNote from '../components/NoticeNote.astro';
 import ProjectImageFrame from '../components/ProjectImageFrame.astro';
 import CompanyTile from '../components/CompanyTile.astro';
-import CvDownloadLink from '../components/CvDownloadLink.astro';
+import CvPrintButton from '../components/CvPrintButton.astro';
 import { getNavigationItem, type NavigationItemId } from '../config/navigation';
-import { advertiseMcpServer, mcpGuide } from '../config/mcp';
+import { advertiseMcpServer } from '../config/mcp';
 import { isVisibleContent } from '../utils/content';
 import { formatCalendarDate } from '../utils/format';
 import { latestPosts, latestProject, readingDesk } from '../utils/home-previews';
@@ -23,19 +23,11 @@ if (!home || home.data.kind !== 'home')
   throw new Error('The Home content entry is missing or invalid.');
 const { greeting, intro, prompt } = home.data;
 
-type HomeDestination = (typeof home.data.choices)[number]['destination'];
-
-// The MCP guide is not a navigation section, so it has its own label and path.
-function choiceTarget(destination: HomeDestination): { label: string; path: string } {
-  if (destination === 'mcp') return mcpGuide;
-  return getNavigationItem(destination);
-}
-
 // The MCP choice leaves with every other promotion when the server is not advertised.
 const choices: DialogueChoice[] = home.data.choices
   .filter(({ destination }) => destination !== 'mcp' || advertiseMcpServer)
   .map(({ label, destination }) => {
-    const target = choiceTarget(destination);
+    const target = getNavigationItem(destination);
     return { label, pageName: target.label, href: `${basePath}${target.path}` };
   });
 
@@ -115,7 +107,7 @@ const fireflies = [
   </div>
 
   <NoticeBoard heading="News from the village">
-    <NoticeNote kicker="Character sheet">
+    <NoticeNote kicker="Resume">
       <p class="home-note__title">{about.data.headline}</p>
       <p class="home-note__text">{about.data.teaser}</p>
       <ul class="home-note__companies" aria-label="Past and current companies">
@@ -126,9 +118,9 @@ const fireflies = [
         ))}
       </ul>
       <Fragment slot="actions">
-        <CvDownloadLink variant="button" />
+        <CvPrintButton link />
         <a href={sectionHref('about')}>
-          Read the full sheet <span aria-hidden="true">→</span>
+          Read the full resume <span aria-hidden="true">→</span>
         </a>
       </Fragment>
     </NoticeNote>
@@ -154,7 +146,7 @@ const fireflies = [
       </Fragment>
     </NoticeNote>
 
-    <NoticeNote kicker="Latest quest">
+    <NoticeNote kicker="Latest project">
       {project && projectImage ? (
         <>
           <ProjectImageFrame
@@ -163,7 +155,9 @@ const fireflies = [
             primaryUrl={projectUrl}
             sizes="(max-width: 760px) 90vw, 460px"
           />
-          <p class="home-note__title">{project.data.title}</p>
+          <p class="home-note__title">
+            {projectUrl ? <a href={projectUrl}>{project.data.title}</a> : project.data.title}
+          </p>
           <p class="home-note__text">{project.data.summary}</p>
         </>
       ) : (
@@ -228,7 +222,14 @@ const fireflies = [
             {book.data.rating !== undefined && (
               <>
                 {' · '}
-                <span class="home-note__star" aria-hidden="true"></span>
+                <svg
+                  class="home-note__star"
+                  viewBox="0 0 32 32"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="m16 2 4 8 9 2-6 7 1 10-8-5-8 5 1-10-6-7 9-2Z" />
+                </svg>
                 <span aria-hidden="true">{book.data.rating}</span>
                 <span class="sr-only">{book.data.rating} out of 5 stars</span>
               </>
@@ -244,7 +245,7 @@ const fireflies = [
       </div>
       <Fragment slot="actions">
         <a href={sectionHref('books')}>
-          Visit the library <span aria-hidden="true">→</span>
+          All books <span aria-hidden="true">→</span>
         </a>
       </Fragment>
     </NoticeNote>
@@ -254,8 +255,8 @@ const fireflies = [
 <style>
   /* Everything above the first screen: the page top space, the rendered navigation,
      and the gap before content. Navigation heights measured in Chromium with loaded
-     fonts: 128px in the six-column layout, 192px in the 3×2 layout, 184px once the
-     phone-density navigation padding applies at 520px, and 248px in the 2×3 layout. */
+     fonts: 128px in the six-column layout, 192px in the 3×2 layout, 136px once the
+     compact phone navigation applies at 520px, and 186px in the 2×3 layout. */
   :global(.home-page) {
     --home-chrome: calc(var(--page-top-space) + 128px + var(--page-section-gap));
   }
@@ -270,14 +271,14 @@ const fireflies = [
 
   @media (width <= 520px) {
     :global(.home-page) {
-      --home-chrome: calc(var(--page-top-space) + 184px + var(--page-section-gap));
+      --home-chrome: calc(var(--page-top-space) + 136px + var(--page-section-gap));
     }
   }
 
-  /* SiteNavigation's container drops below 314px, and to the 2×3 grid, under 376px. */
-  @media (width < 376px) {
+  /* SiteNavigation's container drops below 327px, and to the 2×3 grid, under 369px. */
+  @media (width < 369px) {
     :global(.home-page) {
-      --home-chrome: calc(var(--page-top-space) + 248px + var(--page-section-gap));
+      --home-chrome: calc(var(--page-top-space) + 186px + var(--page-section-gap));
     }
   }
 
@@ -390,25 +391,15 @@ const fireflies = [
     border-top: 2px dashed var(--parchment-edge);
   }
 
+  /* Walnut outline: gold alone is 1.2:1 on the note. */
   .home-note__star {
-    display: inline-block;
-    width: 14px;
-    height: 14px;
+    width: 16px;
+    height: 16px;
     margin-right: 4px;
-    background: var(--gold);
-    clip-path: polygon(
-      50% 0,
-      63% 36%,
-      100% 38%,
-      70% 61%,
-      80% 100%,
-      50% 77%,
-      20% 100%,
-      30% 61%,
-      0 38%,
-      37% 36%
-    );
-    vertical-align: -1px;
+    fill: var(--gold);
+    stroke: var(--ink);
+    stroke-width: 2.5;
+    vertical-align: -2px;
   }
 
   .home-note__companies {

@@ -94,6 +94,8 @@ class ReadingCodex extends HTMLElement {
       });
     };
 
+    // The open shelf or book goes in the URL, so a reload or a shared link reopens it.
+    const remember = (fragment: string) => history.replaceState(null, '', `#${fragment}`);
     tabList.setAttribute('role', 'tablist');
     tabs.forEach((tab, index) => {
       tab.element.setAttribute('role', 'tab');
@@ -102,6 +104,7 @@ class ReadingCodex extends HTMLElement {
       tab.element.addEventListener('click', (event) => {
         event.preventDefault();
         selectShelf(tab.shelf);
+        remember(`${this.id}-${tab.shelf}`);
       });
       tab.element.addEventListener('keydown', (event) => {
         if (event.key === ' ') {
@@ -114,6 +117,7 @@ class ReadingCodex extends HTMLElement {
         event.preventDefault();
         tabs[destination].element.focus();
         selectShelf(tabs[destination].shelf);
+        remember(`${this.id}-${tabs[destination].shelf}`);
       });
     });
     for (const section of shelves) {
@@ -125,6 +129,7 @@ class ReadingCodex extends HTMLElement {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
         selectBook(tile.bookId, true);
+        remember(`${this.id}-book-${tile.bookId}`);
       });
     }
     // Native fragments keep every shelf and book readable without JavaScript.

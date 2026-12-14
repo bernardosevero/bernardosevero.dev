@@ -48,9 +48,17 @@
   }
   button:focus-visible,
   a:focus-visible,
-  summary:focus-visible {
-    outline: 3px solid var(--gold);
-    outline-offset: 6px;
+  summary:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 3px;
+  }
+  /* Gold reads on wood and on the green backdrop, where walnut would vanish. */
+  .site-navigation,
+  .site-footer,
+  .home-scroll-hint,
+  .skip-link {
+    --focus-ring: var(--gold);
   }
   ::selection {
     background: #a3bd77;
@@ -189,7 +197,7 @@
     line-height: 1;
     background:
       linear-gradient(90deg, #539f7138, transparent 10% 90%, #2f744e36),
-      linear-gradient(#519f6e, #419164);
+      linear-gradient(#2b7148, #286b44);
     border: 3px solid var(--green-dark);
     border-radius: 3px;
     box-shadow:
@@ -222,9 +230,10 @@
   .rpg-button::after {
     right: 1px;
   }
+  /* Cream text keeps 4.5:1 on both ends of the gradient, hovered or not. */
   .rpg-button:hover {
-    background-color: #59a36d;
-    background-image: linear-gradient(#65ad77, #4b9866);
+    background-color: #2f7a4e;
+    background-image: linear-gradient(#2f7a4e, #2b7148);
   }
   .rpg-button:active {
     translate: 0 2px;
@@ -334,7 +343,8 @@
     --prose-code-size: 1.15em;
     --prose-quote-size: 1.2em;
 
-    max-width: 68ch;
+    /* About 75 characters a line; 68ch ran past 90 in the text face. */
+    max-width: 36em;
     margin-inline: auto;
     overflow-wrap: anywhere;
     color: var(--ink);
@@ -349,10 +359,10 @@
   .prose :where(blockquote > * + *) {
     margin-block-start: 0.8em;
   }
+  /* Left-aligned like the text it heads; a centered title floated over ragged-right prose. */
   .prose :where(h2) {
     display: flex;
     align-items: center;
-    justify-content: center;
     gap: 16px;
     margin-block-start: 1.6em;
     color: var(--ink);
@@ -360,10 +370,8 @@
     font-size: var(--text-xl);
     font-weight: 700;
     line-height: 1.2;
-    text-align: center;
   }
-  .prose :where(h2)::before,
-  .prose :where(h2)::after {
+  .prose :where(h2)::before {
     content: '';
     flex: none;
     width: 8px;
@@ -485,12 +493,20 @@
     margin-block-start: 0.8em;
   }
   /* Wide tables scroll inside the article instead of widening the page. */
+  /* Shadows at a cropped edge say the table scrolls; the parchment covers them at each end. */
   .prose :where(table) {
     display: block;
     max-width: 100%;
     overflow-x: auto;
     border-collapse: collapse;
     overflow-wrap: normal;
+    background:
+      linear-gradient(to right, var(--parchment) 40%, transparent) left / 32px 100% no-repeat local,
+      linear-gradient(to left, var(--parchment) 40%, transparent) right / 32px 100% no-repeat local,
+      radial-gradient(farthest-side at 0 50%, #301a0d55, transparent) left / 14px 100% no-repeat
+        scroll,
+      radial-gradient(farthest-side at 100% 50%, #301a0d55, transparent) right / 14px 100% no-repeat
+        scroll;
   }
   .prose :where(th, td) {
     padding: 6px 10px;
@@ -505,6 +521,12 @@
 }
 
 @layer utilities {
+  /* A 44px hit area around a standalone text link, without moving the layout around it. */
+  .tap-target {
+    display: inline-block;
+    padding-block: calc((44px - 1lh) / 2);
+    margin-block: calc((1lh - 44px) / 2);
+  }
   .sr-only {
     position: absolute;
     width: 1px;

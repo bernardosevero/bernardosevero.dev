@@ -189,6 +189,11 @@ const promptId = preview ? undefined : 'home-dialogue-prompt';
     margin-top: 2px;
   }
 
+  /* An odd last choice spans the row instead of leaving a hole beside it. */
+  .home-dialogue__choice:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
   /* At large text sizes the page name wraps under the label instead of overflowing. */
   .home-dialogue__choice {
     display: flex;

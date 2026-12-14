@@ -5,7 +5,7 @@ title: Product Engineer
 base: Brazil
 location: Brazil (Remote)
 headline: Product Engineer · 7+ years
-metaDescription: 'CV of Bernardo Severo: 7+ years as a software engineer at SAP Concur and TAG Livros, and formerly an Alura instructor. React, Next.js, Go, Python.'
+metaDescription: 'Resume of Bernardo Severo: 7+ years as a software engineer at SAP Concur and TAG Livros, and formerly an Alura instructor. React, Next.js, Go, Python.'
 summary: Full-stack software engineer with **7+ years** of experience building enterprise tooling, high-throughput backends, and high-performance web applications with React, Next.js, Go, and Python. Track record of cutting average case-resolution time by **~3 hours**, driving **~50%** web performance gains, and scaling systems at SAP Concur and TAG.
 teaser: 'Full-stack: React, Next.js, Go and Python. Cut average case-resolution time by ~3 hours at SAP Concur; drove ~50% web-performance gains at TAG.'
 focus:
@@ -39,6 +39,17 @@ experience:
       - Built an AI travel planning agent in Python for SAP Concur, enabling managers to plan team off-sites through intelligent destination, hotel, and flight recommendations, **reducing planning complexity** and booking time.
       - Built a scalable data-control system (Go, AWS) that automated a manual workflow for Concur, saving the client's team **8 hours per week.**
     tech: [React, Next.js, Go, Python, Node.js, GraphQL, AWS, LangChain, Terraform]
+  - company: Alura
+    url: https://www.alura.com.br/
+    role: Software Engineering Instructor
+    employment: Freelance, part-time
+    period: June 2022 — April 2023
+    location: São Paulo, Brazil
+    logo: ./logos/alura.png
+    description: Latin America's leading online tech school.
+    highlights:
+      - Created and delivered full-stack development courses as a freelance instructor, reaching **12,300+ students** with an average rating of **9.2/10**.
+    tech: [React, Node.js, JavaScript]
   - company: TAG Livros
     url: https://taglivros.com/
     role: Software Engineer
@@ -51,17 +62,6 @@ experience:
       - Drove a ~**50% increase** in web-performance metrics for a core web application as part of a high-impact optimization project.
       - Built web applications across React (Next.js/Gatsby), Django (Python), and Node.js microservices, integrating AWS Lambda and SQS for performance.
     tech: [React, Next.js, Django, Node.js, PostgreSQL, Terraform, SQS, Lambda]
-  - company: Alura
-    url: https://www.alura.com.br/
-    role: Software Engineering Instructor
-    employment: Freelance, part-time
-    period: June 2022 — April 2023
-    location: São Paulo, Brazil
-    logo: ./logos/alura.png
-    description: Latin America's leading online tech school.
-    highlights:
-      - Created and delivered full-stack development courses as a freelance instructor, reaching **12,300+ students** with an average rating of **9.2/10**.
-    tech: [React, Node.js, JavaScript]
 skills:
   - group: Languages
     items: [TypeScript, JavaScript, Python, Go, SQL]

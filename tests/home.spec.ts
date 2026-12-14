@@ -1,7 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import process from 'node:process';
 import AxeBuilder from '@axe-core/playwright';
-import { cvAsset } from '../src/config/cv';
 import { advertiseMcpServer } from '../src/config/mcp';
 import { maxCharacterDelayMs, typedCharacterCount, typingDurationMs } from '../src/utils/typing';
 
@@ -14,10 +13,10 @@ const intro =
   'A product engineer from Brazil, 7+ years in React, Go, and Python, now at SAP Concur.';
 const prompt = 'Where would you like to go?';
 const sectionChoices = [
-  ['Open my character sheet', 'about/', 'Resume'],
-  ['See my quests', 'projects/', 'Projects'],
+  ['Read my resume', 'about/', 'Resume'],
+  ['See my projects', 'projects/', 'Projects'],
   ['Read the blog', 'posts/', 'Blog'],
-  ['Browse the library', 'reading/', 'Books'],
+  ['Browse my books', 'reading/', 'Books'],
 ] as const;
 // The MCP guide choice shows only while the server is advertised.
 const mcpChoice = ['Ask your AI about me', 'mcp/', 'MCP'] as const;
@@ -68,7 +67,7 @@ test('every menu item reaches its implemented route', async ({ page }) => {
     ['Blog', 'posts/'],
     ['Projects', 'projects/'],
     ['Books', 'reading/'],
-    ['System', 'system/'],
+    ['MCP', 'mcp/'],
   ]) {
     const link = page
       .getByRole('navigation', { name: 'Main navigation' })
@@ -136,21 +135,21 @@ for (const viewport of [
   });
 }
 
-// Below a 376px viewport PROJECTS cannot fit a third of the menu, so the grid is 2×3.
+// Below a 369px viewport PROJECTS cannot fit a third of the menu, so the grid is 2×3.
 const narrowMenuRows = [
   {
-    widths: [320, 375],
+    widths: [320, 368],
     rows: [
       ['Home', 'Resume'],
       ['Projects', 'Blog'],
-      ['Books', 'System'],
+      ['Books', 'MCP'],
     ],
   },
   {
-    widths: [376, 390, 760],
+    widths: [369, 375, 390, 760],
     rows: [
       ['Home', 'Resume', 'Projects'],
-      ['Blog', 'Books', 'System'],
+      ['Blog', 'Books', 'MCP'],
     ],
   },
 ];
@@ -354,7 +353,7 @@ test('the notice board previews posts, the latest quest, the reading desk, and t
     `${basePath}posts/`,
   );
 
-  const quest = note('Latest quest');
+  const quest = note('Latest project');
   await expect(quest).toContainText('Scroll Spark: capture ideas while you scroll');
   const imageLink = quest.locator('.project-image a');
   await expect(imageLink).toHaveAttribute('href', 'https://scroll-spark-app.vercel.app/');
@@ -379,17 +378,16 @@ test('the notice board previews posts, the latest quest, the reading desk, and t
   await expect(finished.nth(1)).toContainText('Clean Code');
   await expect(finished.nth(1)).toContainText('4 out of 5 stars');
 
-  const character = note('Character sheet');
+  const character = note('Resume');
   await expect(character).toContainText('Product Engineer · 7+ years');
   const companies = character.getByRole('list', { name: 'Past and current companies' });
   await expect(companies.getByRole('img')).toHaveCount(3);
   await expect(companies.getByRole('img', { name: 'SAP Concur' })).toHaveCount(1);
-  const download = character.getByRole('link', { name: 'Download CV (PDF)', exact: true });
-  if (cvAsset) {
-    await expect(download).toHaveClass(/rpg-button/);
-    await expect(download).toHaveAttribute('download', cvAsset.downloadName);
-  } else await expect(download).toHaveCount(0);
-  await expect(character.getByRole('link', { name: /Read the full sheet/ })).toHaveAttribute(
+  await expect(character.getByRole('link', { name: 'Save as PDF', exact: true })).toHaveAttribute(
+    'href',
+    `${basePath}about/#print`,
+  );
+  await expect(character.getByRole('link', { name: /Read the full resume/ })).toHaveAttribute(
     'href',
     `${basePath}about/`,
   );
@@ -413,15 +411,16 @@ test('keyboard order in the notice board follows reading order and skips decorat
       ),
   );
   expect(names).toEqual([
-    // The character sheet leads the board, so a recruiter meets the CV first.
-    ...(cvAsset ? ['Download CV (PDF)'] : []),
-    'Read the full sheet →',
+    // The resume leads the board, so a recruiter meets it first.
+    'Save as PDF',
+    'Read the full resume →',
     'I kept forgetting LeetCode problems, so I built a spaced-repetition trainer',
     'Building my portfolio: RPG menus, design systems, and LLMs',
     'All posts →',
+    'Scroll Spark: capture ideas while you scroll',
     'Open the app ↗',
     'All projects →',
-    'Visit the library →',
+    'All books →',
   ]);
   await expect(page.locator('#news .notice-note__nail[aria-hidden="true"]')).toHaveCount(4);
 });

@@ -35,14 +35,7 @@ const roleLine = employment ? `${role} · ${employment}` : role;
 <article class="cv-job">
   <div class="cv-job__heading">
     {url ? (
-      <a
-        class="cv-job__logo"
-        href={url}
-        target="_blank"
-        rel="noreferrer"
-        tabindex="-1"
-        aria-hidden="true"
-      >
+      <a class="cv-job__logo" href={url} tabindex="-1" aria-hidden="true">
         <CompanyTile company={company} logo={logo} />
       </a>
     ) : (
@@ -51,12 +44,7 @@ const roleLine = employment ? `${role} · ${employment}` : role;
     <div class="cv-job__title">
       <h3>
         {url ? (
-          <a
-            href={url}
-            target="_blank"
-            rel="noreferrer"
-            aria-label={`${company} (opens in a new tab)`}
-          >
+          <a class="tap-target" href={url}>
             {company}
           </a>
         ) : (
@@ -146,6 +134,7 @@ const roleLine = employment ? `${role} · ${employment}` : role;
   }
 
   .cv-job__description {
+    max-inline-size: 33em; /* Under 80 characters a line. */
     color: var(--ink-soft);
     font-family: var(--font-text);
     font-size: var(--text-xs);
@@ -153,11 +142,10 @@ const roleLine = employment ? `${role} · ${employment}` : role;
     line-height: 1.5;
   }
 
-  /* Highlights sit side by side where they fit, so they fill the sheet in short lines. */
+  /* One column: side-by-side highlights read as narrow fragments. */
   .cv-job__highlights {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
-    gap: 8px 28px;
+    gap: 8px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -184,12 +172,7 @@ const roleLine = employment ? `${role} · ${employment}` : role;
     transform: rotate(45deg);
   }
 
-  /* Two columns would strand a third highlight beside an empty cell. */
   @media (width <= 900px) {
-    .cv-job__highlights {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
     .cv-job__highlights li {
       font-size: var(--text-sm);
     }

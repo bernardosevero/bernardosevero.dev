@@ -30,11 +30,19 @@ const initialBookId = books.find((book) => book.status === defaultShelf)?.id;
     <header class="codex-banner codex-parchment">
       <div class="codex-title">
         <Ornament variant="sprig" />
-        <h1>Reading</h1>
+        <h1>Books</h1>
         <Ornament variant="sprig" />
       </div>
       <p class="codex-subtitle">Codex</p>
     </header>
+    {/* Above the shelf they switch, so the control comes before what it changes. */}
+    <nav class="codex-tabs" aria-label="Bookshelves">
+      {shelves.map((shelf) => (
+        <a class="rpg-button codex-tab" href={`#${id}-${shelf}`} data-shelf-link={shelf}>
+          {shelf}
+        </a>
+      ))}
+    </nav>
     <div class="codex-body">
       <div class="codex-library codex-parchment">
         {shelves.map((shelf) => (
@@ -44,7 +52,6 @@ const initialBookId = books.find((book) => book.status === defaultShelf)?.id;
             data-initial={shelf === defaultShelf ? '' : undefined}
             id={`${id}-${shelf}`}
             aria-label={`${shelf} books`}
-            tabindex="0"
           >
             <h2 class="codex-shelf-title">{shelf}</h2>
             <ul class="codex-grid">
@@ -115,13 +122,6 @@ const initialBookId = books.find((book) => book.status === defaultShelf)?.id;
         </p>
       </div>
     </div>
-    <nav class="codex-tabs" aria-label="Bookshelves">
-      {shelves.map((shelf) => (
-        <a class="rpg-button codex-tab" href={`#${id}-${shelf}`} data-shelf-link={shelf}>
-          {shelf}
-        </a>
-      ))}
-    </nav>
     <p class="sr-only" aria-live="polite" data-announcement></p>
   </WoodFrame>
 </reading-codex>

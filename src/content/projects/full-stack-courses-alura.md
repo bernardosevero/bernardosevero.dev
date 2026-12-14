@@ -8,7 +8,7 @@ technologies:
   - Node.js
 outcomes:
   - "Published a 28-hour Alura formation spanning three courses."
-featured: true
+featured: false
 draft: false
 links:
   - label: "View courses"

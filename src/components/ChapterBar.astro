@@ -114,14 +114,17 @@ const titleSection = sections[reading.current ?? 0];
     position: sticky;
     top: 12px;
     z-index: 3;
-    max-width: 68ch;
+    max-width: 36em;
     margin-inline: auto;
     font-family: var(--font-text);
-    /* The same size as .prose, so 68ch here matches the prose column exactly. */
+    /* The same size as .prose, so 36em here matches the prose column exactly. */
     font-size: var(--prose-size);
   }
 
+  /* The strip is wood, where the walnut focus ring would vanish. */
   summary {
+    --focus-ring: var(--gold);
+
     display: grid;
     gap: 8px;
     padding: 10px 14px;
@@ -133,13 +136,13 @@ const titleSection = sections[reading.current ?? 0];
     list-style: none;
   }
 
-  summary::-webkit-details-marker {
-    display: none;
+  /* Drawn inside the wood: just outside, gold would sit on pale parchment. */
+  summary:focus-visible {
+    outline-offset: -7px;
   }
 
-  summary:focus-visible {
-    outline: 3px solid var(--gold);
-    outline-offset: 4px;
+  summary::-webkit-details-marker {
+    display: none;
   }
 
   .chapter-bar__row {
@@ -269,7 +272,6 @@ const titleSection = sections[reading.current ?? 0];
 
   .chapter-bar__panel ol {
     display: grid;
-    gap: 8px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -292,6 +294,9 @@ const titleSection = sections[reading.current ?? 0];
   }
 
   .chapter-bar__panel a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
     color: var(--ink-soft);
     font-family: var(--font-body);
     font-size: var(--text-sm);
@@ -311,7 +316,28 @@ const titleSection = sections[reading.current ?? 0];
     outline-offset: 2px;
   }
 
+  /* Phones: one status line (chapter and time left) above the progress segments. */
   @media (width < 520px) {
+    .chapter-bar__status {
+      flex-wrap: nowrap;
+    }
+
+    .chapter-bar__heading {
+      overflow: hidden;
+    }
+
+    .chapter-bar__title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Without JavaScript the status stays hidden, and the Contents label remains. */
+    .chapter-bar__position,
+    .chapter-bar__status:not([hidden]) + .chapter-bar__label {
+      display: none;
+    }
+
     .chapter-bar__panel li {
       grid-template-columns: 14px minmax(0, 1fr);
     }

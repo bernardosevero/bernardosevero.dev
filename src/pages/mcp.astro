@@ -32,6 +32,7 @@ const exampleQuestions = [
   },
 ];
 
+const firstSentence = (text: string) => text.slice(0, text.indexOf('. ') + 1) || text;
 const toolNames = new Set(mcpToolSummaries.map(({ name }) => name));
 for (const { question, tools } of exampleQuestions) {
   const unknown = tools.filter((tool) => !toolNames.has(tool));
@@ -67,7 +68,7 @@ const flow = [
 >
   <WoodFrame class="portfolio-frame">
     <header>
-      <p class="page-kicker">Summoning scroll</p>
+      <p class="page-kicker">MCP server</p>
       <h1 class="page-title">Ask your AI</h1>
       <p class="page-intro">Connect your AI agent to my MCP server and ask it about my work.</p>
       <Ornament variant="divider" />
@@ -179,8 +180,9 @@ const flow = [
               <li class="parchment-card mcp-tool">
                 <h3 class="mcp-tool__name">
                   <code>{tool.name}</code>
-                  <span class="mcp-tool__title">{tool.title}</span>
                 </h3>
+                {/* The first sentence says what comes back; the rest instructs agents. */}
+                <p class="mcp-tool__returns">{firstSentence(tool.description)}</p>
               </li>
             ))}
           </ul>
@@ -213,12 +215,12 @@ const flow = [
           </h2>
           <ul class="mcp-links">
             <li>
-              <a class="text-link" href={repositoryUrl}>
+              <a class="text-link tap-target" href={repositoryUrl}>
                 Site and server repository
               </a>
             </li>
             <li>
-              <a class="text-link" href={`${repositoryUrl}/tree/main/mcp`}>
+              <a class="text-link tap-target" href={`${repositoryUrl}/tree/main/mcp`}>
                 Worker source
               </a>
             </li>
@@ -230,13 +232,27 @@ const flow = [
         The MCP server is offline for now. Everything it would tell your agent is on this site:
         start with{' '}
         <a class="text-link" href={`${basePath}${getNavigationItem('about').path}`}>
-          my CV
+          my resume
         </a>
         .
       </p>
     )}
   </WoodFrame>
 </PortfolioPage>
+
+<script>
+  // The chosen client goes in the URL (?client=…), so a reload or a shared link keeps it.
+  const choices = document.querySelectorAll<HTMLInputElement>('input[name="mcp-client"]');
+  const saved = new URLSearchParams(location.search).get('client');
+  for (const choice of choices) {
+    if (choice.value === saved) choice.checked = true;
+    choice.addEventListener('change', () => {
+      const url = new URL(location.href);
+      url.searchParams.set('client', choice.value);
+      history.replaceState(null, '', url);
+    });
+  }
+</script>
 
 <style>
   .mcp-guide {
@@ -258,7 +274,7 @@ const flow = [
   }
 
   .mcp-text {
-    max-inline-size: 70ch;
+    max-inline-size: 36em;
     margin: 0;
     font-family: var(--font-text);
     font-size: var(--text-sm);
@@ -368,7 +384,7 @@ const flow = [
   }
 
   .mcp-picker__choice:has(input:focus-visible) {
-    outline: 3px solid var(--gold);
+    outline: 3px solid var(--focus-ring);
     outline-offset: 3px;
   }
 
@@ -450,6 +466,13 @@ const flow = [
     margin: 0;
     font-size: var(--text-sm);
     line-height: 1.2;
+  }
+
+  .mcp-tool__returns {
+    margin: 6px 0 0;
+    font-family: var(--font-text);
+    font-size: var(--text-xs);
+    line-height: 1.45;
   }
 
   .mcp-tool__name code {

@@ -20,11 +20,9 @@ const projects = (await getCollection('projects', isVisibleContent)).sort(
 >
   <WoodFrame class="portfolio-frame">
     <header>
-      <p class="page-kicker">Quest Log</p>
+      <p class="page-kicker">Selected work</p>
       <h1 class="page-title">Projects</h1>
-      <p class="page-intro">
-        Real engineering work, described with only public and supportable detail.
-      </p>
+      <p class="page-intro">What I build outside my day job.</p>
       <Ornament variant="divider" />
     </header>
     {projects.length ? (
@@ -40,10 +38,6 @@ const projects = (await getCollection('projects', isVisibleContent)).sort(
                 imageSource={source}
                 links={project.data.links}
                 primaryUrl={primaryProjectUrl(project.data)}
-                role={project.data.role}
-                problem={project.data.problem}
-                constraints={project.data.constraints}
-                decisions={project.data.decisions}
               />
             </li>
           );

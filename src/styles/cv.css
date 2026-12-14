@@ -1,8 +1,3 @@
-/* The Summary and Side projects share their column gap. */
-.cv-sheet {
-  --cv-column-gap: 40px;
-}
-
 .cv-sheet .frame-surface {
   padding: clamp(22px, 3.5vw, 40px) clamp(14px, 3.5vw, 48px);
 }
@@ -53,6 +48,10 @@
   line-height: 1.1;
 }
 
+.cv-print-contact {
+  display: none;
+}
+
 .cv-meta {
   display: flex;
   align-items: center;
@@ -97,9 +96,9 @@
   padding-top: 30px;
 }
 
+/* One column: two columns split the summary's sentences across the gap. */
 .cv-summary p {
-  columns: 2 290px;
-  column-gap: var(--cv-column-gap);
+  max-inline-size: 33em; /* Under 80 characters a line. */
   margin-top: 14px;
   font-family: var(--font-text);
   font-size: var(--text-sm);
@@ -140,7 +139,7 @@
 .cv-projects {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
-  gap: 14px var(--cv-column-gap);
+  gap: 14px 40px;
   margin: 0;
   padding: 16px 0 0;
   list-style: none;
@@ -162,7 +161,7 @@
 
 .cv-projects a:hover,
 .cv-projects__all a:hover {
-  color: var(--green);
+  color: var(--wood-dark);
 }
 
 .cv-projects__title {
@@ -247,6 +246,11 @@
     grid-column: 1 / -1;
   }
 
+  /* Small enough that BERNARDO fits whole beside the portrait at 320px. */
+  .cv-name {
+    font-size: clamp(var(--text-lg), 8.5vw, var(--text-2xl));
+  }
+
   .cv-class {
     font-size: var(--text-md);
   }
@@ -304,6 +308,11 @@
 
   .cv-page {
     padding: 0;
+  }
+
+  .cv-print-contact {
+    display: block;
+    font-size: var(--text-sm);
   }
 
   .cv-sheet,
