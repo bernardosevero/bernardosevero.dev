@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import process from 'node:process';
 import { buildSite, copySite } from './support/isolated-site';
 
 interface CapturedEvent {
@@ -81,6 +82,36 @@ test('analytics drops in-app browser bridge errors and keeps every other event',
     null,
   ]);
   expect(await sent(kept)).toEqual(kept);
+});
+
+// Bug: CI sets PUBLIC_POSTHOG_UI_HOST for the real build, and test builds inherited it, so the
+// main branch failed the analytics test and skipped the deploy on 13 December 2026.
+test('a test build ignores the PostHog settings of the environment it runs in', async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(180_000);
+  const runner = { ...process.env };
+  Object.assign(process.env, {
+    PUBLIC_POSTHOG_KEY: 'runner-key',
+    PUBLIC_POSTHOG_HOST: 'https://runner-proxy.test',
+    PUBLIC_POSTHOG_UI_HOST: 'https://runner-ui.test',
+  });
+  try {
+    const html = await buildHome(testInfo.outputPath('site'), {
+      PUBLIC_POSTHOG_KEY: 'test-key',
+      PUBLIC_POSTHOG_HOST: 'https://analytics.test',
+    });
+    expect(await initConfig(page, html)).toEqual({
+      api_host: 'https://analytics.test',
+      ui_host: undefined,
+    });
+  } finally {
+    for (const name of ['PUBLIC_POSTHOG_KEY', 'PUBLIC_POSTHOG_HOST', 'PUBLIC_POSTHOG_UI_HOST']) {
+      const value = runner[name];
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+  }
 });
 
 test('analytics sends through the reverse proxy and links to the PostHog app', async ({
