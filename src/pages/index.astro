@@ -115,6 +115,24 @@ const fireflies = [
   </div>
 
   <NoticeBoard heading="News from the village">
+    <NoticeNote kicker="Character sheet">
+      <p class="home-note__title">{about.data.headline}</p>
+      <p class="home-note__text">{about.data.teaser}</p>
+      <ul class="home-note__companies" aria-label="Past and current companies">
+        {about.data.experience.map(({ company, logo }) => (
+          <li>
+            <CompanyTile company={company} logo={logo} labelled />
+          </li>
+        ))}
+      </ul>
+      <Fragment slot="actions">
+        <CvDownloadLink variant="button" />
+        <a href={sectionHref('about')}>
+          Read the full sheet <span aria-hidden="true">→</span>
+        </a>
+      </Fragment>
+    </NoticeNote>
+
     <NoticeNote kicker="Fresh from the blog">
       {posts.length === 0 && <p class="home-note__text">No posts yet.</p>}
       {posts.map((post, index) => (
@@ -227,24 +245,6 @@ const fireflies = [
       <Fragment slot="actions">
         <a href={sectionHref('books')}>
           Visit the library <span aria-hidden="true">→</span>
-        </a>
-      </Fragment>
-    </NoticeNote>
-
-    <NoticeNote kicker="Character sheet">
-      <p class="home-note__title">{about.data.headline}</p>
-      <p class="home-note__text">{about.data.teaser}</p>
-      <ul class="home-note__companies" aria-label="Past and current companies">
-        {about.data.experience.map(({ company, logo }) => (
-          <li>
-            <CompanyTile company={company} logo={logo} labelled />
-          </li>
-        ))}
-      </ul>
-      <Fragment slot="actions">
-        <CvDownloadLink variant="button" />
-        <a href={sectionHref('about')}>
-          Read the full sheet <span aria-hidden="true">→</span>
         </a>
       </Fragment>
     </NoticeNote>

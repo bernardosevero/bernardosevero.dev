@@ -26,15 +26,17 @@ export default defineConfig({
   // Astro also sizes each fallback to its font, for the visits that keep the fallback.
   fonts: [
     {
-      name: 'Pixelify Sans',
-      cssVariable: '--font-pixelify-sans',
+      // Tiny5 keeps C, B, G, and 5 distinct in capitals at label sizes, where Pixelify Sans
+      // closed C into O and B into G.
+      name: 'Tiny5',
+      cssVariable: '--font-tiny5',
       provider: fontProviders.local(),
       display: 'optional',
       fallbacks: ['Courier New', 'monospace'],
       options: {
         variants: [
           {
-            src: ['@fontsource/pixelify-sans/files/pixelify-sans-latin-700-normal.woff2'],
+            src: ['@fontsource/tiny5/files/tiny5-latin-700-normal.woff2'],
             weight: 700,
             style: 'normal',
           },

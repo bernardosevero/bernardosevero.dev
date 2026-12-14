@@ -14,7 +14,7 @@ All headings, profile values, buttons, panels, corners, foliage ornaments, and s
 
 Desktop composition was compared at the reference size of 1586 × 992. The main panels are approximately 350px and 659px wide with a 24px gap. At smaller widths, the profile precedes the menu visually and text can wrap. At narrow phone widths, the menu becomes a single column; otherwise it uses two columns on mobile.
 
-The reference does not name its fonts. Self-hosted [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans) (700) and [VT323](https://fonts.google.com/specimen/VT323) (400) are implementation choices, not claims to be the exact source fonts. Font license files are included in `public/licenses/`.
+The reference does not name its fonts. Self-hosted [Tiny5](https://fonts.google.com/specimen/Tiny5) (700) and [VT323](https://fonts.google.com/specimen/VT323) (400) are implementation choices, not claims to be the exact source fonts. Font license files are included in `public/licenses/`.
 
 This is a faithful structural interpretation, not a pixel-identical reproduction: procedural CSS wood grain, leaf details, letter shapes, and the newly reconstructed background differ from the original raster mockup. User visual approval is still needed.
 

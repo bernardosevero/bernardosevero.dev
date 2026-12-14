@@ -9,13 +9,15 @@ const basePath = `${(process.env.BASE_PATH || '/').replace(/\/+$/, '')}/`;
 const siteURL = process.env.SITE_URL || 'https://bernardosevero.dev';
 
 const greeting = "Welcome, traveler! I'm Bernardo.";
-const intro = 'A product engineer from Brazil.';
+// Bug: the first screen named only a title and a country, and offered the CV fourth.
+const intro =
+  'A product engineer from Brazil, 7+ years in React, Go, and Python, now at SAP Concur.';
 const prompt = 'Where would you like to go?';
 const sectionChoices = [
+  ['Open my character sheet', 'about/', 'Resume'],
   ['See my quests', 'projects/', 'Projects'],
   ['Read the blog', 'posts/', 'Blog'],
   ['Browse the library', 'reading/', 'Books'],
-  ['Open my character sheet', 'about/', 'About'],
 ] as const;
 // The MCP guide choice shows only while the server is advertised.
 const mcpChoice = ['Ask your AI about me', 'mcp/', 'MCP'] as const;
@@ -49,11 +51,11 @@ test('the Home tile marks Home current, and About is current only on its page', 
   await expect(menu.locator('.site-navigation__link[aria-current]')).toHaveCount(0);
   await home.focus();
   await page.keyboard.press('Tab');
-  await expect(menu.getByRole('link', { name: 'About', exact: true })).toBeFocused();
+  await expect(menu.getByRole('link', { name: 'Resume', exact: true })).toBeFocused();
 
   await page.goto('./about/');
   await expect(home).not.toHaveAttribute('aria-current', 'page');
-  await expect(menu.getByRole('link', { name: 'About', exact: true })).toHaveAttribute(
+  await expect(menu.getByRole('link', { name: 'Resume', exact: true })).toHaveAttribute(
     'aria-current',
     'page',
   );
@@ -62,7 +64,7 @@ test('the Home tile marks Home current, and About is current only on its page', 
 test('every menu item reaches its implemented route', async ({ page }) => {
   await page.goto('./');
   for (const [name, path] of [
-    ['About', 'about/'],
+    ['Resume', 'about/'],
     ['Blog', 'posts/'],
     ['Projects', 'projects/'],
     ['Books', 'reading/'],
@@ -139,7 +141,7 @@ const narrowMenuRows = [
   {
     widths: [320, 375],
     rows: [
-      ['Home', 'About'],
+      ['Home', 'Resume'],
       ['Projects', 'Blog'],
       ['Books', 'System'],
     ],
@@ -147,7 +149,7 @@ const narrowMenuRows = [
   {
     widths: [376, 390, 760],
     rows: [
-      ['Home', 'About', 'Projects'],
+      ['Home', 'Resume', 'Projects'],
       ['Blog', 'Books', 'System'],
     ],
   },
@@ -411,14 +413,15 @@ test('keyboard order in the notice board follows reading order and skips decorat
       ),
   );
   expect(names).toEqual([
+    // The character sheet leads the board, so a recruiter meets the CV first.
+    ...(cvAsset ? ['Download CV (PDF)'] : []),
+    'Read the full sheet →',
     'I kept forgetting LeetCode problems, so I built a spaced-repetition trainer',
     'Building my portfolio: RPG menus, design systems, and LLMs',
     'All posts →',
     'Open the app ↗',
     'All projects →',
     'Visit the library →',
-    ...(cvAsset ? ['Download CV (PDF)'] : []),
-    'Read the full sheet →',
   ]);
   await expect(page.locator('#news .notice-note__nail[aria-hidden="true"]')).toHaveCount(4);
 });
@@ -555,9 +558,7 @@ for (const viewport of [
     );
     expect(
       await page.evaluate(
-        () =>
-          document.fonts.check('700 30px "Pixelify Sans"') &&
-          document.fonts.check('400 28px "VT323"'),
+        () => document.fonts.check('700 30px "Tiny5"') && document.fonts.check('400 28px "VT323"'),
       ),
     ).toBe(true);
     const image = await page.request.get('images/village.webp');
@@ -583,7 +584,7 @@ for (const width of [390, 1586]) {
     expect(home.violations).toEqual([]);
     await page
       .getByRole('navigation', { name: 'Main navigation' })
-      .getByRole('link', { name: 'About', exact: true })
+      .getByRole('link', { name: 'Resume', exact: true })
       .click();
     const about = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
@@ -599,7 +600,7 @@ test('design system renders live tokens and shared components', async ({ page })
   await expect(page.getByRole('button', { name: 'Continue quest' })).toBeVisible();
   await expect(page.locator('[data-token="--parchment"] [data-token-value]')).toHaveText('#ecd59c');
   await expect(
-    page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'About' }),
+    page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Resume' }),
   ).toHaveAttribute('href', `${basePath}about/`);
   await expect(
     page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Home' }),

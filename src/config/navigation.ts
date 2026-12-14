@@ -1,7 +1,7 @@
 import { normalizeBasePath } from '../utils/paths';
 
 export const navigationItems = [
-  { id: 'about', label: 'About', path: 'about/' },
+  { id: 'about', label: 'Resume', path: 'about/' },
   { id: 'projects', label: 'Projects', path: 'projects/' },
   { id: 'posts', label: 'Blog', path: 'posts/' },
   { id: 'books', label: 'Books', path: 'reading/' },
