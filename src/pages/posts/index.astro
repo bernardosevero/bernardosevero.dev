@@ -19,34 +19,37 @@ const topics = [...new Set(posts.flatMap((post) => post.data.topics))].sort();
 >
   <WoodFrame class="portfolio-frame">
     <header>
-      <p class="page-kicker">Journal</p>
+      <p class="page-kicker">Writing</p>
       <h1 class="page-title">Blog</h1>
       <p class="page-intro">Notes on engineering, useful products, and the work behind them.</p>
       <Ornament variant="divider" />
     </header>
     {posts.length ? (
       <>
-        <div class="topic-nav" role="group" aria-label="Filter posts by topic">
-          <button
-            class="topic-filter"
-            type="button"
-            data-topic="all"
-            data-active="true"
-            aria-pressed="true"
-          >
-            All
-          </button>
-          {topics.map((topic) => (
+        {/* Filters earn their space only once a list is long enough to need them. */}
+        {posts.length >= 6 && (
+          <div class="topic-nav" role="group" aria-label="Filter posts by topic">
             <button
               class="topic-filter"
               type="button"
-              data-topic={topic.toLowerCase()}
-              aria-pressed="false"
+              data-topic="all"
+              data-active="true"
+              aria-pressed="true"
             >
-              {topic}
+              All
             </button>
-          ))}
-        </div>
+            {topics.map((topic) => (
+              <button
+                class="topic-filter"
+                type="button"
+                data-topic={topic.toLowerCase()}
+                aria-pressed="false"
+              >
+                {topic}
+              </button>
+            ))}
+          </div>
+        )}
         <p class="sr-only" data-filter-status aria-live="polite" />
         <ol class="post-list">
           {posts.map((post) => (

@@ -1,0 +1,57 @@
+---
+import PixelIcon from './PixelIcon.astro';
+import { getNavigationItem } from '../config/navigation';
+import { basePath } from '../utils/paths';
+
+interface Props {
+  /** Off the resume page: a link that opens the resume and then its print dialog. */
+  link?: boolean;
+}
+
+const { link = false } = Astro.props;
+const label = 'Save as PDF';
+const resumePrintHref = `${basePath}${getNavigationItem('about').path}#print`;
+---
+
+{link ? (
+  <a class="rpg-button cv-print" href={resumePrintHref}>
+    <PixelIcon name="download" size={26} />
+    {label}
+  </a>
+) : (
+  // Hidden until the script runs: without JavaScript, the browser's own print still works.
+  <button class="rpg-button cv-print" type="button" data-cv-print hidden>
+    <PixelIcon name="download" size={26} />
+    {label}
+  </button>
+)}
+
+<script>
+  // The PDF is the resume page printed by the browser, so it never drifts from the page.
+  const button = document.querySelector<HTMLButtonElement>('[data-cv-print]');
+  if (button) {
+    button.hidden = false;
+    button.addEventListener('click', () => window.print());
+    if (location.hash === '#print') {
+      history.replaceState(null, '', location.pathname + location.search);
+      // Wait for images and fonts, so the dialog previews the finished page.
+      if (document.readyState === 'complete') window.print();
+      else addEventListener('load', () => window.print(), { once: true });
+    }
+  }
+</script>
+
+<style>
+  .cv-print {
+    gap: 10px;
+    min-height: 52px;
+    padding: 8px 20px;
+    font-size: var(--text-sm);
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .cv-print[hidden] {
+    display: none;
+  }
+</style>

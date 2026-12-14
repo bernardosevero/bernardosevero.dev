@@ -26,7 +26,7 @@ Preserve hierarchy, density, timber, parchment, green actions, gold selection cu
 
 ## Color
 
-Roles are named in `tokens.css`: ink on parchment, wood for structure, green for actions, gold for focus and selection, ornament for quiet decoration. Gold is never body text. Green never carries state alone: every status also has text, shape, position, or an accessible label.
+Roles are named in `tokens.css`: ink on parchment, wood for structure, green for actions, `--focus-ring` for focus (walnut on parchment, gold on wood and the green backdrop), gold for selection, ornament for quiet decoration. Gold is never body text. Green never carries state alone: every status also has text, shape, position, or an accessible label.
 
 ## Typography
 
@@ -49,16 +49,16 @@ Every font size uses a `--text-*` token from `tokens.css`, in `rem` so text foll
 Each component's file is its reference. These are the rules that are not obvious from it.
 
 - **WoodFrame** is for primary RPG windows, not every card; nest frames rarely. Other dark-wood strips reuse `--surface-wood` and `--wood-bevel` instead of copying gradients.
-- **`.rpg-button`** is the primary action. Navigation stays a link even when it shares the class; buttons are only for actions. Its gold focus ring shows independently of hover.
-- **SiteNavigation** (`src/config/navigation.ts` lists the destinations) is the one menu, rendered by `BaseLayout` on every content route in normal flow, with real links and exactly one current item (the Home tile on Home and unknown routes). One layout reflows from a single row to a 3×2 grid, then 2×3 where `PROJECTS` no longer fits; links keep their 54px minimum height. Its `preview` mode renders static spans for `/system/`.
+- **`.rpg-button`** is the primary action. Navigation stays a link even when it shares the class; buttons are only for actions. Its focus ring shows independently of hover. Cream text keeps 4.5:1 on both ends of its gradient.
+- **SiteNavigation** (`src/config/navigation.ts` lists the destinations) is the one menu, rendered by `BaseLayout` on every content route in normal flow, with real links and at most one current item: the Home tile on Home, nothing on unknown routes such as the 404. Its five sections are Resume, Projects, Blog, Books, and MCP; each section uses that one name everywhere. One layout reflows from a single row to a 3×2 grid, then 2×3 where `PROJECTS` no longer fits; links are 54px tall, or 44px on phones, where the frame thins and the current-item gem moves to the top edge so it never covers a letter. Its `preview` mode renders static spans for `/system/`.
 - **Reading Codex** (`ReadingCodex.astro`, `reading-codex.css`, `reading-codex.ts`) runs only on Reading. Without JavaScript every shelf and book is readable through fragment links. With it, one shelf and book show at a time, the Finished shelf opens first, and tabs take arrow, Home, and End keys; CSS paints that opening state before the script runs. Focus stays distinct from selection, and empty shelves never show stale details.
 - **BookRating** shows an exact accessible value; a missing rating says "Not rated", and zero is a valid rating. Never infer ratings or summaries.
 - **ProjectCard** links only verified destinations (`src/utils/project-links.ts`) and stays readable without them. Its image comes from `resolveProjectImage` (`src/utils/project-images.ts`) and duplicates a listed link, so it is hidden from keyboard and assistive technology. Cards show no technology tags. A closed native `<details>`, "Decisions and trade-offs", holds the project's role, problem, constraints, and decisions from its frontmatter, so judgment is one click away without a detail page; it renders only when the project has a problem or decisions.
-- **SiteFooter** ends every page with LinkedIn and GitHub from the CV's `links`, as text links at least 44px tall, then the author credit. They are not marked `data-professional-profile`, so structured data keeps one profile set.
+- **SiteFooter** ends every page with LinkedIn and GitHub from the CV's `links`, as text links at least 44px tall, then the plain-text author credit (no emoji, which Windows renders as letters) and the Design system link that keeps `/system/` out of the menu. They are not marked `data-professional-profile`, so structured data keeps one profile set.
 - **ChapterBar** renders on posts with at least two `##` sections. Segment sizes come from build-time word counts, so it causes no layout shift. Without JavaScript it is a working `<details>` list of heading links; if markup is missing the script throws before enhancing. It makes no live-region announcements, and its fill does not animate under reduced motion. Its UI strings are constants in the component.
 - **Ornament** and decorative **PixelIcon** instances are hidden from assistive technology and never replace a heading or label. Icon-only controls need an accessible name and a visible tooltip or label. The AWS mark is a cloud, not the official logo.
-- **`.text-link`** is the link for running text outside `.prose`; **`.parchment-card`** is the light panel for rows and cards inside a parchment frame. Native `summary` elements share the gold focus ring.
-- **CvDownloadLink** owns native download semantics and an explicit PDF label; see [content](content.md) for the PDF.
+- **`.text-link`** is the link for running text outside `.prose`; **`.parchment-card`** is the light panel for rows and cards inside a parchment frame. Native `summary` elements share the focus ring. Standalone text links reach 44px with `.tap-target`, which pads the hit area without moving the layout.
+- **CvPrintButton** is Save as PDF. On the resume it is a button that calls the browser's print dialog, hidden until its script runs; elsewhere it links to `/about/#print`, which opens the dialog there. See [content](content.md) for the print styles.
 - **CopyCode** keeps whitespace that belongs to the value, selects the whole value in one click without JavaScript, and shows its Copy button only where the Clipboard API exists. Its status region announces each copy, and a failure says to select the text. Copy controls are hidden in print.
 - **McpConnect** and the CV ribbon render only while `advertiseMcpServer` (`src/config/mcp.ts`) is true; `/system/` always shows a placeholder address. Both hide in print. See the [MCP guide](mcp.md).
 - **MCP guide** (`/mcp/`) picks a client with native radios; CSS `:has()` shows the chosen setup, so it works without JavaScript. Print shows every setup.
@@ -90,12 +90,12 @@ Write queries in range syntax (`width <= 520px`) so ranges leave no fractional-p
 | Viewport | `<= 520px` | Phone density: tighter padding, smaller headings and icons |
 | Viewport | `<= 560px` | Shell gutters shrink; Home dialogue stacks |
 | Viewport | `<= 760px` | `/system/` specimen grid |
-| Viewport | `<= 838px`, `< 376px` | Home `--home-chrome` follows the navigation's 3×2 and 2×3 layouts |
+| Viewport | `<= 838px`, `<= 520px`, `< 369px` | Home `--home-chrome` follows the navigation's 3×2, phone and 2×3 layouts |
 | Viewport | `<= 1080px`, `<= 520px` | CV portrait narrows; on phones a 64px portrait sits beside the name, the eyebrow hides, actions take a full row, and skill rows stack |
 | Viewport | `<= 900px` | MCP guide flow stacks; CV highlights stack, slightly larger |
 | Viewport | `> 720px` | MCP client picker becomes a side column |
 | Container | `<= 850px`, `<= 650px` | Reading Codex: three columns, then stacked panels |
-| Container | `<= 760px`, `< 314px` | `SiteNavigation`: 3×2, then 2×3 |
+| Container | `<= 760px`, `< 327px` | `SiteNavigation`: 3×2, then 2×3 |
 
 Add a value only when content breaks between these, and record it here.
 

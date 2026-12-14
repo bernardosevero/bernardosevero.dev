@@ -45,10 +45,10 @@ test.describe('the guide while the server is advertised', () => {
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /read-only/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ask your AI');
     await expect(page.getByRole('heading', { level: 2 })).toHaveText(sections);
-    // The guide is reached from Home and the CV, not from a menu button.
+    // MCP replaced System in the menu, which marks it current here.
     await expect(
-      page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: /MCP/ }),
-    ).toHaveCount(0);
+      page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'MCP' }),
+    ).toHaveAttribute('aria-current', 'page');
   });
 
   test('every client has setup that works without JavaScript', async ({ browser }) => {
@@ -112,7 +112,8 @@ test.describe('the guide while the server is advertised', () => {
     await expect(tools).toHaveCount(mcpToolSummaries.length);
     for (const [index, tool] of mcpToolSummaries.entries()) {
       await expect(tools.nth(index).getByRole('heading', { level: 3 })).toContainText(tool.name);
-      await expect(tools.nth(index).getByRole('heading', { level: 3 })).toContainText(tool.title);
+      // Bug: each card repeated the tool name as a title instead of saying what it returns.
+      await expect(tools.nth(index)).toContainText(tool.description.split('. ')[0] ?? '');
     }
   });
 
@@ -145,7 +146,8 @@ test.describe('the guide while the server is advertised', () => {
     expect(family).toContain('Alegreya');
   });
 
-  test('a keyboard-focused client choice shows the gold focus ring', async ({ page }) => {
+  // Bug: the gold ring was about 1.2:1 against the parchment it sits on.
+  test('a keyboard-focused client choice shows the walnut focus ring', async ({ page }) => {
     await page.goto('./mcp/');
     // No pointer has been used, so programmatic focus counts as keyboard focus.
     await page.getByRole('radio', { name: clients[0], exact: true }).focus();
@@ -156,7 +158,16 @@ test.describe('the guide while the server is advertised', () => {
         const style = getComputedStyle(element);
         return { style: style.outlineStyle, width: style.outlineWidth, color: style.outlineColor };
       });
-    expect(outline).toEqual({ style: 'solid', width: '3px', color: 'rgb(248, 196, 84)' });
+    expect(outline).toEqual({ style: 'solid', width: '3px', color: 'rgb(50, 27, 16)' });
+  });
+
+  // Bug: a reload or a shared link forgot which client the visitor had picked.
+  test('the chosen client survives a reload through the URL', async ({ page }) => {
+    await page.goto('./mcp/');
+    await page.locator('.mcp-picker__choice', { hasText: clients[1] }).click();
+    await expect(page).toHaveURL(/[?&]client=/);
+    await page.reload();
+    await expect(page.getByRole('radio', { name: clients[1], exact: true })).toBeChecked();
   });
 
   test('example questions only name real tools', async ({ page }) => {

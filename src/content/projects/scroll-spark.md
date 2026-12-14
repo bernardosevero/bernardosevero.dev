@@ -14,7 +14,7 @@ technologies:
 outcomes:
   - "Live on Vercel, where any Buffer user can connect their account."
   - "Open source under the MIT License."
-featured: false
+featured: true
 draft: false
 publishedAt: 2026-11-12
 repositoryUrl: "https://github.com/bernardosevero/scroll-spark"

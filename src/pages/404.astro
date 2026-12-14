@@ -2,11 +2,19 @@
 import PortfolioPage from '../layouts/PortfolioPage.astro';
 import WoodFrame from '../components/WoodFrame.astro';
 import Ornament from '../components/Ornament.astro';
+import { getNavigationItem } from '../config/navigation';
 import { basePath } from '../utils/paths';
 import '../styles/portfolio.css';
 
 // Cloudflare Pages serves this for every unknown path with a 404 status, instead of the
 // home page with a 200.
+const ways = [
+  { label: 'Home', href: basePath },
+  ...(['about', 'projects'] as const).map((id) => {
+    const item = getNavigationItem(id);
+    return { label: item.label, href: `${basePath}${item.path}` };
+  }),
+];
 ---
 
 <PortfolioPage
@@ -23,18 +31,26 @@ import '../styles/portfolio.css';
       </p>
       <Ornament variant="divider" />
     </header>
-    <p class="not-found__home">
-      <a class="rpg-button" href={basePath}>
-        Back to the village
-      </a>
-    </p>
+    <nav class="not-found__ways" aria-label="Ways back">
+      {ways.map(({ label, href }) => (
+        <a class="rpg-button" href={href}>
+          {label}
+        </a>
+      ))}
+    </nav>
   </WoodFrame>
 </PortfolioPage>
 
 <style>
-  .not-found__home {
+  .not-found__ways {
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
+    gap: 16px;
     margin-block: 24px 8px;
+  }
+
+  .not-found__ways a {
+    text-decoration: none;
   }
 </style>

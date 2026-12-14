@@ -164,6 +164,9 @@ const verifiedLinks = links.flatMap((link) => {
   }
 
   .project-card__links a {
+    display: inline-block;
+    padding-block: calc((44px - 1lh) / 2);
+    margin-block: calc((1lh - 44px) / 2);
     color: var(--green-dark);
     font-family: var(--font-heading);
     font-size: var(--text-xs);
@@ -172,11 +175,7 @@ const verifiedLinks = links.flatMap((link) => {
   }
 
   .project-card__links a:hover {
-    color: var(--green);
-  }
-  .project-card__links a:focus-visible {
-    outline: 4px solid var(--gold);
-    outline-offset: 4px;
+    color: var(--wood-dark);
   }
 
   .project-card__case {

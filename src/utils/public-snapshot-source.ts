@@ -1,7 +1,6 @@
 import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
 import { getCollection, getEntry } from 'astro:content';
-import { cvAsset } from '../config/cv';
 import { isVisibleContent } from './content';
 import { basePath } from './paths';
 import {
@@ -121,7 +120,6 @@ export async function buildPublicSnapshot(site: URL | undefined): Promise<Public
     profile: toPublicProfile(about.data, {
       site: publicUrl('', origin, basePath),
       about: publicUrl('about/', origin, basePath),
-      ...(cvAsset && { cv: publicUrl(cvAsset.path, origin, basePath) }),
     }),
     projects,
     posts,

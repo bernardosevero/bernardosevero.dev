@@ -16,7 +16,7 @@ const { endpoint, class: className } = Astro.props;
   <div class="mcp-connect__address">
     <CopyCode value={endpoint} label="MCP server URL" />
   </div>
-  <a class="text-link mcp-connect__guide" href={`${basePath}${mcpGuide.path}`}>
+  <a class="text-link tap-target mcp-connect__guide" href={`${basePath}${mcpGuide.path}`}>
     Setup for every agent <span aria-hidden="true">→</span>
   </a>
 </div>

@@ -64,6 +64,14 @@ const structuredData = [blogPostingSchema(post.data, postUrl, author)];
         <Content />
       </div>
     </div>
+    <nav class="article-end" aria-label="After this post">
+      <a class="text-link tap-target" href={`${basePath}posts/`}>
+        ← All posts
+      </a>
+      <a class="text-link tap-target" href={`${basePath}about/`}>
+        Read my resume →
+      </a>
+    </nav>
   </WoodFrame>
 </PortfolioPage>
 <style>
@@ -79,6 +87,7 @@ const structuredData = [blogPostingSchema(post.data, postUrl, author)];
   }
 
   .article-date {
+    margin-top: 12px;
     text-align: center;
   }
 

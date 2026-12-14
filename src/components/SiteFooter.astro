@@ -1,5 +1,6 @@
 ---
 import { getEntry } from 'astro:content';
+import { basePath } from '../utils/paths';
 
 // Every page ends with a way to reach Bernardo, so a visitor who arrives on a post or a
 // project never has to find the CV first. The links come from the CV's verified profiles.
@@ -12,13 +13,12 @@ const profiles = about.data.links;
 <footer class="site-footer">
   {profiles.length > 0 && (
     <p class="site-footer__contact">
-      Hiring, or want to talk shop? Find me on{' '}
+      Hiring, or want to talk? Find me on{' '}
       {profiles.map(({ label, url }, index) => (
         <>
           {index > 0 && (index === profiles.length - 1 ? ' or ' : ', ')}
-          <a href={url} target="_blank" rel="noreferrer" data-footer-profile={label.toLowerCase()}>
+          <a href={url} data-footer-profile={label.toLowerCase()}>
             {label}
-            <span class="sr-only"> (opens in a new tab)</span>
           </a>
           {index === profiles.length - 1 && '.'}
         </>
@@ -26,8 +26,10 @@ const profiles = about.data.links;
     </p>
   )}
   <p>
-    <span aria-hidden="true">© Bernardo Severo - 2026 | Made with ❤️ in 🇧🇷</span>
-    <span class="sr-only">© Bernardo Severo - 2026. Made with love in Brazil.</span>
+    © Bernardo Severo 2026 · Made with love in Brazil ·{' '}
+    <a class="site-footer__system" href={`${basePath}system/`}>
+      Design system
+    </a>
   </p>
 </footer>
 
@@ -67,7 +69,16 @@ const profiles = about.data.links;
     text-underline-offset: 4px;
   }
 
-  .site-footer__contact a:hover {
+  .site-footer__contact a:hover,
+  .site-footer__system:hover {
     color: var(--gold-highlight);
+  }
+
+  .site-footer__system {
+    display: inline-block;
+    padding-block: calc((44px - 1lh) / 2);
+    margin-block: calc((1lh - 44px) / 2);
+    color: var(--parchment-light);
+    text-underline-offset: 4px;
   }
 </style>

@@ -2,7 +2,6 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { cvAsset } from '../src/config/cv';
 import { lowestGradientContrast } from './support/contrast';
 import { longestRenderedLine } from './support/line-length';
 
@@ -17,7 +16,7 @@ const routes = [
     heading: 'I kept forgetting LeetCode problems, so I built a spaced-repetition trainer',
   },
   { path: 'posts/', heading: 'Blog' },
-  { path: 'reading/', heading: 'Reading' },
+  { path: 'reading/', heading: 'Books' },
   { path: 'reading/fyodor-dostoevsky-white-nights/', heading: 'White Nights' },
 ];
 
@@ -38,19 +37,23 @@ for (const route of footerRoutes) {
 
     await expect(footer).toHaveCount(1);
 
-    await expect(footer.locator('[aria-hidden="true"]')).toHaveText(
-      '© Bernardo Severo - 2026 | Made with ❤️ in 🇧🇷',
-    );
-    await expect(footer.locator('p > .sr-only')).toHaveText(
-      '© Bernardo Severo - 2026. Made with love in Brazil.',
+    // Bug: the flag emoji rendered as the letters "BR" on Windows.
+    await expect(footer.locator('p').last()).toHaveText(
+      '© Bernardo Severo 2026 · Made with love in Brazil · Design system',
     );
     await expect(footer.locator('svg')).toHaveCount(0);
-    const profiles = footer.getByRole('link');
+    // Bug: the design system specimen took a primary navigation slot; it lives here now.
+    await expect(footer.getByRole('link', { name: 'Design system' })).toHaveAttribute(
+      'href',
+      /\/system\/$/,
+    );
+    const profiles = footer.locator('[data-footer-profile]');
     await expect(profiles).toHaveCount(2);
-    await expect(
-      footer.getByRole('link', { name: 'LinkedIn (opens in a new tab)' }),
-    ).toHaveAttribute('href', 'https://www.linkedin.com/in/bernardosevero/');
-    await expect(footer.getByRole('link', { name: 'GitHub (opens in a new tab)' })).toHaveAttribute(
+    await expect(footer.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute(
+      'href',
+      'https://www.linkedin.com/in/bernardosevero/',
+    );
+    await expect(footer.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
       'href',
       'https://github.com/bernardosevero',
     );
@@ -178,7 +181,7 @@ test('About is a CV with a logical outline, profile links, and the CV download',
   page,
 }) => {
   await page.goto('./about/');
-  await expect(page).toHaveTitle('Bernardo Severo — Product Engineer · CV');
+  await expect(page).toHaveTitle('Bernardo Severo — Product Engineer · Resume');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bernardo Severo');
   await expect(page.locator('h1')).toHaveCount(1);
 
@@ -205,7 +208,7 @@ test('About is a CV with a logical outline, profile links, and the CV download',
   }
 
   const jobs = page.locator('#experience-heading ~ article');
-  await expect(jobs.locator('h3')).toHaveText(['SAP Concur', 'TAG Livros', 'Alura']);
+  await expect(jobs.locator('h3')).toHaveText(['SAP Concur', 'Alura', 'TAG Livros']);
   const firstJob = jobs.first();
   await expect(firstJob.locator('.cv-job__highlights li')).toHaveCount(3);
   await expect(firstJob.locator('strong', { hasText: '~3 hours' })).toHaveCount(1);
@@ -227,7 +230,8 @@ test('About is a CV with a logical outline, profile links, and the CV download',
   await expect(linkedIn).toHaveText('LinkedIn');
   await expect(linkedIn).toHaveClass(/social-link--labelled/);
   await expect(linkedIn.locator('.sr-only')).toHaveCount(0);
-  await expect(linkedIn).toHaveAttribute('target', '_blank');
+  // Bug: profile and company links opened new tabs while every other link did not.
+  await expect(linkedIn).not.toHaveAttribute('target');
   const github = page.locator('[data-professional-profile="github"]');
   await expect(github).toHaveText('GitHub');
   await expect(github).toHaveClass(/social-link--labelled/);
@@ -239,9 +243,9 @@ test('About is a CV with a logical outline, profile links, and the CV download',
     ['Alura', 'https://www.alura.com.br/'],
   ] as const) {
     const job = jobs.filter({ has: page.getByRole('heading', { name: company }) });
-    const link = job.getByRole('link', { name: `${company} (opens in a new tab)` });
+    const link = job.getByRole('link', { name: `${company}` });
     await expect(link).toHaveAttribute('href', url);
-    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).not.toHaveAttribute('target');
     // The logo opens the same site without adding a second stop for keyboards.
     await expect(job.locator('.cv-job__logo')).toHaveAttribute('href', url);
     await expect(job.locator('.cv-job__logo')).toHaveAttribute('tabindex', '-1');
@@ -250,13 +254,14 @@ test('About is a CV with a logical outline, profile links, and the CV download',
   await expect(page.getByRole('heading', { name: /Character stats|Daily tools/i })).toHaveCount(0);
   await expect(page.getByRole('list', { name: 'Working strengths' })).toHaveCount(0);
 
-  const download = page.getByRole('link', { name: 'Download CV (PDF)', exact: true });
-  await expect(download).toHaveCount(cvAsset ? 1 : 0);
-  if (cvAsset) {
-    await expect(download).toHaveClass(/rpg-button/);
-    await expect(download).toHaveAttribute('href', new RegExp(`${cvAsset.path}$`));
-    await expect(download).toHaveAttribute('download', cvAsset.downloadName);
-  }
+  // The PDF is this page printed by the browser, so no separate file can drift from it.
+  const save = page.getByRole('button', { name: 'Save as PDF', exact: true });
+  await expect(save).toHaveClass(/rpg-button/);
+  await page.evaluate(() => {
+    window.print = () => document.documentElement.setAttribute('data-printed', '');
+  });
+  await save.click();
+  await expect(page.locator('html')).toHaveAttribute('data-printed', '');
 
   // The Summary names the verified figure, and a project already shown as a role is not repeated.
   await expect(page.locator('.cv-summary strong', { hasText: '~3 hours' })).toHaveCount(1);
@@ -291,6 +296,21 @@ test('About prints as a plain CV without navigation', async ({ page }) => {
       .first()
       .evaluate((element) => getComputedStyle(element).breakInside),
   ).toBe('avoid');
+  // Paper has no links, so the printed resume spells out the profiles and drops the actions.
+  await expect(page.locator('.cv-print-contact')).toHaveText(
+    'linkedin.com/in/bernardosevero/ · github.com/bernardosevero',
+  );
+  await expect(page.getByRole('button', { name: 'Save as PDF' })).toBeHidden();
+});
+
+test('Save as PDF from Home opens the resume and its print dialog', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.print = () => document.documentElement.setAttribute('data-printed', '');
+  });
+  await page.goto('./');
+  await page.getByRole('link', { name: 'Save as PDF', exact: true }).click();
+  await expect(page).toHaveURL(/\/about\/$/);
+  await expect(page.locator('html')).toHaveAttribute('data-printed', '');
 });
 
 for (const width of [320, 390, 760, 1024, 1586]) {
@@ -393,8 +413,8 @@ for (const width of [390, 768, 820, 860, 1024, 1440]) {
   });
 }
 
-// Bug: a narrow cap left CV prose hugging the left half of the sheet beside empty parchment.
-test('About prose fills the sheet instead of only its left side', async ({ page }) => {
+// Bug: the two-column summary split its sentences across the gap; prose is now one readable column.
+test('About prose reads as one column under 80 characters a line', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('./about/');
   await page.evaluate(() => document.fonts.ready);
@@ -410,8 +430,10 @@ test('About prose fills the sheet instead of only its left side', async ({ page 
         }),
       ),
     );
-    expect(rightEdge, selector).toBeGreaterThan(sheet.x + sheet.width * 0.9);
+    expect(rightEdge, selector).toBeLessThan(sheet.x + sheet.width * 0.75);
   }
+  const summary = page.locator('.cv-summary p');
+  expect(await summary.evaluate((element) => getComputedStyle(element).columnCount)).toBe('auto');
 });
 
 test('Reading selects a book and opens its review', async ({ page }) => {
@@ -462,7 +484,7 @@ test('mobile codex keeps navigation, bookshelf, and details separate', async ({ 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test('shelf tabs support keyboard selection, scrolling, and remembered books', async ({ page }) => {
+test('shelf tabs support keyboard selection, the URL, and remembered books', async ({ page }) => {
   await page.goto('./reading/', { waitUntil: 'domcontentloaded' });
   await page.getByRole('link', { name: 'White Nights', exact: true }).click();
   await expect(
@@ -485,14 +507,13 @@ test('shelf tabs support keyboard selection, scrolling, and remembered books', a
     'aria-selected',
     'true',
   );
+  // Bug: the shelf was its own scroll box that hid a sliver of the last row.
   const wishlist = page.getByRole('tabpanel', { name: 'wishlist' });
   expect(await wishlist.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(
-    true,
+    false,
   );
-  await wishlist.evaluate((element) => {
-    element.scrollTop = element.scrollHeight;
-  });
-  expect(await wishlist.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+  // Bug: a reload or a shared link forgot the open shelf.
+  await expect(page).toHaveURL(/#reading-codex-wishlist$/);
   await page.keyboard.press('ArrowLeft');
   await page.keyboard.press('ArrowLeft');
   await expect(page.getByRole('heading', { name: 'White Nights' })).toBeVisible();
@@ -516,15 +537,11 @@ test('codex fragment links open the linked shelf and book', async ({ page }) => 
   await expect(page.getByRole('tabpanel', { name: 'wishlist' })).toBeVisible();
 });
 
-test('post topic filters announce correctly pluralized results', async ({ page }) => {
+// Bug: eight topic filters sat above two posts.
+test('post topic filters wait until the list has six posts', async ({ page }) => {
   await page.goto('./posts/');
-  const status = page.locator('[data-filter-status]');
-  const topic = page.getByRole('button', { name: 'Design Systems', exact: true });
-  await topic.click();
-  await expect(topic).toHaveAttribute('aria-pressed', 'true');
-  await expect(status).toHaveText('Showing 1 post tagged Design Systems.');
-  await page.getByRole('button', { name: 'All', exact: true }).click();
-  await expect(status).toHaveText('Showing 2 posts across all topics.');
+  await expect(page.locator('.post-list > li')).toHaveCount(2);
+  await expect(page.getByRole('group', { name: 'Filter posts by topic' })).toHaveCount(0);
 });
 
 // Bug: without JavaScript the topic buttons rendered but did nothing when pressed.

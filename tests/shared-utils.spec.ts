@@ -24,13 +24,13 @@ test('base paths preserve root and GitHub Pages navigation', () => {
   }
 });
 
-test('each navigation item owns its routes and Home covers the root and unknown routes', () => {
+test('each navigation item owns its routes, Home covers the root, and unknown routes mark nothing', () => {
   for (const base of ['/', '/bernardosevero.dev/']) {
     expect(getActiveNavigationItem(`${base}posts/example/`, base)).toBe('posts');
-    expect(getActiveNavigationItem(`${base}system/`, base)).toBe('system');
+    expect(getActiveNavigationItem(`${base}mcp/`, base)).toBe('mcp');
     expect(getActiveNavigationItem(`${base}about/`, base)).toBe('about');
     expect(getActiveNavigationItem(base, base)).toBe('home');
-    expect(getActiveNavigationItem(`${base}missing/`, base)).toBe('home');
+    expect(getActiveNavigationItem(`${base}missing/`, base)).toBe('none');
   }
 });
 

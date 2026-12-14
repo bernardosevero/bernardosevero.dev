@@ -1,6 +1,5 @@
 import { test, expect, type Locator } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { cvAsset } from '../src/config/cv';
 
 // Computed styles catch route-local overrides even when component classes match.
 async function navigationAppearance(locator: Locator) {
@@ -150,9 +149,10 @@ for (const width of [320, 390, 760, 1024, 1586]) {
     await expect(
       page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link'),
     ).toHaveCount(6);
+    // The design system is reached from the footer, so no menu item is current here.
     await expect(
       page.getByRole('navigation', { name: 'Main navigation' }).locator('[aria-current="page"]'),
-    ).toHaveCount(1);
+    ).toHaveCount(0);
     await expect(page.locator('reading-codex')).toHaveCount(0);
     await expect(page.locator('.navigation-specimen a, .navigation-specimen button')).toHaveCount(
       0,
@@ -170,21 +170,21 @@ for (const width of [320, 390, 760, 1024, 1586]) {
     const cvSpecimen = page
       .locator('.component-grid > article')
       .filter({ has: page.getByRole('heading', { name: 'CTA icons', exact: true }) });
-    await expect(cvSpecimen.locator('.pixel-icon')).toHaveCount(4);
+    // Save as PDF has its own specimen; this row keeps the three profile links.
+    await expect(cvSpecimen.locator('.pixel-icon')).toHaveCount(3);
     // The labelled profile-row variant keeps the shared 48px height and shows its text.
     const labelledLinks = cvSpecimen.locator('.social-link--labelled');
     await expect(labelledLinks).toHaveText(['LinkedIn', 'GitHub', 'Ask AI']);
     for (const link of await labelledLinks.all()) {
       expect((await link.boundingBox())?.height).toBe(48);
     }
-    await expect(
-      cvSpecimen.getByRole('link', { name: 'LinkedIn (opens in a new tab)' }),
-    ).toHaveAttribute('href', 'https://www.linkedin.com/in/bernardosevero/');
-    await expect(
-      cvSpecimen.getByRole('link', { name: 'GitHub (opens in a new tab)' }),
-    ).toHaveAttribute('href', 'https://github.com/bernardosevero');
-    await expect(cvSpecimen.getByRole('link', { name: 'Download CV (PDF)' })).toHaveCount(
-      cvAsset ? 1 : 0,
+    await expect(cvSpecimen.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute(
+      'href',
+      'https://www.linkedin.com/in/bernardosevero/',
+    );
+    await expect(cvSpecimen.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
+      'href',
+      'https://github.com/bernardosevero',
     );
     await expect(page.locator('.book-tile-specimens .codex-tile[aria-current="true"]')).toHaveCount(
       1,

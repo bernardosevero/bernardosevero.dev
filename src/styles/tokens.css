@@ -51,6 +51,8 @@
     --button-shadow: #493e20;
     --gold: #f8c454;
     --gold-highlight: #fff0a0;
+    /* Focus rings: walnut on parchment by default; dark surfaces switch to gold. */
+    --focus-ring: var(--wood-dark);
     --font-heading: var(--font-tiny5);
     --font-body: var(--font-vt323);
     --font-text: var(--font-alegreya);

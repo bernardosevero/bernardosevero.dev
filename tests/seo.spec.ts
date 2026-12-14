@@ -60,10 +60,11 @@ test('soft 404 bug: an unknown path returns a real 404 page, not the home page',
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
   await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
   await expect(page.locator('meta[property="og:url"]')).toHaveCount(0);
-  await expect(page.getByRole('link', { name: 'Back to the village' })).toHaveAttribute(
-    'href',
-    basePath,
-  );
+  // Bug: the only way out was Home, and nothing in the menu was marked current.
+  const ways = page.getByRole('navigation', { name: 'Ways back' }).getByRole('link');
+  await expect(ways).toHaveText(['Home', 'Resume', 'Projects']);
+  await expect(ways.first()).toHaveAttribute('href', basePath);
+  await expect(page.locator('.site-navigation [aria-current]')).toHaveCount(0);
 });
 
 test('robots.txt allows crawling and points to the absolute sitemap URL', async ({ page }) => {

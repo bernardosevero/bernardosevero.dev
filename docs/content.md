@@ -15,7 +15,7 @@ Required frontmatter: `title`, `description`, `publishedAt`, and `readingMinutes
 npm run content:add-project -- --slug project-slug --title "Real project title"
 ```
 
-The command refuses an existing slug and creates a draft with TODO prompts for problem, constraints, decisions, contribution, outcome, and lessons. Replace every TODO before publishing, claim only outcomes you can support, and remove confidential details. `/projects/` links straight to each project's destinations; the case-study fields and bodies are kept as records but not rendered. Set `cvRole` to a CV company name when a role on `/about/` already presents the project; the CV then leaves it out of Side projects, and `/projects/` still lists it.
+The command refuses an existing slug and creates a draft with TODO prompts for problem, constraints, decisions, contribution, outcome, and lessons. Replace every TODO before publishing, claim only outcomes you can support, and remove confidential details. `/projects/` links straight to each project's destinations; each card's Decisions and trade-offs disclosure shows the role, problem, constraints, and decisions, and the bodies are kept as records but not rendered. Set `cvRole` to a CV company name when a role on `/about/` already presents the project; the CV then leaves it out of Side projects, and `/projects/` still lists it.
 
 Each card shows one image, first match wins:
 
@@ -49,7 +49,7 @@ Home and About copy lives in `src/content/pages/`, with a `kind` discriminator p
 
 **Company logos:** save an official logo the owner supplied (SVG, or PNG/WebP at least 80×80px) in `src/content/pages/logos/<company-slug>.<ext>` and set `logo: ./logos/<file>` on the role. Never draw, trace, or generate one; a role without a logo shows a monogram.
 
-**Public CV:** the owner's resume PDF lives at `public/documents/bernardo-severo-cv.pdf`, configured by `cvAsset` in `src/config/cv.ts` (`null` removes the download everywhere). Replace the file at the same path to keep its URL, and review it for public release first. The build checks only that the file is a readable PDF, not its contents.
+**Resume PDF:** there is no separate file to maintain. Save as PDF opens the browser's print dialog for `/about/`, and the print styles in `src/styles/cv.css` turn the page into a plain black-on-white resume with the profile URLs spelled out. Edit `src/content/pages/about.md` and the PDF follows.
 
 ## Release checklist
 
