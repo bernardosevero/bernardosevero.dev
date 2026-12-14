@@ -11,6 +11,7 @@ interface CapturedEvent {
 interface PostHogConfig {
   api_host?: string;
   ui_host?: string;
+  capture_performance?: unknown;
   before_send?: (event: CapturedEvent | null) => CapturedEvent | null;
 }
 
@@ -63,6 +64,14 @@ test('analytics drops in-app browser bridge errors and keeps every other event',
     api_host: 'https://analytics.test',
     ui_host: undefined,
   });
+  // Production reported poor CLS that no lab run reproduced, and PostHog gave no cause.
+  // `web_vitals` stays unset, so PostHog's project setting still decides whether vitals are on.
+  expect(
+    await page.evaluate(
+      () =>
+        (window as unknown as { posthogConfig: PostHogConfig }).posthogConfig.capture_performance,
+    ),
+  ).toEqual({ web_vitals_attribution: ['CLS', 'INP', 'LCP'] });
 
   const sent = (events: (CapturedEvent | null)[]) =>
     page.evaluate((candidates) => {
