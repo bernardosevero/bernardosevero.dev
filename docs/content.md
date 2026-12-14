@@ -15,7 +15,7 @@ Required frontmatter: `title`, `description`, `publishedAt`, and `readingMinutes
 npm run content:add-project -- --slug project-slug --title "Real project title"
 ```
 
-The command refuses an existing slug and creates a draft with TODO prompts for problem, constraints, decisions, contribution, outcome, and lessons. Replace every TODO before publishing, claim only outcomes you can support, and remove confidential details. `/projects/` links straight to each project's destinations; each card's Decisions and trade-offs disclosure shows the role, problem, constraints, and decisions, and the bodies are kept as records but not rendered. Set `cvRole` to a CV company name when a role on `/about/` already presents the project; the CV then leaves it out of Side projects, and `/projects/` still lists it.
+The command refuses an existing slug and creates a draft with TODO prompts for problem, constraints, decisions, contribution, outcome, and lessons. Replace every TODO before publishing, claim only outcomes you can support, and remove confidential details. `/projects/` links straight to each project's destinations; the role, problem, constraints, decisions, and bodies are kept as records (the MCP snapshot serves them) but not rendered. Set `cvRole` to a CV company name when a role on `/about/` already presents the project; the CV then leaves it out of Side projects, and `/projects/` still lists it.
 
 Each card shows one image, first match wins:
 

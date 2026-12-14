@@ -12,26 +12,9 @@ interface Props {
   links?: Array<{ label: string; url: string }>;
   /** Main destination opened by the image: the live app, otherwise the first listed link. */
   primaryUrl?: string;
-  /** The case behind the project; the card shows it in a native disclosure when it has a problem or decisions. */
-  role?: string;
-  problem?: string;
-  constraints?: string[];
-  decisions?: string[];
 }
 
-const {
-  title,
-  summary,
-  image,
-  imageSource,
-  links = [],
-  primaryUrl,
-  role,
-  problem,
-  constraints = [],
-  decisions = [],
-} = Astro.props;
-const hasCase = Boolean(problem) || decisions.length > 0;
+const { title, summary, image, imageSource, links = [], primaryUrl } = Astro.props;
 
 const verifiedLinks = links.flatMap((link) => {
   const destinationType = getDestinationType(link.url);
@@ -64,47 +47,6 @@ const verifiedLinks = links.flatMap((link) => {
             </li>
           ))}
         </ul>
-      )}
-      {hasCase && (
-        <details class="project-card__case">
-          <summary>
-            <span class="project-card__case-marker" aria-hidden="true"></span>
-            Decisions and trade-offs
-          </summary>
-          <div class="project-card__case-body">
-            {role && (
-              <p>
-                <span class="project-card__case-label">Role</span> {role}
-              </p>
-            )}
-            {problem && (
-              <section>
-                <h3 class="project-card__case-label">Problem</h3>
-                <p>{problem}</p>
-              </section>
-            )}
-            {constraints.length > 0 && (
-              <section>
-                <h3 class="project-card__case-label">Constraints</h3>
-                <ul>
-                  {constraints.map((constraint) => (
-                    <li>{constraint}</li>
-                  ))}
-                </ul>
-              </section>
-            )}
-            {decisions.length > 0 && (
-              <section>
-                <h3 class="project-card__case-label">Decisions</h3>
-                <ul>
-                  {decisions.map((decision) => (
-                    <li>{decision}</li>
-                  ))}
-                </ul>
-              </section>
-            )}
-          </div>
-        </details>
       )}
     </div>
   </div>
@@ -176,82 +118,6 @@ const verifiedLinks = links.flatMap((link) => {
 
   .project-card__links a:hover {
     color: var(--wood-dark);
-  }
-
-  .project-card__case {
-    max-width: 70ch;
-    margin-top: 16px;
-    border-top: 2px dashed var(--parchment-edge);
-  }
-
-  .project-card__case summary {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 44px;
-    color: var(--ink);
-    font-family: var(--font-body);
-    font-size: var(--text-md);
-    cursor: pointer;
-    list-style: none;
-  }
-
-  .project-card__case summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .project-card__case summary:hover {
-    color: var(--wood-dark);
-    text-decoration: underline;
-    text-underline-offset: 4px;
-  }
-
-  /* A pixel triangle that turns to point down while the case is open. */
-  .project-card__case-marker {
-    flex: none;
-    width: 10px;
-    height: 12px;
-    background: var(--wood);
-    clip-path: polygon(0 0, 100% 50%, 0 100%);
-    transition: transform 160ms ease-out;
-  }
-
-  .project-card__case[open] .project-card__case-marker {
-    transform: rotate(90deg);
-  }
-
-  .project-card__case-body {
-    display: grid;
-    gap: 14px;
-    padding: 4px 0 8px;
-  }
-
-  .project-card__case-body p,
-  .project-card__case-body li {
-    margin: 0;
-    font-family: var(--font-text);
-    font-size: clamp(var(--text-xs), 2vw, var(--text-sm));
-    line-height: 1.55;
-  }
-
-  .project-card__case-label {
-    margin-right: 6px;
-    color: var(--ink-soft);
-    font-family: var(--font-body);
-    font-size: var(--text-md);
-    font-weight: 400;
-    line-height: 1.2;
-  }
-
-  .project-card__case-body ul {
-    display: grid;
-    gap: 8px;
-    margin: 4px 0 0;
-    padding-left: 1.2em;
-  }
-
-  .project-card__case-body li::marker {
-    color: var(--wood-light);
   }
 
   /* Side by side only when the text column keeps a readable width, including in /system/ cells. */

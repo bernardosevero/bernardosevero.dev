@@ -722,7 +722,7 @@ test('project card images link to the main destination without adding a focus st
   expect(listedLinks.length).toBeGreaterThan(0);
 
   // Tab from the page start until focus leaves the project list, recording each stop inside it.
-  const stops: Array<{ href: string | null; listed: boolean; disclosure: boolean }> = [];
+  const stops: Array<{ href: string | null; listed: boolean }> = [];
   for (let press = 0; press < 100; press += 1) {
     await page.keyboard.press('Tab');
     const stop = await page.evaluate(() => {
@@ -731,14 +731,12 @@ test('project card images link to the main destination without adding a focus st
       return {
         href: active.getAttribute('href'),
         listed: active.matches('.project-card__links a'),
-        disclosure: active.matches('.project-card__case summary'),
       };
     });
     if (stop) stops.push(stop);
     else if (stops.length > 0) break;
   }
-  // Besides its listed links, a card's only stop is its decisions disclosure.
-  expect(stops.every((stop) => stop.listed || stop.disclosure)).toBe(true);
+  expect(stops.every((stop) => stop.listed)).toBe(true);
   expect(stops.filter((stop) => stop.listed).map((stop) => stop.href)).toEqual(listedLinks);
 });
 
@@ -815,33 +813,6 @@ test('Projects list exposes verified destinations without case-study actions', a
     'href',
     'https://dsa-learning.bernardosevero.dev/',
   );
-});
-
-// Bug: each project's problem, constraints, and decisions were written but never shown.
-test('project cards disclose the role, problem, and decisions behind each project', async ({
-  page,
-}) => {
-  await page.goto('./projects/');
-  const card = page.locator('.project-card').filter({
-    has: page.getByRole('heading', { name: 'Scroll Spark: capture ideas while you scroll' }),
-  });
-  const disclosure = card.locator('details.project-card__case');
-  await expect(disclosure).toHaveCount(1);
-  await expect(disclosure).not.toHaveAttribute('open');
-  const decisions = disclosure.getByRole('heading', { name: 'Decisions', level: 3 });
-  await expect(decisions).toBeHidden();
-
-  await disclosure.getByText('Decisions and trade-offs').click();
-  await expect(decisions).toBeVisible();
-  await expect(disclosure).toContainText('Role Solo creator and developer');
-  await expect(disclosure.getByRole('heading', { name: 'Problem', level: 3 })).toBeVisible();
-  await expect(disclosure.getByRole('heading', { name: 'Constraints', level: 3 })).toBeVisible();
-  await expect(disclosure.locator('section:last-child li')).toHaveCount(5);
-  await expect(disclosure).toContainText("Lock each user's token row");
-
-  const summary = await disclosure.locator('summary').boundingBox();
-  if (!summary) throw new Error('The disclosure summary must render.');
-  expect(summary.height).toBeGreaterThanOrEqual(44);
 });
 
 test('the build ships no project detail pages', () => {
