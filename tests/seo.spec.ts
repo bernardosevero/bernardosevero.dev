@@ -137,7 +137,7 @@ test('short descriptions: section pages describe themselves in 100 to 160 charac
   page,
 }) => {
   for (const section of ['', 'about/', 'projects/', 'posts/', 'reading/', 'system/', 'mcp/']) {
-    await page.goto(section);
+    await page.goto(section, { waitUntil: 'domcontentloaded' });
     const description = await page.locator('meta[name="description"]').getAttribute('content');
     if (description === null) throw new Error(`/${section} has no meta description.`);
     expect(description.length, `/${section}: "${description}"`).toBeGreaterThanOrEqual(100);

@@ -303,6 +303,15 @@ test('About prints as a plain CV without navigation', async ({ page }) => {
   await expect(page.locator('.cv-portrait')).toBeHidden();
   // Bug: fixed elements repeat on every sheet, so "Skip to content" printed inside the text.
   await expect(page.locator('.skip-link')).toBeHidden();
+  // Bug: text extracted from the PDF lost the spaces between italic words.
+  const italics = await page
+    .locator('.cv-sheet *')
+    .evaluateAll((elements) =>
+      elements
+        .filter((element) => getComputedStyle(element).fontStyle !== 'normal')
+        .map((element) => element.className),
+    );
+  expect(italics).toEqual([]);
 });
 
 test('Save as PDF from Home opens the resume and its print dialog', async ({ page }) => {
@@ -313,6 +322,25 @@ test('Save as PDF from Home opens the resume and its print dialog', async ({ pag
   await page.getByRole('link', { name: 'Save as PDF', exact: true }).click();
   await expect(page).toHaveURL(/\/about\/$/);
   await expect(page.locator('html')).toHaveAttribute('data-printed', '');
+});
+
+// Bug: lazy logos do not hold back the load event, so a resume opened straight into its print
+// dialog showed empty boxes for the companies.
+test('the resume print link waits for the company logos', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.print = () => {
+      const logos = [...document.querySelectorAll<HTMLImageElement>('.cv-job img')];
+      const loaded = logos.filter((logo) => logo.complete && logo.naturalWidth > 0);
+      document.documentElement.dataset.printed = `${loaded.length} of ${logos.length}`;
+    };
+  });
+  await page.goto('./about/#print');
+  const logoCount = await page.locator('.cv-job img').count();
+  expect(logoCount).toBeGreaterThan(0);
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-printed',
+    `${logoCount} of ${logoCount}`,
+  );
 });
 
 for (const width of [320, 390, 760, 1024, 1586]) {

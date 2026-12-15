@@ -345,6 +345,11 @@
     border-color: #999;
   }
 
+  /* Upright: PDF text extraction, as in applicant tracking, ran italic words together. */
+  .cv-sheet :is(.cv-job__description, .cv-education__coursework) {
+    font-style: normal;
+  }
+
   /* A section title never ends a sheet on its own. */
   .cv-heading {
     break-after: avoid;
