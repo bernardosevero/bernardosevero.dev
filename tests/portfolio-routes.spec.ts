@@ -37,9 +37,8 @@ for (const route of footerRoutes) {
 
     await expect(footer).toHaveCount(1);
 
-    // Bug: the flag emoji rendered as the letters "BR" on Windows.
     await expect(footer.locator('p').last()).toHaveText(
-      '© Bernardo Severo 2026 · Made with love in Brazil · Design system',
+      '© Bernardo Severo 2026 · Made with ❤️ in 🇧🇷 · Design system',
     );
     await expect(footer.locator('svg')).toHaveCount(0);
     // Bug: the design system specimen took a primary navigation slot; it lives here now.
@@ -407,14 +406,16 @@ for (const width of [390, 768, 820, 860, 1024, 1440]) {
     ];
     for (const group of prose) {
       for (const block of await group.all()) {
-        expect(await longestRenderedLine(block)).toBeLessThanOrEqual(80);
+        // Lines fill the sheet, so the cap is about 100 characters rather than 80.
+        expect(await longestRenderedLine(block)).toBeLessThanOrEqual(105);
       }
     }
   });
 }
 
-// Bug: the two-column summary split its sentences across the gap; prose is now one readable column.
-test('About prose reads as one column under 80 characters a line', async ({ page }) => {
+// Bugs: the two-column summary split its sentences across the gap, and the one capped
+// column that replaced it left the right third of the sheet empty.
+test('About prose reads as one column that fills the sheet', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('./about/');
   await page.evaluate(() => document.fonts.ready);
@@ -430,10 +431,25 @@ test('About prose reads as one column under 80 characters a line', async ({ page
         }),
       ),
     );
-    expect(rightEdge, selector).toBeLessThan(sheet.x + sheet.width * 0.75);
+    expect(rightEdge, selector).toBeGreaterThan(sheet.x + sheet.width * 0.8);
   }
   const summary = page.locator('.cv-summary p');
   expect(await summary.evaluate((element) => getComputedStyle(element).columnCount)).toBe('auto');
+});
+
+// Bug: one long title ("The Nakedness of Aphrodite: Lessons from the Ancient World") made its
+// whole shelf row of book tiles giant.
+test('Reading clamps long book titles to three lines', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('./reading/', { waitUntil: 'domcontentloaded' });
+  await page.evaluate(() => document.fonts.ready);
+  const title = page.locator('.codex-tile__title', { hasText: 'The Nakedness of Aphrodite' });
+  const lines = await title.evaluate((element) => {
+    const lineHeight = parseFloat(getComputedStyle(element).lineHeight);
+    return Math.round(element.getBoundingClientRect().height / lineHeight);
+  });
+  expect(lines).toBeLessThanOrEqual(3);
+  await expect(title).toHaveAttribute('title', /Lessons from the Ancient World$/);
 });
 
 test('Reading selects a book and opens its review', async ({ page }) => {

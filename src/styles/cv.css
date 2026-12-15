@@ -96,9 +96,10 @@
   padding-top: 30px;
 }
 
-/* One column: two columns split the summary's sentences across the gap. */
+/* One column: two columns split the summary's sentences across the gap. It shares the role
+   highlights' size and measure, so the CV's prose reads at one size. */
 .cv-summary p {
-  max-inline-size: 33em; /* Under 80 characters a line. */
+  max-inline-size: 44em; /* About 100 characters a line: wide enough to fill the sheet. */
   margin-top: 14px;
   font-family: var(--font-text);
   font-size: var(--text-sm);
