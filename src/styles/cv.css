@@ -299,6 +299,7 @@
 
   .base-navigation,
   .site-footer,
+  .cv-portrait,
   .cv-actions,
   .cv-projects__all,
   .cv-sheet > .iron-corner,
@@ -327,12 +328,7 @@
   }
 
   .cv-header {
-    grid-template-columns: 96px minmax(0, 1fr);
-  }
-
-  .cv-portrait {
-    width: 96px;
-    box-shadow: none;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .cv-kicker,
@@ -347,6 +343,11 @@
   .cv-heading,
   .cv-header {
     border-color: #999;
+  }
+
+  /* A section title never ends a sheet on its own. */
+  .cv-heading {
+    break-after: avoid;
   }
 
   .cv-sheet .tag-list li {

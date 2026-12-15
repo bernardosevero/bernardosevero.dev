@@ -300,6 +300,9 @@ test('About prints as a plain CV without navigation', async ({ page }) => {
     'linkedin.com/in/bernardosevero/ · github.com/bernardosevero',
   );
   await expect(page.getByRole('button', { name: 'Save as PDF' })).toBeHidden();
+  await expect(page.locator('.cv-portrait')).toBeHidden();
+  // Bug: fixed elements repeat on every sheet, so "Skip to content" printed inside the text.
+  await expect(page.locator('.skip-link')).toBeHidden();
 });
 
 test('Save as PDF from Home opens the resume and its print dialog', async ({ page }) => {
