@@ -359,11 +359,9 @@ const sectionProps = {
 <!-- Global: the transition's pseudo-elements hang off the root, outside this component's scope. -->
 <style is:global>
   /* The gem hops to the new page's section. Browsers without cross-document view transitions,
-     phones, and reduced motion get a plain navigation. */
+     phones, and reduced motion get a plain navigation. BaseLayout's head opts in, under the same
+     media query. */
   @media (hover: hover) and (width > 520px) and (prefers-reduced-motion: no-preference) {
-    @view-transition {
-      navigation: auto;
-    }
     /* Only the gem is captured, so the new page paints at once and stays live underneath. */
     :root {
       view-transition-name: none;
