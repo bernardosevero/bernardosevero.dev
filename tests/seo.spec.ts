@@ -96,7 +96,7 @@ test('the sitemap lists every section and only published posts, each a live cano
   expect(sitemapPosts.sort()).toEqual([...new Set(postLinks)].sort());
 
   for (const url of urls) {
-    const response = await page.goto(localPath(url));
+    const response = await page.goto(localPath(url), { waitUntil: 'domcontentloaded' });
     expect(response?.status(), url).toBe(200);
     await expect(page.locator('link[rel="canonical"]'), url).toHaveAttribute('href', url);
   }
@@ -109,7 +109,7 @@ test('every indexable page has a unique title and description, one h1, and no sk
   const descriptions = new Map<string, string>();
 
   for (const url of await sitemapUrls(page)) {
-    await page.goto(localPath(url));
+    await page.goto(localPath(url), { waitUntil: 'domcontentloaded' });
     const title = await page.title();
     const description = await page.locator('meta[name="description"]').getAttribute('content');
     expect(title, url).not.toBe('');
@@ -153,7 +153,8 @@ test('every page sends Strict-Transport-Security for a year', () => {
 
 test('every image on an indexable page has alt text and explicit dimensions', async ({ page }) => {
   for (const url of await sitemapUrls(page)) {
-    await page.goto(localPath(url));
+    // The HTML is enough: waiting for archive.org covers on Reading timed this out.
+    await page.goto(localPath(url), { waitUntil: 'domcontentloaded' });
     const images = await page.locator('img').evaluateAll((elements) =>
       elements.map((image) => ({
         src: image.getAttribute('src') ?? '',
