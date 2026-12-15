@@ -89,7 +89,9 @@ for (const viewport of viewports) {
           await fontRoute.continue();
         });
         await recordLayoutShifts(page);
-        await page.goto(`./${route}`);
+        // Reading's remote covers can stall the load event; shifts are recorded from the first paint
+        // either way, so a cover that arrives during the scroll below still counts.
+        await page.goto(`./${route}`, { waitUntil: 'domcontentloaded' });
         await page.evaluate(() => document.fonts.ready);
 
         // Scroll the way a reader does, so late images and reveals count too.

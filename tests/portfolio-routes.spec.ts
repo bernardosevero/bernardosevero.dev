@@ -572,7 +572,7 @@ test('shelf tabs and the home nameplate meet 4.5:1 text contrast on phones', asy
     { path: './', selector: '.home-dialogue__plate' },
   ];
   for (const { path, selector } of targets) {
-    await page.goto(path);
+    await page.goto(path, { waitUntil: 'domcontentloaded' });
     for (const element of await page.locator(selector).all()) {
       const colors = await element.evaluate((node) => {
         const style = getComputedStyle(node);
