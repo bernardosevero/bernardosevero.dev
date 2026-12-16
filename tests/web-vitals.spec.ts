@@ -118,3 +118,27 @@ for (const viewport of viewports) {
     });
   }
 }
+
+// Bug: production recorded 0.16 to 0.5 CLS on /about/ and /system/. Their own stylesheet arrived
+// after the shared one, and measuring layout in between made Chrome count the restyle as a shift.
+for (const route of routes) {
+  test(`/${route} does not shift when layout is measured before styles arrive`, async ({
+    page,
+  }) => {
+    await page.route('**/*.css', async (cssRoute) => {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      await cssRoute.continue();
+    });
+    await page.route(/^https:/, (remoteRoute) => remoteRoute.abort());
+    await recordLayoutShifts(page);
+    await page.addInitScript(() => {
+      setInterval(() => document.elementFromPoint(400, 400), 50);
+    });
+    await page.goto(`./${route}`);
+    await page.waitForTimeout(300);
+
+    const shifts: Shift[] = await page.evaluate(() => Reflect.get(window, 'layoutShifts'));
+    const cls = cumulativeLayoutShift(shifts);
+    expect(cls, `layout shifts: ${JSON.stringify(shifts)}`).toBeLessThanOrEqual(clsBudget);
+  });
+}
