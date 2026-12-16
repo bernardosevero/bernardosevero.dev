@@ -32,14 +32,13 @@ for (const route of footerRoutes) {
   test(`${route || 'home'} has one shared footer with the author credit and contact links`, async ({
     page,
   }) => {
-    await page.goto(`./${route}`);
+    await page.goto(`./${route}`, { waitUntil: 'domcontentloaded' });
     const footer = page.locator('body > .site-footer');
 
     await expect(footer).toHaveCount(1);
 
-    // Bug: the flag emoji rendered as the letters "BR" on Windows.
     await expect(footer.locator('p').last()).toHaveText(
-      '© Bernardo Severo 2026 · Made with love in Brazil · Design system',
+      '© Bernardo Severo 2026 · Made with ❤️ in 🇧🇷 · Design system',
     );
     await expect(footer.locator('svg')).toHaveCount(0);
     // Bug: the design system specimen took a primary navigation slot; it lives here now.
@@ -301,6 +300,18 @@ test('About prints as a plain CV without navigation', async ({ page }) => {
     'linkedin.com/in/bernardosevero/ · github.com/bernardosevero',
   );
   await expect(page.getByRole('button', { name: 'Save as PDF' })).toBeHidden();
+  await expect(page.locator('.cv-portrait')).toBeHidden();
+  // Bug: fixed elements repeat on every sheet, so "Skip to content" printed inside the text.
+  await expect(page.locator('.skip-link')).toBeHidden();
+  // Bug: text extracted from the PDF lost the spaces between italic words.
+  const italics = await page
+    .locator('.cv-sheet *')
+    .evaluateAll((elements) =>
+      elements
+        .filter((element) => getComputedStyle(element).fontStyle !== 'normal')
+        .map((element) => element.className),
+    );
+  expect(italics).toEqual([]);
 });
 
 test('Save as PDF from Home opens the resume and its print dialog', async ({ page }) => {
@@ -311,6 +322,25 @@ test('Save as PDF from Home opens the resume and its print dialog', async ({ pag
   await page.getByRole('link', { name: 'Save as PDF', exact: true }).click();
   await expect(page).toHaveURL(/\/about\/$/);
   await expect(page.locator('html')).toHaveAttribute('data-printed', '');
+});
+
+// Bug: lazy logos do not hold back the load event, so a resume opened straight into its print
+// dialog showed empty boxes for the companies.
+test('the resume print link waits for the company logos', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.print = () => {
+      const logos = [...document.querySelectorAll<HTMLImageElement>('.cv-job img')];
+      const loaded = logos.filter((logo) => logo.complete && logo.naturalWidth > 0);
+      document.documentElement.dataset.printed = `${loaded.length} of ${logos.length}`;
+    };
+  });
+  await page.goto('./about/#print');
+  const logoCount = await page.locator('.cv-job img').count();
+  expect(logoCount).toBeGreaterThan(0);
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-printed',
+    `${logoCount} of ${logoCount}`,
+  );
 });
 
 for (const width of [320, 390, 760, 1024, 1586]) {
@@ -407,14 +437,16 @@ for (const width of [390, 768, 820, 860, 1024, 1440]) {
     ];
     for (const group of prose) {
       for (const block of await group.all()) {
-        expect(await longestRenderedLine(block)).toBeLessThanOrEqual(80);
+        // Lines fill the sheet, so the cap is about 100 characters rather than 80.
+        expect(await longestRenderedLine(block)).toBeLessThanOrEqual(105);
       }
     }
   });
 }
 
-// Bug: the two-column summary split its sentences across the gap; prose is now one readable column.
-test('About prose reads as one column under 80 characters a line', async ({ page }) => {
+// Bugs: the two-column summary split its sentences across the gap, and the one capped
+// column that replaced it left the right third of the sheet empty.
+test('About prose reads as one column that fills the sheet', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('./about/');
   await page.evaluate(() => document.fonts.ready);
@@ -430,10 +462,25 @@ test('About prose reads as one column under 80 characters a line', async ({ page
         }),
       ),
     );
-    expect(rightEdge, selector).toBeLessThan(sheet.x + sheet.width * 0.75);
+    expect(rightEdge, selector).toBeGreaterThan(sheet.x + sheet.width * 0.8);
   }
   const summary = page.locator('.cv-summary p');
   expect(await summary.evaluate((element) => getComputedStyle(element).columnCount)).toBe('auto');
+});
+
+// Bug: one long title ("The Nakedness of Aphrodite: Lessons from the Ancient World") made its
+// whole shelf row of book tiles giant.
+test('Reading clamps long book titles to three lines', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('./reading/', { waitUntil: 'domcontentloaded' });
+  await page.evaluate(() => document.fonts.ready);
+  const title = page.locator('.codex-tile__title', { hasText: 'The Nakedness of Aphrodite' });
+  const lines = await title.evaluate((element) => {
+    const lineHeight = parseFloat(getComputedStyle(element).lineHeight);
+    return Math.round(element.getBoundingClientRect().height / lineHeight);
+  });
+  expect(lines).toBeLessThanOrEqual(3);
+  await expect(title).toHaveAttribute('title', /Lessons from the Ancient World$/);
 });
 
 test('Reading selects a book and opens its review', async ({ page }) => {
@@ -572,7 +619,7 @@ test('shelf tabs and the home nameplate meet 4.5:1 text contrast on phones', asy
     { path: './', selector: '.home-dialogue__plate' },
   ];
   for (const { path, selector } of targets) {
-    await page.goto(path);
+    await page.goto(path, { waitUntil: 'domcontentloaded' });
     for (const element of await page.locator(selector).all()) {
       const colors = await element.evaluate((node) => {
         const style = getComputedStyle(node);

@@ -42,11 +42,16 @@ const resumePrintHref = `${basePath}${getNavigationItem('about').path}#print`;
 </script>
 
 <style>
+  /* Same face, size, and height as the profile links beside it; green alone marks it primary. */
   .cv-print {
-    gap: 10px;
-    min-height: 52px;
-    padding: 8px 20px;
-    font-size: var(--text-sm);
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 16px 0 10px;
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: var(--text-md);
+    text-transform: none;
+    text-shadow: 2px 2px #193e2b;
     text-align: center;
     text-decoration: none;
   }

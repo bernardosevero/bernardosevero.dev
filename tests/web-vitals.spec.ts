@@ -7,6 +7,10 @@ const clsBudget = 0.05;
 // A first visit, when fonts and images arrive after the first paint, is when a page jumps.
 const fontDelayMs = 800;
 
+// Stands in for remote book covers, which can take over 30s: late, and not at their layout size.
+const remoteCover =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600"><rect width="400" height="600"/></svg>';
+
 const routes = [
   '',
   'about/',
@@ -87,6 +91,11 @@ for (const viewport of viewports) {
         await page.route(/\.woff2(\?|$)/, async (fontRoute) => {
           await new Promise((resolve) => setTimeout(resolve, fontDelayMs));
           await fontRoute.continue();
+        });
+        await page.route(/^https:/, async (remoteRoute) => {
+          if (remoteRoute.request().resourceType() !== 'image') return remoteRoute.fallback();
+          await new Promise((resolve) => setTimeout(resolve, fontDelayMs));
+          await remoteRoute.fulfill({ contentType: 'image/svg+xml', body: remoteCover });
         });
         await recordLayoutShifts(page);
         await page.goto(`./${route}`);
