@@ -15,7 +15,10 @@ const { company, logo, labelled = false } = Astro.props;
 ---
 
 <span class="company-tile">
-  {logo && <Image src={logo} alt={labelled ? company : ''} width={28} height={28} />}
+  {/* Eager: printing waits for the load event, which lazy images do not hold back. */}
+  {logo && (
+    <Image src={logo} alt={labelled ? company : ''} width={28} height={28} loading="eager" />
+  )}
   {!logo && (
     <span
       role={labelled ? 'img' : undefined}

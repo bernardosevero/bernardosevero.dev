@@ -18,7 +18,9 @@ const Tag = href ? 'a' : 'div';
       <span class="codex-cover-missing">Cover unavailable</span>
     )}
   </span>
-  <span class="codex-tile__title">{title}</span>
+  <span class="codex-tile__title" title={title}>
+    {title}
+  </span>
   <span class="codex-selected-mark" aria-hidden="true">
     ◆
   </span>
@@ -88,7 +90,14 @@ const Tag = href ? 'a' : 'div';
     object-fit: contain;
     filter: drop-shadow(3px 4px 0 #49271950);
   }
+  /* A rare long title would stretch its whole shelf row; three lines show the title, and
+     the full one stays in the link's name and its tooltip. */
   .codex-tile__title {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
     font-size: var(--text-sm);
     line-height: 1.15;
     text-align: center;

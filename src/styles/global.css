@@ -78,6 +78,12 @@
   .skip-link:focus {
     transform: none;
   }
+  /* Fixed elements repeat on every printed sheet, over the text at each page break. */
+  @media print {
+    .skip-link {
+      display: none;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
