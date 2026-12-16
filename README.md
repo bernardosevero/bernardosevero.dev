@@ -34,6 +34,23 @@ npm test                   # Run browser, layout, and accessibility checks
 
 The first browser-test run may need `npx playwright install chromium`.
 
+## 🔮 Ask the oracle (MCP)
+
+The portfolio has a public, read-only [MCP](https://modelcontextprotocol.io/) server, so an AI assistant can answer questions about Bernardo's profile, projects, posts, and reading list from the published content. It needs no account or key.
+
+```text
+https://mcp.bernardosevero.dev/mcp
+```
+
+Add it to Claude Code or Codex from a terminal:
+
+```sh
+claude mcp add --transport http bernardosevero https://mcp.bernardosevero.dev/mcp
+codex mcp add bernardosevero --url https://mcp.bernardosevero.dev/mcp
+```
+
+Then ask something like "What has Bernardo built with Go?". The [MCP guide](https://bernardosevero.dev/mcp/) covers ChatGPT, Claude, Cursor, Gemini CLI, VS Code, and other clients. To work on the server itself, read [docs/mcp.md](docs/mcp.md).
+
 ## 🧰 The tech stack
 
 - [Astro](https://astro.build/) for static pages and content collections.
