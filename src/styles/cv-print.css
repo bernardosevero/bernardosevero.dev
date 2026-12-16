@@ -1,0 +1,204 @@
+/* Save as PDF prints a conventional CV: no images, no pixel type, plain text that
+   applicant tracking software can read. It shares the page's content, never its look. */
+@media print {
+  @page {
+    margin: 10mm 14mm;
+  }
+
+  .base-navigation,
+  .site-footer,
+  .cv-page::before,
+  .cv-page::after,
+  .cv-sheet::before,
+  .cv-sheet .frame-surface::before,
+  .cv-sheet .iron-corner,
+  .cv-sheet .pixel-icon,
+  .cv-sheet .company-tile,
+  .cv-sheet [aria-hidden='true'],
+  .cv-portrait,
+  .cv-kicker,
+  .cv-actions,
+  .cv-mcp-ribbon,
+  .cv-projects__all {
+    display: none;
+  }
+
+  body {
+    background: #fff;
+  }
+
+  .cv-page,
+  #main-content .cv-sheet,
+  #main-content .cv-sheet .frame-surface {
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  /* The id outranks every component's scoped styles. */
+  /* One size and one face for everything; the rules below only add weight, rules, and space. */
+  #main-content .cv-sheet {
+    --text-md: 10pt;
+    --text-lg: 11pt;
+    --text-2xl: 18pt;
+
+    font-size: var(--text-md);
+    line-height: 1.24;
+  }
+
+  #main-content .cv-sheet * {
+    position: static; /* Positioned text paints last, so it would be extracted out of order. */
+    max-inline-size: none;
+    color: #000;
+    font-family: Calibri, Carlito, 'Helvetica Neue', Arial, sans-serif;
+    font-size: inherit;
+    font-size-adjust: 0.47; /* Calibri's x-height, so wider fallbacks keep its page count. */
+    font-style: normal;
+    letter-spacing: normal;
+    line-height: inherit;
+    text-transform: none;
+  }
+
+  #main-content .cv-sheet a {
+    color: #15c;
+    text-decoration: underline;
+    text-decoration-thickness: from-font;
+    text-underline-offset: auto;
+  }
+
+  /* Skills lead and Education closes, the order recruiters expect on paper. */
+  #main-content .cv-sheet .frame-surface {
+    display: flex;
+    flex-direction: column;
+  }
+
+  #main-content .cv-sheet section {
+    order: 3;
+    padding-top: 8pt;
+  }
+
+  #main-content .cv-sheet .cv-summary {
+    order: 1;
+  }
+
+  #main-content .cv-sheet .cv-skills {
+    order: 2;
+  }
+
+  #main-content .cv-sheet [aria-labelledby='education-heading'] {
+    order: 4;
+  }
+
+  #main-content .cv-sheet .cv-header,
+  #main-content .cv-sheet .cv-identity {
+    display: block;
+    padding: 0;
+    border: 0;
+    text-align: center;
+  }
+
+  #main-content .cv-sheet .cv-name {
+    font-size: var(--text-2xl);
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+
+  #main-content .cv-sheet .cv-meta,
+  #main-content .cv-sheet .cv-print-contact {
+    display: block;
+  }
+
+  #main-content .cv-sheet .cv-heading {
+    display: block;
+    margin-bottom: 3pt;
+    padding-bottom: 0;
+    border-bottom: 0.75pt solid #777;
+    break-after: avoid;
+    font-size: var(--text-lg);
+    text-transform: uppercase;
+  }
+
+  #main-content .cv-sheet .cv-summary p {
+    margin: 0;
+  }
+
+  #main-content .cv-sheet .cv-job {
+    display: block;
+    padding: 0 0 5pt;
+    border: 0;
+    break-inside: avoid;
+  }
+
+  #main-content .cv-sheet .cv-job__role {
+    font-weight: 700;
+  }
+
+  #main-content .cv-sheet .cv-job__when {
+    display: flex;
+    flex: none;
+    flex-direction: column-reverse;
+    text-align: right;
+  }
+
+  #main-content .cv-sheet .cv-job__highlights,
+  #main-content .cv-sheet .cv-projects {
+    display: block;
+    padding: 0 0 0 14pt;
+    list-style: disc;
+  }
+
+  #main-content .cv-sheet :is(.cv-job__highlights, .cv-projects) li {
+    padding: 0;
+  }
+
+  #main-content .cv-sheet .cv-job__highlights li::before {
+    content: none;
+  }
+
+  /* Tag chips become one comma-separated line. */
+  #main-content .cv-sheet .tag-list {
+    display: block;
+    margin: 0;
+    padding: 0;
+  }
+
+  #main-content .cv-sheet .cv-job .tag-list::before {
+    content: 'Tech: ';
+    font-weight: 700;
+  }
+
+  #main-content .cv-sheet .tag-list li {
+    display: inline;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  #main-content .cv-sheet .tag-list li:not(:last-child)::after {
+    content: ', ';
+  }
+
+  #main-content .cv-sheet .cv-skill-groups {
+    gap: 0 12pt;
+    margin: 0;
+  }
+
+  #main-content .cv-sheet .cv-label::after {
+    content: ':';
+  }
+
+  #main-content .cv-sheet .cv-education {
+    flex-direction: row;
+    padding: 0;
+  }
+
+  #main-content .cv-sheet .cv-education > div {
+    flex: 1;
+  }
+
+  #main-content .cv-sheet .cv-education__coursework {
+    margin: 0;
+  }
+}

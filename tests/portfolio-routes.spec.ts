@@ -297,10 +297,27 @@ test('About prints as a plain CV without navigation', async ({ page }) => {
   ).toBe('avoid');
   // Paper has no links, so the printed resume spells out the profiles and drops the actions.
   await expect(page.locator('.cv-print-contact')).toHaveText(
-    'linkedin.com/in/bernardosevero/ · github.com/bernardosevero',
+    / · linkedin\.com\/in\/bernardosevero · github\.com\/bernardosevero$/,
   );
   await expect(page.getByRole('button', { name: 'Save as PDF' })).toBeHidden();
-  await expect(page.locator('.cv-portrait')).toBeHidden();
+  // A conventional CV: no picture, logo, icon, or pixel type, with Skills before Experience.
+  await expect(
+    page.locator('.cv-sheet :is(img, svg, .company-tile)').filter({ visible: true }),
+  ).toHaveCount(0);
+  const pixelType = await page
+    .locator('.cv-sheet *')
+    .evaluateAll(
+      (elements) =>
+        elements.filter((element) => !getComputedStyle(element).fontFamily.startsWith('Calibri'))
+          .length,
+    );
+  expect(pixelType).toBe(0);
+  const sectionTop = (name: string) =>
+    page
+      .getByRole('heading', { name, exact: true })
+      .evaluate((element) => element.getBoundingClientRect().top);
+  expect(await sectionTop('Skills')).toBeLessThan(await sectionTop('Experience'));
+  expect(await sectionTop('Side projects')).toBeLessThan(await sectionTop('Education'));
   // Bug: fixed elements repeat on every sheet, so "Skip to content" printed inside the text.
   await expect(page.locator('.skip-link')).toBeHidden();
   // Bug: text extracted from the PDF lost the spaces between italic words.
@@ -322,25 +339,6 @@ test('Save as PDF from Home opens the resume and its print dialog', async ({ pag
   await page.getByRole('link', { name: 'Save as PDF', exact: true }).click();
   await expect(page).toHaveURL(/\/about\/$/);
   await expect(page.locator('html')).toHaveAttribute('data-printed', '');
-});
-
-// Bug: lazy logos do not hold back the load event, so a resume opened straight into its print
-// dialog showed empty boxes for the companies.
-test('the resume print link waits for the company logos', async ({ page }) => {
-  await page.addInitScript(() => {
-    window.print = () => {
-      const logos = [...document.querySelectorAll<HTMLImageElement>('.cv-job img')];
-      const loaded = logos.filter((logo) => logo.complete && logo.naturalWidth > 0);
-      document.documentElement.dataset.printed = `${loaded.length} of ${logos.length}`;
-    };
-  });
-  await page.goto('./about/#print');
-  const logoCount = await page.locator('.cv-job img').count();
-  expect(logoCount).toBeGreaterThan(0);
-  await expect(page.locator('html')).toHaveAttribute(
-    'data-printed',
-    `${logoCount} of ${logoCount}`,
-  );
 });
 
 for (const width of [320, 390, 760, 1024, 1586]) {
