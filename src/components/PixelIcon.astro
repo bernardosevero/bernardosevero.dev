@@ -13,7 +13,8 @@ interface Props {
     | 'download'
     | 'pin'
     | 'cap'
-    | 'oracle';
+    | 'oracle'
+    | 'quill';
   size?: number;
 }
 
@@ -59,6 +60,18 @@ const { name, size = 28 } = Astro.props;
         <path fill="#f8d77f" d="M18 7h2v2h-2Zm-4 4h2v2h-2Z" />
         <path fill="#80502b" stroke="#352014" stroke-width="2" d="M9 22h14l3 7H6Z" />
         <path fill="none" stroke="#d8af61" stroke-width="2" d="M10 25h12" />
+      </>
+    )}
+    {name === 'quill' && (
+      <>
+        <path
+          fill="#f9e5b1"
+          stroke="#352014"
+          stroke-width="2"
+          d="M28 3 18 5 10 14 8 22 16 20 25 12Z"
+        />
+        <path fill="none" stroke="#b58242" stroke-width="2" d="M24 7 5 28" />
+        <path fill="#352014" d="M3 27h4v3H3Z" />
       </>
     )}
     {name === 'briefcase' && (

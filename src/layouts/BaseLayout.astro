@@ -46,6 +46,15 @@ const socialImageAlt =
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Inline and before any other style: Chromium drops the incoming transition when it resolves
+         styles once without this opt-in. SiteNavigation.astro styles the gem's hop. -->
+    <style is:inline>
+      @media (hover: hover) and (width > 520px) and (prefers-reduced-motion: no-preference) {
+        @view-transition {
+          navigation: auto;
+        }
+      }
+    </style>
     <!-- Lets CSS lay out scripted widgets in their final state from the first paint. -->
     <script is:inline>
       document.documentElement.classList.add('js');

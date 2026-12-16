@@ -133,8 +133,8 @@ const roleLine = employment ? `${role} · ${employment}` : role;
     text-align: right;
   }
 
+  /* One sentence: it may span the sheet. */
   .cv-job__description {
-    max-inline-size: 33em; /* Under 80 characters a line. */
     color: var(--ink-soft);
     font-family: var(--font-text);
     font-size: var(--text-xs);
@@ -153,10 +153,10 @@ const roleLine = employment ? `${role} · ${employment}` : role;
 
   .cv-job__highlights li {
     position: relative;
-    max-inline-size: 33em; /* Under 80 characters a line. */
+    max-inline-size: 44em; /* About 100 characters a line: wide enough to fill the sheet. */
     padding-left: 24px;
     font-family: var(--font-text);
-    font-size: var(--text-xs);
+    font-size: var(--text-sm);
     line-height: 1.5;
   }
 
@@ -170,12 +170,6 @@ const roleLine = employment ? `${role} · ${employment}` : role;
     background: var(--wood);
     box-shadow: inset 2px 2px var(--wood-light);
     transform: rotate(45deg);
-  }
-
-  @media (width <= 900px) {
-    .cv-job__highlights li {
-      font-size: var(--text-sm);
-    }
   }
 
   @media (width <= 520px) {

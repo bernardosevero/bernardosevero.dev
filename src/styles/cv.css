@@ -96,9 +96,10 @@
   padding-top: 30px;
 }
 
-/* One column: two columns split the summary's sentences across the gap. */
+/* One column: two columns split the summary's sentences across the gap. It shares the role
+   highlights' size and measure, so the CV's prose reads at one size. */
 .cv-summary p {
-  max-inline-size: 33em; /* Under 80 characters a line. */
+  max-inline-size: 44em; /* About 100 characters a line: wide enough to fill the sheet. */
   margin-top: 14px;
   font-family: var(--font-text);
   font-size: var(--text-sm);
@@ -298,6 +299,7 @@
 
   .base-navigation,
   .site-footer,
+  .cv-portrait,
   .cv-actions,
   .cv-projects__all,
   .cv-sheet > .iron-corner,
@@ -326,12 +328,7 @@
   }
 
   .cv-header {
-    grid-template-columns: 96px minmax(0, 1fr);
-  }
-
-  .cv-portrait {
-    width: 96px;
-    box-shadow: none;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .cv-kicker,
@@ -346,6 +343,16 @@
   .cv-heading,
   .cv-header {
     border-color: #999;
+  }
+
+  /* Upright: PDF text extraction, as in applicant tracking, ran italic words together. */
+  .cv-sheet :is(.cv-job__description, .cv-education__coursework) {
+    font-style: normal;
+  }
+
+  /* A section title never ends a sheet on its own. */
+  .cv-heading {
+    break-after: avoid;
   }
 
   .cv-sheet .tag-list li {
