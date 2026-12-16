@@ -22,3 +22,6 @@ src/components/posthog.astro
 
 # Lighthouse CI reports
 .lighthouseci/
+
+# TasteLab round history, local to each checkout
+.tastelab/rounds/
