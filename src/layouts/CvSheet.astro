@@ -19,11 +19,13 @@ import { getCollection, getEntry } from 'astro:content';
 import '../styles/portfolio.css';
 import '../styles/social-link.css';
 import '../styles/cv.css';
+import '../styles/cv-print.css';
 
 const about = await getEntry('pages', 'about');
 if (!about || about.data.kind !== 'about')
   throw new Error('The About content entry is missing or invalid.');
 const cv = about.data;
+const printedLinks = [new URL(basePath, Astro.site).href, ...cv.links.map(({ url }) => url)];
 const structuredData = [personSchema(cv, new URL(basePath, Astro.site))];
 
 // Side projects mirror the Projects list order; only verified destinations become links.
@@ -65,9 +67,14 @@ const sideProjects = selectSideProjects(visibleProjects, companies).map((data) =
           <PixelIcon name="pin" size={18} />
           {[cv.location, ...cv.focus].join(' · ')}
         </p>
-        {/* Paper has no links to click, so the printed resume spells the profiles out. */}
+        {/* Printed only. */}
         <p class="cv-print-contact">
-          {cv.links.map(({ url }) => url.replace(/^https:\/\/(www\.)?/, '')).join(' · ')}
+          {printedLinks.map((url, index) => (
+            <>
+              {index > 0 && ' · '}
+              <a href={url}>{url.replace(/^https:\/\/(www\.)?|\/$/g, '')}</a>
+            </>
+          ))}
         </p>
       </div>
       <nav id="contact" class="cv-actions" aria-label="Professional profiles">
@@ -167,7 +174,8 @@ const sideProjects = selectSideProjects(visibleProjects, companies).map((data) =
             <li>
               {project.url ? (
                 <a class="cv-projects__title" href={project.url}>
-                  {project.title} <span aria-hidden="true">↗</span>
+                  {project.title}
+                  <span aria-hidden="true">↗</span>
                 </a>
               ) : (
                 <span class="cv-projects__title">{project.title}</span>

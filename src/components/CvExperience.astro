@@ -182,19 +182,4 @@ const roleLine = employment ? `${role} · ${employment}` : role;
       text-align: left;
     }
   }
-
-  @media print {
-    .cv-job__highlights li {
-      font-size: var(--text-xs);
-    }
-
-    .cv-job {
-      break-inside: avoid;
-    }
-
-    .cv-job__when,
-    .cv-job__description {
-      color: #000;
-    }
-  }
 </style>

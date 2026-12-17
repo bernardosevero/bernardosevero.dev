@@ -70,7 +70,7 @@ PostHog's **Web analytics → Web vitals** tab must stay green at p90 for every 
 - **In the PR:** fill the template's **Web vitals (p90)** line with the lab result and production's current p90, or say it was not checked. A percentile on a few dozen samples is noise, so name the sample count.
 - **After deploy:** read the tab again once a day of visits has arrived. A page that left green gets a fix before other work.
 - **Finding a shift:** open a poor `$web_vitals` event for the page. `posthog.astro` turns on PostHog's web vitals attribution for CLS, so the event names the element that moved most (`largestShiftTarget`), when, and by how much (`largestShiftTime`, `largestShiftValue`).
-- **Common causes here:** a script that changes layout after the first paint (gate it on the `js` class `BaseLayout` sets before paint, as `/posts/` and `/reading/` do), an image without `width` and `height`, or a font loaded outside Astro's fonts API.
+- **Common causes here:** a linked stylesheet (`astro.config.mjs` inlines them all: when a page's own sheet came after the shared one, anything that measured layout in between made Chrome record a shift of up to 0.5), a script that changes layout after the first paint (gate it on the `js` class `BaseLayout` sets before paint, as `/posts/` and `/reading/` do), an image without `width` and `height`, or a font loaded outside Astro's fonts API.
 
 ## Rollback and ownership
 
