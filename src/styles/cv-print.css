@@ -1,5 +1,4 @@
-/* Save as PDF prints a conventional CV: no images, no pixel type, plain text that
-   applicant tracking software can read. It shares the page's content, never its look. */
+/* Save as PDF: a conventional CV. */
 @media print {
   @page {
     margin: 10mm 14mm;
@@ -37,7 +36,6 @@
   }
 
   /* The id outranks every component's scoped styles. */
-  /* One size and one face for everything; the rules below only add weight, rules, and space. */
   #main-content .cv-sheet {
     --text-md: 10pt;
     --text-lg: 11pt;
@@ -48,12 +46,12 @@
   }
 
   #main-content .cv-sheet * {
-    position: static; /* Positioned text paints last, so it would be extracted out of order. */
+    position: static; /* Keeps extracted text in reading order. */
     max-inline-size: none;
     color: #000;
     font-family: Calibri, Carlito, 'Helvetica Neue', Arial, sans-serif;
     font-size: inherit;
-    font-size-adjust: 0.47; /* Calibri's x-height, so wider fallbacks keep its page count. */
+    font-size-adjust: 0.47; /* Calibri's, so fallbacks fit one page. */
     font-style: normal;
     letter-spacing: normal;
     line-height: inherit;
@@ -67,7 +65,6 @@
     text-underline-offset: auto;
   }
 
-  /* Skills lead and Education closes, the order recruiters expect on paper. */
   #main-content .cv-sheet .frame-surface {
     display: flex;
     flex-direction: column;
@@ -156,7 +153,6 @@
     content: none;
   }
 
-  /* Tag chips become one comma-separated line. */
   #main-content .cv-sheet .tag-list {
     display: block;
     margin: 0;

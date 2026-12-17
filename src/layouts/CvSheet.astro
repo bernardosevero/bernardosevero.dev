@@ -67,7 +67,7 @@ const sideProjects = selectSideProjects(visibleProjects, companies).map((data) =
           <PixelIcon name="pin" size={18} />
           {[cv.location, ...cv.focus].join(' · ')}
         </p>
-        {/* Printed only: paper has no links to click, so the PDF spells the addresses out. */}
+        {/* Printed only. */}
         <p class="cv-print-contact">
           {printedLinks.map((url, index) => (
             <>

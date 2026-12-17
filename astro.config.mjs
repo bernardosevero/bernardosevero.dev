@@ -11,8 +11,7 @@ export default defineConfig({
   base: env.BASE_PATH || '/',
   output: 'static',
   devToolbar: { enabled: false },
-  // A shared sheet can arrive before a page's own. Anything that measures layout in that gap, as a
-  // browser extension may, makes Chrome record a large layout shift nobody sees. Inline, no gap.
+  // A linked sheet that arrives late can count as a layout shift (docs/deployment.md#web-vitals).
   build: { inlineStylesheets: 'always' },
   // Fonts never swap in after the first paint (display: optional), so text cannot move when
   // one arrives late; BaseLayout preloads the faces used above the fold so they rarely do.

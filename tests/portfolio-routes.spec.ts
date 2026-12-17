@@ -300,7 +300,6 @@ test('About prints as a plain CV without navigation', async ({ page }) => {
     / · linkedin\.com\/in\/bernardosevero · github\.com\/bernardosevero$/,
   );
   await expect(page.getByRole('button', { name: 'Save as PDF' })).toBeHidden();
-  // A conventional CV: no picture, logo, icon, or pixel type, with Skills before Experience.
   await expect(
     page.locator('.cv-sheet :is(img, svg, .company-tile)').filter({ visible: true }),
   ).toHaveCount(0);

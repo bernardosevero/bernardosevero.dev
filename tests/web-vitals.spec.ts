@@ -119,8 +119,7 @@ for (const viewport of viewports) {
   }
 }
 
-// Bug: production recorded 0.16 to 0.5 CLS on /about/ and /system/. Their own stylesheet arrived
-// after the shared one, and measuring layout in between made Chrome count the restyle as a shift.
+// Bug: a late stylesheet counted as a layout shift of up to 0.5 on /about/ and /system/.
 for (const route of routes) {
   test(`/${route} does not shift when layout is measured before styles arrive`, async ({
     page,

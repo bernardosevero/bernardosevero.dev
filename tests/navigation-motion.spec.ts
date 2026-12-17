@@ -72,7 +72,7 @@ test('the gem hops between pages without capturing the rest of the page', async 
 test('the gem hops when the stylesheet arrives late (bug: Chromium dropped the transition)', async ({
   page,
 }) => {
-  // Styles are inline today (astro.config.mjs), so this delay bites only if a sheet is linked again.
+  // No effect while styles are inline (astro.config.mjs).
   await page.route('**/*.css', async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 150));
     await route.continue();
