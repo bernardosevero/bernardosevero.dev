@@ -16,6 +16,8 @@ Take the first rung that fits:
 3. **A guide in `docs/`**, for architecture, deployment runbooks, and contracts people read, reached from the AGENTS.md guide table.
 4. **AGENTS.md**, when nothing above can carry it.
 
+A new file in `docs/` needs the owner to ask for that document in the current conversation. Otherwise extend the guide whose scope already covers the change, or put the context in the PR description.
+
 Write rules as invariants ("every tool is read-only") and say how each is enforced, as `[test]` or `[review]` in the [MCP guide](../../../docs/mcp.md#invariants) does. State each fact once and link to it elsewhere.
 
 ## When instructions and code disagree
