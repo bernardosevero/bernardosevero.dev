@@ -68,7 +68,7 @@ jobs:
 
   # Lighthouse audits the root build, without analytics, as a phone visitor would load it. Accessibility, best
   # practices, SEO, and layout shift fail the run; performance scores only warn, because a
-  # shared runner's CPU makes them noisy (lighthouserc.json, docs/deployment.md#web-vitals).
+  # shared runner's CPU makes them noisy (lighthouserc.json, .agents/skills/verifying-changes/SKILL.md#web-vitals).
   lighthouse:
     runs-on: ubuntu-latest
     timeout-minutes: 20

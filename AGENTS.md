@@ -23,33 +23,35 @@ The MCP Worker in `mcp/` is a separate package; its commands are in the [MCP gui
 
 ## Read before changing
 
-| Task | Guide |
+| Area | Guide |
 | --- | --- |
 | Routes, layouts, architecture | [Architecture](docs/architecture.md) |
-| Code, scripts, tests | [Code review](docs/code-review.md) |
-| UI, styles, accessibility | [Design system](docs/design-system.md) and live `/system/` |
-| Editorial content or imports | [Content](docs/content.md) |
-| Builds, CI, deployment, base paths | [Deployment](docs/deployment.md) |
+| Code and scripts | [Code review](docs/code-review.md) |
+| Builds, CI, deployment, hosting | [Deployment](docs/deployment.md) |
 | MCP server or the `/api/v1/` snapshot | [MCP server](docs/mcp.md) |
-| Creating or editing a skill | [Skills](docs/skills.md) |
 
 ## Skills
 
-Invoke the matching skill before starting. Skills live in `.agents/skills/`, with pointers in `.claude/skills/`.
+Each row is a trigger: it fires on what the change contains, whether you are writing it or reviewing it. Invoke the matching skill **first**. Skills live in `.agents/skills/`, with pointers in `.claude/skills/`.
 
-| Task | Skill |
+| Trigger | Skill |
 | --- | --- |
+| Any change a visitor can see: styles, components, layouts, route markup, motion, `/system/` | [`designing-ui`](.agents/skills/designing-ui/SKILL.md) |
+| Adding or editing anything in `src/content/` | [`editing-content`](.agents/skills/editing-content/SKILL.md) |
+| Content, routes, head metadata, headings, images, crawl files, or structured data | [`working-with-seo`](.agents/skills/working-with-seo/SKILL.md) |
+| Changing what a test asserts or sets up, or fixing a bug | [`writing-tests`](.agents/skills/writing-tests/SKILL.md) |
+| Running the checks below before reporting done | [`verifying-changes`](.agents/skills/verifying-changes/SKILL.md) |
 | Adding or changing an MCP tool, or the snapshot it reads | [`implementing-mcp-tools`](.agents/skills/implementing-mcp-tools/SKILL.md) |
-| Writing a pull request title or body | [`writing-pr-descriptions`](.agents/skills/writing-pr-descriptions/SKILL.md) |
 | Scaffolding a project entry | [`add-project`](.agents/skills/add-project/SKILL.md) |
 | Importing books from Notion | [`sync-notion-books`](.agents/skills/sync-notion-books/SKILL.md) |
-| Content, routes, head metadata, headings, images, crawl files, or structured data | [`working-with-seo`](.agents/skills/working-with-seo/SKILL.md) |
+| Writing a pull request title or body | [`writing-pr-descriptions`](.agents/skills/writing-pr-descriptions/SKILL.md) |
+| Editing AGENTS.md, `docs/`, or any skill or rule file | [`editing-agents-md`](.agents/skills/editing-agents-md/SKILL.md) |
 
 ## Product and content
 
 - English for code, comments, docs, commits, frontmatter, and UI (`lang="en"`). Prose is precise and warm, without inflated claims or excessive RPG jokes.
 - Never invent employers, responsibilities, metrics, testimonials, dates, ratings, or outcomes. Preserve supplied facts and names, remove confidential details, and publish only complete, verified content.
-- Editorial prose lives in `src/content/`; behavior and reusable configuration live in code. Drafts and Notion rules are in the [content guide](docs/content.md).
+- Editorial prose lives in `src/content/`; behavior and reusable configuration live in code. Drafts and Notion rules are in [`editing-content`](.agents/skills/editing-content/SKILL.md).
 - Core reading and navigation work without JavaScript. Every public page has useful metadata, canonical and social URLs, and a logical heading outline. Unfinished routes stay honestly unavailable.
 
 ## Implementation contracts
@@ -58,7 +60,7 @@ Invoke the matching skill before starting. Skills live in `.agents/skills/`, wit
 - No server runtime. The only server code is the read-only MCP Worker in `mcp/`, a separate deploy.
 - Routes in `src/pages/`, shells in `src/layouts/`, components in `src/components/`, assets in `public/` or `src/assets/`, references and process notes in `docs/`.
 - Build internal paths from `import.meta.env.BASE_URL`, so both `/` and `/bernardosevero.dev/` work.
-- Shared styles, `/system/` specimens, and `tests/design-consistency.spec.ts` follow the [design system](docs/design-system.md). Changing a test contract on purpose needs user direction and matching documentation.
+- Shared styles, `/system/` specimens, and `tests/design-consistency.spec.ts` follow [`designing-ui`](.agents/skills/designing-ui/SKILL.md). Changing a test contract on purpose needs user direction and matching documentation.
 
 ## Code review rules
 
@@ -80,8 +82,8 @@ Cumulative; apply every matching row.
 | Documentation only | Check links, commands, and consistency. Markdown is excluded from Prettier. |
 | Code or configuration | `npm run check`, `npm run format:check`, `npm run lint:css`, `npm run build`. |
 | Editorial content | Check and build; review facts, links, headings, draft visibility, and the affected pages at phone and desktop widths. |
-| Routes, UI, behavior, accessibility, or shared styles | Full `npm test` at both base paths ([how](docs/deployment.md#local-verification)); inspect affected pages per the [design system](docs/design-system.md#visual-verification). |
-| Anything a visitor loads: pages, styles, scripts, fonts, images | Keep PostHog web vitals green at p90; see [Web vitals](docs/deployment.md#web-vitals). |
+| Routes, UI, behavior, accessibility, or shared styles | Full `npm test` at both base paths ([how](.agents/skills/verifying-changes/SKILL.md#local-verification)); inspect affected pages per [`designing-ui`](.agents/skills/designing-ui/SKILL.md#visual-verification). |
+| Anything a visitor loads: pages, styles, scripts, fonts, images | Keep PostHog web vitals green at p90; see [Web vitals](.agents/skills/verifying-changes/SKILL.md#web-vitals). |
 | MCP snapshot, serializer, or Worker | The matching rows in the [MCP guide](docs/mcp.md#verification). |
 | Build, test, or deployment pipeline | Both base-path suites locally; deployment must keep depending on passing checks. |
 
@@ -89,6 +91,7 @@ Report changes, results, and anything incomplete, keeping automated checks apart
 
 ## Boundaries and Git
 
+- When an instruction file and the code disagree, follow the code and fix the instruction in the same diff.
 - Preserve unrelated user changes. Commit, push, deploy, force-push, delete broadly, or change external services (Notion included) only when the task authorizes it; using a skill does not.
 - Never commit secrets, private URLs, `node_modules/`, `.astro/`, `dist/`, browser binaries, or test artifacts.
 - The repository is public: diffs, PRs, and issue comments hold only what it already publishes. No session notes, unpublished employer detail, or tokens.

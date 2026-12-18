@@ -11,7 +11,7 @@ export default defineConfig({
   base: env.BASE_PATH || '/',
   output: 'static',
   devToolbar: { enabled: false },
-  // A linked sheet that arrives late can count as a layout shift (docs/deployment.md#web-vitals).
+  // A linked sheet that arrives late can count as a layout shift (.agents/skills/verifying-changes/SKILL.md#web-vitals).
   build: { inlineStylesheets: 'always' },
   // Fonts never swap in after the first paint (display: optional), so text cannot move when
   // one arrives late; BaseLayout preloads the faces used above the fold so they rarely do.
