@@ -40,7 +40,7 @@ Print (`src/styles/cv-print.css`), from Save as PDF:
 - Centered name and addresses, ruled uppercase headings, skills and tech as comma lists.
 - Order: Summary, Skills, Experience, Side projects, Education.
 - Drops every image, icon, logo, action, and the MCP ribbon.
-- No italics: extracted PDF text lost the spaces between italic words.
+- No italics.
 - Each role stays on one page.
 
 ## Shared page geometry

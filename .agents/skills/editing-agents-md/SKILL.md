@@ -28,11 +28,11 @@ First rung that fits:
 
 ## When instructions and code disagree
 
-Follow the code and fix the instruction in the same diff. A stale instruction gets followed confidently, so it costs more than a missing one.
+Follow the code and fix the instruction in the same diff.
 
 ## Repository skills
 
 - `.agents/skills/<name>/SKILL.md` is the source. Long reference material goes in `references/`, linked from a table that says when to read each file.
-- `.claude/skills/<name>/SKILL.md` is a pointer that repeats only the frontmatter, because symlinks do not survive a Windows checkout. Change a description in both.
+- `.claude/skills/<name>/SKILL.md` is a pointer that repeats only the frontmatter, not a symlink. Change a description in both.
 - `.claude/rules/<name>.md` takes `paths:` frontmatter, so Claude Code loads it only when matching files change. Keep it to a line naming the skill. Codex ignores these files, so the AGENTS.md table stays the source of truth.
 - When a content schema or script changes, update the matching skill in the same task. Content scripts parse flags strictly with Node's `parseArgs` (unknown or valueless flags fail), so skills pass only documented flags.

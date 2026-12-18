@@ -33,7 +33,7 @@ Card image, first match wins:
 
 1. **Added image:** `image: ./images/<slug>.<ext>`, an owner-supplied file in `src/content/projects/images/`.
 2. **Link preview:** the og:image of the main link, saved to `src/assets/projects/og/<slug>.<ext>` by `npm run content:fetch-project-images`.
-   - Run by hand, so builds never depend on other servers.
+   - Run by hand, never in the build.
    - Skips drafts, added images, and saved files (`-- --force` replaces one). Never edits content.
    - Review and commit what it saves.
 3. **Default:** `src/assets/projects/default.webp`, a crop of the village scene.

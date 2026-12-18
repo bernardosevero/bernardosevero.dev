@@ -4,9 +4,6 @@
 
 Vanilla CSS with Astro, no styling framework. Revisit only with the owner's direction.
 
-- Why: the vocabulary is small (timber, parchment, pixel corners, ornaments), Astro scopes component styles at no runtime cost, and tokens keep choices consistent.
-- Cost: CSS needs deliberate names and structure. Review and `/system/` catch drift.
-
 ## CSS ownership
 
 | Layer | Location | Owns |
@@ -43,15 +40,14 @@ Roles live in `tokens.css`:
 
 - **Text face:** prose, CV summary and roles, project summaries. At 700: post and project titles, often sentence-length.
 - **Pixel faces:** everything else. Decorative page titles, other names and headings (book titles, `h2` in prose), labels, stats, tags, dates, buttons, the intro under each page title.
-- **VT323 for navigation and Save as PDF:** Tiny5's M and V read as N and Y in short labels.
+- Navigation and Save as PDF use VT323.
 - Pixel type is thematic, not permission for cramped sizes.
 
 Fonts:
 
 - Self-hosted from Fontsource through Astro's fonts API in `astro.config.mjs`. Licenses in `public/licenses/`.
 - Every face uses `font-display: optional`, so a late font never shifts text ([web vitals](../../verifying-changes/SKILL.md#web-vitals)).
-- `BaseLayout` preloads Tiny5, VT323, and regular and bold Alegreya. Bold carries post, project, and CV titles.
-- Tiny5 replaced Pixelify Sans: its capitals keep C, B, G, and 5 apart at label sizes.
+- `BaseLayout` preloads Tiny5, VT323, and regular and bold Alegreya.
 
 Sizes:
 
@@ -61,7 +57,3 @@ Sizes:
 - Size label columns from content (`max-content`, `subgrid`), never a pixel width tuned to one font.
 
 `.prose` in `global.css` alone owns long-form reading (posts and reviews): a `68ch` measure in the text face, with pixel accents. Its descendant rules use `:where()` so routes can refine them. Routes add only page composition.
-
-## Scenery
-
-`public/images/village.webp` is the decorative backdrop: the supplied mockup, with every panel and control removed by an image model. It holds no text or interface; everything functional is HTML on top.

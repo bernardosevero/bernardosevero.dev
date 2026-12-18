@@ -27,7 +27,7 @@ Each component's file is its reference. This page lists only the rules the file 
 - Both need a hovering pointer and the single-row layout, so a prop never covers a label.
 - Between pages, the gem hops through a cross-document view transition, above `520px` only.
 - The opt-in sits inline at the top of `BaseLayout`'s head: Chromium drops the hop if it resolves styles first.
-- Only the gem is captured, so the new page paints at once and stays clickable.
+- Only the gem is captured.
 - No support: plain navigation. Phones and reduced motion: no menu motion.
 
 ## Content

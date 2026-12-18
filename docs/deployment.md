@@ -8,21 +8,18 @@ Production: `https://bernardosevero.dev`. GitHub Actions uploads the static buil
 - Only the root build is uploaded, only from `main`, only after all checks pass. Pull requests and other branches never publish.
 - No preview stage: verify locally with [`verifying-changes`](../.agents/skills/verifying-changes/SKILL.md), then merge.
 - Dependabot (`.github/dependabot.yml`) opens weekly update PRs for the site, the MCP Worker, and workflow actions. Minor and patch npm updates share one PR per package; action updates share one PR. They run the same CI and merge only after review.
-- The Pages project's own Git deployments stay off (**Settings > Builds**: no automatic production deployments, previews **None**). When both paths were on, an untested build went live first and stayed live when tests failed.
+- The Pages project's own Git deployments stay off (**Settings > Builds**: no automatic production deployments, previews **None**).
 
 ## Recovery setup
 
-The project, domain, and redirects exist. These steps rebuild them; never create duplicates. The unrelated Worker also named `bernardosevero-dev` is a separate resource.
+Rebuild only; never duplicate. The Worker also named `bernardosevero-dev` is unrelated.
 
-1. Create a **Direct Upload** Pages project `bernardosevero-dev`, production branch `main`: `npx wrangler@4 pages project create bernardosevero-dev --production-branch=main`.
-2. Create an API token with **Account > Cloudflare Pages > Edit** on the domain's account.
-3. In GitHub **Settings > Secrets and variables > Actions**:
-   - Secrets: `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`.
-   - Variables (public, they ship in the HTML): `PUBLIC_POSTHOG_KEY`, `PUBLIC_POSTHOG_HOST`, `PUBLIC_POSTHOG_UI_HOST`. Production builds fail without the first two.
-   - Host: `https://t.bernardosevero.dev`, PostHog's managed reverse proxy, so ad blockers keep events. Its `CNAME` record stays DNS only.
-   - UI host: `https://us.posthog.com`; the toolbar needs it behind a proxy.
-4. After a deploy, add `bernardosevero.dev` under **Custom domains**; a DNS record alone is not enough. The zone must be in the same account. Keep email records.
-5. Redirect `www`: a Bulk Redirect to `https://bernardosevero.dev` (301, preserve query string, subpath matching, preserve path suffix) and a proxied `A` record `www` → `192.0.2.1`. The same `redirect_www` list sends `bernardosevero-dev.pages.dev` to the domain, without subdomains.
+- [ ] Direct Upload Pages project `bernardosevero-dev`, branch `main`: `npx wrangler@4 pages project create bernardosevero-dev --production-branch=main`.
+- [ ] API token with **Account > Cloudflare Pages > Edit**.
+- [ ] GitHub Actions secrets `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`.
+- [ ] GitHub Actions variables `PUBLIC_POSTHOG_KEY`, `PUBLIC_POSTHOG_HOST` (`https://t.bernardosevero.dev`, the managed proxy; its `CNAME` stays DNS only), `PUBLIC_POSTHOG_UI_HOST` (`https://us.posthog.com`). Production builds fail without the first two.
+- [ ] After a deploy, add `bernardosevero.dev` under **Custom domains**, same account. Keep email records.
+- [ ] Bulk Redirect list `redirect_www`: `www` and `bernardosevero-dev.pages.dev` (no subdomains) to `https://bernardosevero.dev`, 301, query string and path suffix kept, subpath matching. Plus a proxied `A` record `www` → `192.0.2.1`.
 
 ## MCP Worker
 
@@ -37,7 +34,7 @@ The Worker `bernardosevero-mcp` on `mcp.bernardosevero.dev`, separate from Pages
 
 ## Hosting files
 
-- `public/_headers` sets one-year Strict-Transport-Security on every host the project serves. `.dev` is HSTS-preloaded, so browsers already require HTTPS; the header covers clients without that list.
+- `public/_headers` sets one-year Strict-Transport-Security on every host the project serves.
 - `public/_redirects` (Pages format) redirects removed routes. Use exact rules: a `/projects/*` wildcard also matches `/projects/` and loops.
 - Non-root builds ignore both files.
 

@@ -37,7 +37,7 @@ Target WCAG 2.2 AA. The axe checks cover 2.1 AA and supplement manual review.
 - Compare before and after screenshots of affected routes at phone and desktop widths.
 - Shared-layout changes: 320, 390, 760, 1024, and 1586px, `/system/` included.
 - Check overflow, wrapping, console errors, keyboard order, focus, and reduced motion. Record motion changes.
-- A passing build does not prove visual fidelity. Report differences and checks you could not run.
+- Report differences and checks you could not run.
 - Never commit captures.
 
 ## Maintaining `/system/`
