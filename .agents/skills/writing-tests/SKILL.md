@@ -5,8 +5,11 @@ description: Rules for adding or changing a test in `tests/` (Playwright) or `mc
 
 # Writing tests
 
-1. **A bug fix starts with its test.** Write a test that reproduces the bug, confirm it fails without the fix, and name the bug in the test. When a test double hid the bug, make the double behave like the real dependency.
-2. **Assert behavior, not implementation.** Test what a visitor or caller sees. Cover the edges that matter here: empty collections, valid zero values, unsupported keys, focus, and missing markup.
-3. **Stay off the network.** `playwright.config.ts` makes every host but `127.0.0.1` and `localhost` fail at once, so a remote cover or analytics call can never stall a page's load event. A test that needs a remote response fulfills it with `page.route`. Worker tests replace `fetch` with `vi.stubGlobal` ([MCP guide](../../../docs/mcp.md#platform-facts)).
-4. **Contracts are not weakened.** `tests/design-consistency.spec.ts` and the SEO, accessibility, and web-vitals budgets change only with the owner's direction and matching documentation. Never loosen an assertion to make it pass.
-5. **Run it at both base paths** for anything a route renders ([how](../verifying-changes/SKILL.md#local-verification)); iterate on one file with `npm test -- tests/<file>.spec.ts`, then run the full suite.
+1. **A bug fix starts with its test.** Reproduce the bug, confirm the test fails without the fix, and name the bug in it. If a test double hid the bug, make the double behave like the real dependency.
+2. **Assert behavior, not implementation.** Test what a visitor or caller sees. Cover empty collections, valid zero values, unsupported keys, focus, and missing markup.
+3. **Stay off the network.**
+   - `playwright.config.ts` makes every host except `127.0.0.1` and `localhost` fail at once, so remote covers or analytics never stall a load.
+   - A test that needs a remote response fulfills it with `page.route`.
+   - Worker tests replace `fetch` with `vi.stubGlobal` ([MCP guide](../../../docs/mcp.md#platform-facts)).
+4. **Never weaken a contract.** `tests/design-consistency.spec.ts` and the SEO, accessibility, and web-vitals budgets change only with the owner's direction and matching docs. Never loosen an assertion to pass.
+5. **Run at both base paths** for anything a route renders ([how](../verifying-changes/SKILL.md#local-verification)). Iterate with `npm test -- tests/<file>.spec.ts`, then run the full suite.

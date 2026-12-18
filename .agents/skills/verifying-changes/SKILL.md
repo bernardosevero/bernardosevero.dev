@@ -5,11 +5,11 @@ description: How to run the checks AGENTS.md requires: local setup, both base pa
 
 # Verifying changes
 
-[AGENTS.md](../../../AGENTS.md#verification-by-change) says which checks a change needs; this skill says how to run them.
+[AGENTS.md](../../../AGENTS.md#verification-by-change) says which checks a change needs. This skill says how to run them.
 
 ## Local verification
 
-Use Node.js 24:
+Node.js 24:
 
 ```sh
 npm ci
@@ -21,9 +21,11 @@ npm run build
 npm test
 ```
 
-Copy `.env.example` to `.env` for a new checkout; shell and CI values override it. Leave the PostHog values empty unless you want analytics from that build. Cloudflare credentials are deployment-only and never public variables.
+- New checkout: copy `.env.example` to `.env`. Shell and CI values override it.
+- Leave the PostHog values empty unless you want analytics from that build.
+- Cloudflare credentials are deployment-only, never public variables.
 
-Run the suite at the legacy base path too, in a fresh shell, then rebuild with root defaults before any manual upload of `dist/`:
+Then run the suite at the legacy base path, in a fresh shell. Rebuild with root defaults before any manual upload of `dist/`:
 
 ```powershell
 $env:SITE_URL = 'https://bernardosevero.github.io'
@@ -34,15 +36,24 @@ Remove-Item Env:BASE_PATH
 npm run build
 ```
 
-In Git Bash: `MSYS_NO_PATHCONV=1 BASE_PATH=/bernardosevero.dev npm test`. That base path is only a compatibility check; GitHub Pages is unpublished and must not be redeployed. Crawlers read `robots.txt` only at a host's root, so under that base path it has no effect.
+- Git Bash: `MSYS_NO_PATHCONV=1 BASE_PATH=/bernardosevero.dev npm test`.
+- That base path is only a compatibility check. GitHub Pages is unpublished; never redeploy it.
+- Crawlers read `robots.txt` only at a host's root, so it has no effect under that base path.
 
 ## Web vitals
 
-PostHog's **Web analytics → Web vitals** tab must stay green at p90 for every page: LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1, FCP ≤ 1.8 s. These are Google's "good" bands, read at PostHog's default p90.
+PostHog's **Web analytics → Web vitals** tab stays green at p90 on every page: LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1, FCP ≤ 1.8 s (Google's "good" bands).
 
-- **Before merge:** `tests/web-vitals.spec.ts` runs in `npm test`. It loads each main route in a fresh browser with fonts delayed, as on a first visit, scrolls it, and fails above 0.05 CLS. Layout shift is the vital a static build controls; the others depend on the visitor's device and network.
-- **Lighthouse:** the `lighthouse` job runs `npm run test:lighthouse` on every PR, on the root build without analytics. Over the main pages, the median of three mobile runs must keep accessibility, best practices, and SEO at 95 or above and CLS at 0.1 or below; performance score, LCP, and TBT only warn, since a shared runner makes them noisy. Its reports are a job artifact. Locally, set `CHROME_PATH` if Chrome is not found, and build first.
-- **In the PR:** fill the template's **Web vitals (p90)** line with the lab result and production's current p90, or say it was not checked. A percentile on a few dozen samples is noise, so name the sample count.
-- **After deploy:** read the tab again once a day of visits has arrived. A page that left green gets a fix before other work.
-- **Finding a shift:** open a poor `$web_vitals` event for the page. `posthog.astro` turns on PostHog's web vitals attribution for CLS, so the event names the element that moved most (`largestShiftTarget`), when, and by how much (`largestShiftTime`, `largestShiftValue`).
-- **Common causes here:** a linked stylesheet (`astro.config.mjs` inlines them all: when a page's own sheet came after the shared one, anything that measured layout in between made Chrome record a shift of up to 0.5), a script that changes layout after the first paint (gate it on the `js` class `BaseLayout` sets before paint, as `/posts/` and `/reading/` do), an image without `width` and `height`, or a font loaded outside Astro's fonts API.
+- **Before merge:** `tests/web-vitals.spec.ts`, part of `npm test`, loads each main route fresh with fonts delayed, scrolls it, and fails above 0.05 CLS. CLS is the vital a static build controls; the rest depend on the visitor's device and network.
+- **Lighthouse:** the `lighthouse` job runs `npm run test:lighthouse` on every PR, on the root build without analytics.
+  - Median of three mobile runs over the main pages: accessibility, best practices, and SEO ≥ 95; CLS ≤ 0.1.
+  - Performance score, LCP, and TBT only warn: a shared runner makes them noisy.
+  - Reports are a job artifact. Locally, build first, and set `CHROME_PATH` if Chrome is not found.
+- **In the PR:** fill **Web vitals (p90)** with the lab result and production's current p90, or "not checked". Name the sample count: a percentile over a few dozen samples is noise.
+- **After deploy:** check the tab again after a day of visits. A page that left green gets fixed before other work.
+- **Finding a shift:** open a poor `$web_vitals` event for the page. `posthog.astro` turns on CLS attribution, so the event names the element that moved most (`largestShiftTarget`), when (`largestShiftTime`), and how much (`largestShiftValue`).
+- **Common causes here:**
+  - A linked stylesheet. `astro.config.mjs` inlines them all: a page's own sheet arriving after the shared one, with a layout measurement between, made Chrome record shifts up to 0.5.
+  - A script that changes layout after first paint. Gate it on the `js` class `BaseLayout` sets before paint, as `/posts/` and `/reading/` do.
+  - An image without `width` and `height`.
+  - A font loaded outside Astro's fonts API.
