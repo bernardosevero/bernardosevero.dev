@@ -29,7 +29,7 @@ A portfolio a visitor can also query through their own AI agent: a read-only MCP
 
 ## Operating Context
 
-- **Routes:** Home (dialogue and notice board), CV (`/about/`) with a PDF download, Projects, Journal (`/posts/`), Reading Codex (`/reading/`), the MCP guide (`/mcp/`), and the live design system (`/system/`).
+- **Routes:** Home (dialogue and notice board), CV (`/about/`) with a PDF download, Projects, Blog (`/posts/`), Reading Codex (`/reading/`), the MCP guide (`/mcp/`), and the live design system (`/system/`).
 - **Content:** editorial content lives in `src/content/` as Markdown and JSON. Books sync one way from Notion.
 - **Agents:** the MCP Worker reads a static snapshot at `/api/v1/`.
 
@@ -52,7 +52,7 @@ A portfolio a visitor can also query through their own AI agent: a read-only MCP
 
 - CV facts in `src/content/pages/about.md`: SAP Concur (2022–present) and TAG Livros roles, with metrics such as ~3 hours cut from average case-resolution time and ~50% web-performance gains.
 - Projects in `src/content/projects/`, posts in `src/content/posts/`, and books in `src/content/books.json` with reviews in `src/content/book-reviews/`.
-- A public CV PDF, when configured in `src/config/cv.ts`.
+- A printable CV: Save as PDF on `/about/` prints the page as a conventional CV through `src/styles/cv-print.css`.
 - There are no testimonials, client logos, press, or customer quotes. Future work must not invent them, or any employer, metric, date, or outcome.
 
 ## Product Principles

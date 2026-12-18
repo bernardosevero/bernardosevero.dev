@@ -24,13 +24,13 @@ The checks reach only pages in the sitemap, so a page missing from it is also mi
 
 1. **Titles and descriptions.** A description says what the page offers in one factual sentence of 100–160 characters (the section pages are tested for it), with no claim the content does not support. Titles follow `Page — Bernardo Severo`; Home and the CV lead with the name instead. Search results cut a full `<title>` near 60 characters, suffix included, so a long post title puts its point first.
 2. **A new or renamed route.** Check that [the sitemap](../../../docs/architecture.md#routes) covers it; if not, add it to `src/pages/sitemap.xml.ts`. A page that must stay out of results takes `BaseLayout`'s `noindex` and stays out of the sitemap.
-3. **A removed or moved URL.** Add a redirect as the [deployment guide](../../../docs/deployment.md#local-verification) describes.
+3. **A removed or moved URL.** Add a redirect as the [deployment guide](../../../docs/deployment.md#hosting-files) describes.
 4. **Structured data.** Build it with `src/utils/structured-data.ts`. Describe only what the page visibly shows, reuse the shared Person `@id`, and choose a Schema.org type for what the page is, not for the result it might earn.
-5. **Alt text.** The test checks that `alt` exists, not that it is right: follow the [accessibility rules](../../../docs/design-system.md#accessibility) for what it says.
+5. **Alt text.** The test checks that `alt` exists, not that it is right: follow the [accessibility rules](../designing-ui/SKILL.md#accessibility) for what it says.
 
 ## Verification
 
 1. `npm run build`, then read the changed pages' `<head>` in `dist/`.
-2. Run `npm test -- tests/seo.spec.ts` at both base paths ([how](../../../docs/deployment.md#local-verification)), plus the AGENTS.md rows that match the change.
+2. Run `npm test -- tests/seo.spec.ts` at both base paths ([how](../verifying-changes/SKILL.md#local-verification)), plus the AGENTS.md rows that match the change.
 3. When JSON-LD changes, validate one built page with Google's Rich Results Test or the Schema.org validator, and report it as manual.
 4. Report anything left to the owner, such as description wording that needs facts only they have.

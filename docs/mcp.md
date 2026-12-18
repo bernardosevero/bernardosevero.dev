@@ -54,7 +54,7 @@ Projects expose only what the Projects page renders, so there is no technology f
 
 - A browser opening the endpoint (a `GET` accepting `text/html`) gets a small page from `mcp/src/docs-page.ts` linking to the site guide. A test keeps its tool list equal to the registered tools.
 - The site's `/mcp/` guide shows no sample answers: an answer appears there only if it is a real response from the live server. Client setups live in `src/config/mcp-clients.ts`, alphabetical with the generic fallback last; check a client's own documentation before changing its command. The guide's tool list, `src/config/mcp-tools.json`, is a copy because the site cannot import Worker modules; `mcp/test/site-tools.test.ts` fails when it drifts.
-- `advertiseMcpServer` in `src/config/mcp.ts` switches every entry point together: the CV ribbon, the CV's Ask AI link, and the Home choice. Set it to `false` if the Worker goes offline; `/mcp/` then shows only an offline notice. The guide is not in `SiteNavigation`.
+- `advertiseMcpServer` in `src/config/mcp.ts` switches the CV ribbon, the CV's Ask AI link, the Home choice, and the sitemap entry together. Set it to `false` if the Worker goes offline; `/mcp/` then shows only an offline notice. The `SiteNavigation` MCP item ignores the switch, so it keeps linking to that notice.
 - `mcp/server.json` is the unpublished MCP Registry entry (`io.github.bernardosevero`); a test keeps its `version` equal to `serverVersion` in `mcp/src/server.ts`.
 
 ## Platform facts

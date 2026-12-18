@@ -84,7 +84,7 @@ Import normalized book data produced from Notion:
 npm run content:import-books -- --input [path]\books.json
 ```
 
-The personal agent skills `$add-project` and `$sync-notion-books` automate those workflows. See [the content handbook](docs/content.md) and [skills guide](docs/skills.md) before publishing.
+The repository skills `add-project` and `sync-notion-books` automate those workflows. Read the [`editing-content` skill](.agents/skills/editing-content/SKILL.md) before publishing.
 
 ## 🏰 Map of the codebase
 
@@ -97,7 +97,7 @@ src/
 └── styles/          Tokens, foundations, and route composition
 ```
 
-Start with [AGENTS.md](AGENTS.md) for the project's rules and [architecture.md](docs/architecture.md) for the guided tour. Production components and the live `/system/` page define the design.
+Start with [AGENTS.md](AGENTS.md) for the project's rules and [architecture.md](docs/architecture.md) for the guided tour. Production components and the live `/system/` page define the design; the [`designing-ui` skill](.agents/skills/designing-ui/SKILL.md) holds its rules.
 
 ## 🚀 Deployment
 

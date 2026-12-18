@@ -161,7 +161,7 @@ export interface PublicProject {
 /**
  * Only what the Projects page renders: title, summary, and links to verified
  * hosts. Role, technologies, outcomes, and the case-study fields are the
- * owner's records and are not published (docs/content.md).
+ * owner's records and are not published (.agents/skills/editing-content/SKILL.md).
  */
 export function toPublicProject(slug: string, project: ProjectSource, url: string): PublicProject {
   return {

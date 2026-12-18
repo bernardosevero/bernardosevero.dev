@@ -7,7 +7,7 @@ description: One-way sync of the Notion books database into `src/content/books.j
 
 Read Notion as the editorial source for managed book records and produce a reviewable, one-way local sync. Ratings and reviews are copied, never guessed.
 
-1. Read [docs/content.md](../../../docs/content.md), the `books` schema in `src/content.config.ts`, and `scripts/import-books.mjs`.
+1. Read the [`editing-content` skill](../editing-content/SKILL.md#books), the `books` schema in `src/content.config.ts`, and `scripts/import-books.mjs`.
 2. Resolve the exact Notion books database from the URL or identifier the user supplied. Ask if none is known. Read only that database and its pages.
 3. Use the connected Notion read tools. If Notion is not connected or readable, stop and state the connection requirement. Tokens never enter the chat or the repository.
 4. Map the database's actual property names to the contract in [references/notion-book-mapping.md](references/notion-book-mapping.md). Absent optional values stay absent. Review Markdown is preserved in full, without embellishment.

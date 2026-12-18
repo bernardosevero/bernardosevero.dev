@@ -59,6 +59,6 @@ function formatRating(rating: number | undefined): string {
 - Name booleans for their conditions; replace unexplained literals and ambiguous abbreviations. Comments should explain reasons, not repeat code.
 - Make failures actionable. Fallbacks must be intentional product behavior, not success-shaped substitutes for errors.
 - Review the full diff for coherent responsibilities, explicit effects, failure paths, duplication, and unnecessary abstractions. Keep unrelated cleanup out.
-- Verify changed behavior and edge cases, including empty collections, zero values, unsupported keys, and focus. Do not mirror implementation details in tests.
+- Tests follow the [`writing-tests` skill](../.agents/skills/writing-tests/SKILL.md).
 
 Type checking and formatting supplement this review; they do not enforce every rule. Never weaken tests, types, or checks to pass. Report failures and checks that could not run.
