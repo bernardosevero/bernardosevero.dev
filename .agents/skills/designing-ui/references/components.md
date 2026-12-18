@@ -1,21 +1,69 @@
 # Components
 
-Each component's file is its reference. These are the rules that are not obvious from it.
+Each component's file is its reference. This page lists only the rules the file does not show.
 
-- **WoodFrame** is for primary RPG windows, not every card; nest frames rarely. Other dark-wood strips reuse `--surface-wood` and `--wood-bevel` instead of copying gradients.
-- **`.rpg-button`** is the primary action. Navigation stays a link even when it shares the class; buttons are only for actions. Its focus ring shows independently of hover. Cream text keeps 4.5:1 on both ends of its gradient.
-- **SiteNavigation** (`src/config/navigation.ts` lists the destinations) is the one menu, rendered by `BaseLayout` on every content route in normal flow, with real links and at most one current item: the Home tile on Home, nothing on unknown routes such as the 404. Its five sections are Resume, Projects, Blog, Books, and MCP; each section uses that one name everywhere. One layout reflows from a single row to a 3×2 grid, then 2×3 where `PROJECTS` no longer fits; links are 54px tall, or 44px on phones, where the frame thins and the current-item gem moves to the top edge so it never covers a letter. Its `preview` mode renders static spans for `/system/`.
-- **Menu motion** answers the visitor and never runs by itself. On hover or keyboard focus the portrait nods with two sparkles, and each section raises its own `PixelIcon` prop; both need a hovering pointer and the single-row layout, so a prop never covers another label. Between pages the gem hops to the new section through a cross-document view transition above `520px`. The opt-in sits inline at the top of `BaseLayout`'s head, because Chromium drops the hop when it resolves styles before reading it. Only the gem is captured, so the new page paints at once and stays clickable; browsers without support navigate plainly. Phones and reduced motion get no menu motion. `tests/navigation-motion.spec.ts` covers these limits.
-- **Reading Codex** (`ReadingCodex.astro`, `reading-codex.css`, `reading-codex.ts`) runs only on Reading. Without JavaScript every shelf and book is readable through fragment links. With it, one shelf and book show at a time, the Finished shelf opens first, and tabs take arrow, Home, and End keys; CSS paints that opening state before the script runs. Focus stays distinct from selection, and empty shelves never show stale details.
-- **BookRating** shows an exact accessible value; a missing rating says "Not rated", and zero is a valid rating. Never infer ratings or summaries.
-- **ProjectCard** links only verified destinations (`src/utils/project-links.ts`) and stays readable without them. Its image comes from `resolveProjectImage` (`src/utils/project-images.ts`) and duplicates a listed link, so it is hidden from keyboard and assistive technology. Cards show no technology tags.
-- **SiteFooter** ends every page with LinkedIn and GitHub from the CV's `links`, as text links at least 44px tall, then the author credit, "Made with ❤️ in 🇧🇷" (Windows shows the flag as the letters "BR"; that is accepted), and the Design system link that keeps `/system/` out of the menu. They are not marked `data-professional-profile`, so structured data keeps one profile set.
-- **ChapterBar** renders on posts with at least two `##` sections. Segment sizes come from build-time word counts, so it causes no layout shift. Without JavaScript it is a working `<details>` list of heading links; if markup is missing the script throws before enhancing. It makes no live-region announcements, and its fill does not animate under reduced motion. Its UI strings are constants in the component.
-- **Ornament** and decorative **PixelIcon** instances are hidden from assistive technology and never replace a heading or label. Icon-only controls need an accessible name and a visible tooltip or label. The AWS mark is a cloud, not the official logo.
-- **`.text-link`** is the link for running text outside `.prose`; **`.parchment-card`** is the light panel for rows and cards inside a parchment frame. Native `summary` elements share the focus ring. Standalone text links reach 44px with `.tap-target`, which pads the hit area without moving the layout.
-- **CvPrintButton** is Save as PDF. On the resume it is a button that calls the browser's print dialog, hidden until its script runs; elsewhere it links to `/about/#print`, which opens the dialog there. The [`editing-content` skill](../../editing-content/SKILL.md#pages) covers the print styles.
-- **CopyCode** keeps whitespace that belongs to the value, selects the whole value in one click without JavaScript, and shows its Copy button only where the Clipboard API exists. Its status region announces each copy, and a failure says to select the text. Copy controls are hidden in print.
-- **McpConnect** and the CV ribbon render only while `advertiseMcpServer` (`src/config/mcp.ts`) is true; `/system/` always shows a placeholder address. Both hide in print. See the [MCP guide](../../../../docs/mcp.md).
-- **MCP guide** (`/mcp/`) picks a client with native radios; CSS `:has()` shows the chosen setup, so it works without JavaScript. Print shows every setup.
-- **CompanyTile** is decorative beside a company name; it is labelled only where it stands alone (the Home board).
-- **Tags and topic filters:** `.tag-list` and `.status-badge` are real lists and text in the body pixel face. `.topic-filter` buttons use `aria-pressed`; without JavaScript they are hidden and every post shows.
+## Frames and controls
+
+- **WoodFrame:** primary RPG windows only, not every card. Nest rarely. Other wood strips reuse `--surface-wood` and `--wood-bevel`.
+- **`.rpg-button`:** the primary action. Buttons act; navigation stays a link, even with this class. Focus ring shows without hover. Cream text keeps 4.5:1 across the gradient.
+- **`.text-link`:** links in running text outside `.prose`. Standalone links reach 44px with `.tap-target`, which pads without moving layout.
+- **`.parchment-card`:** the light panel for rows and cards inside a parchment frame.
+- **`summary`:** shares the focus ring.
+
+## Navigation
+
+**SiteNavigation** is the one menu. `src/config/navigation.ts` lists its sections.
+
+- `BaseLayout` renders it on every content route, in normal flow, with real links.
+- At most one current item: the Home tile on Home, none on unknown routes such as the 404.
+- Five sections: Resume, Projects, Blog, Books, MCP. Each name is the same everywhere.
+- Reflows from one row to 3×2, then 2×3 where `PROJECTS` no longer fits.
+- Links are 54px tall; 44px on phones, where the frame thins and the gem moves to the top edge.
+- `preview` mode renders static spans for `/system/`.
+
+**Menu motion** answers the visitor; it never runs by itself. `tests/navigation-motion.spec.ts` covers its limits.
+
+- Hover or keyboard focus: the portrait nods with two sparkles, and the section raises its `PixelIcon` prop.
+- Both need a hovering pointer and the single-row layout, so a prop never covers a label.
+- Between pages, the gem hops through a cross-document view transition, above `520px` only.
+- The opt-in sits inline at the top of `BaseLayout`'s head: Chromium drops the hop if it resolves styles first.
+- Only the gem is captured, so the new page paints at once and stays clickable.
+- No support: plain navigation. Phones and reduced motion: no menu motion.
+
+## Content
+
+- **Reading Codex** (`ReadingCodex.astro`, `reading-codex.css`, `reading-codex.ts`), Reading only:
+  - Without JavaScript, every shelf and book is reachable through fragment links.
+  - With it, one shelf and book show at a time, Finished first. CSS paints that state before the script runs.
+  - Tabs take arrow, Home, and End keys. Focus stays distinct from selection.
+  - Empty shelves never show stale details.
+- **BookRating:** an exact accessible value. Missing says "Not rated"; zero is valid. Never infer ratings or summaries.
+- **ProjectCard:** links only verified destinations (`src/utils/project-links.ts`) and reads fine without them. Its image (`resolveProjectImage` in `src/utils/project-images.ts`) repeats a listed link, so it is hidden from keyboard and assistive technology. No technology tags.
+- **ChapterBar**, on posts with two or more `##` sections:
+  - Segment sizes come from build-time word counts, so no layout shift.
+  - Without JavaScript, a working `<details>` list of heading links. Missing markup throws before enhancing.
+  - No live-region announcements. The fill does not animate under reduced motion.
+  - UI strings are constants in the component.
+- **Tags and topic filters:** `.tag-list` and `.status-badge` are real lists and text, in the body pixel face. `.topic-filter` buttons use `aria-pressed`; without JavaScript they hide and every post shows.
+
+## Footer, CV, and MCP
+
+- **SiteFooter**, on every page:
+  - LinkedIn and GitHub from the CV's `links`, as text links at least 44px tall.
+  - Then the credit "Made with ❤️ in 🇧🇷". Windows shows the flag as "BR"; accepted.
+  - Then the Design system link, which keeps `/system/` out of the menu.
+  - Not marked `data-professional-profile`, so structured data keeps one profile set.
+- **CvPrintButton** (Save as PDF): on the resume, a button that opens the print dialog, hidden until its script runs. Elsewhere, a link to `/about/#print`. Print styles: [`editing-content`](../../editing-content/SKILL.md#pages).
+- **CopyCode:**
+  - Keeps whitespace that belongs to the value. One click selects the whole value, without JavaScript.
+  - The Copy button shows only where the Clipboard API exists.
+  - A status region announces each copy; a failure says to select the text. Hidden in print.
+- **McpConnect** and the CV ribbon render only while `advertiseMcpServer` (`src/config/mcp.ts`) is true. `/system/` always shows a placeholder address. Both hide in print. See the [MCP guide](../../../../docs/mcp.md).
+- **MCP guide** (`/mcp/`): native radios pick a client; CSS `:has()` shows its setup, so no JavaScript is needed. Print shows every setup.
+- **CompanyTile:** decorative beside a company name. Labelled only where it stands alone (the Home board).
+
+## Decoration
+
+- **Ornament** and decorative **PixelIcon** are hidden from assistive technology. They never replace a heading or label.
+- Icon-only controls need an accessible name and a visible tooltip or label.
+- The AWS mark is a cloud, not the official logo.
