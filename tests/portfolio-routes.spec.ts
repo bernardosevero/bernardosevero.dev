@@ -92,10 +92,11 @@ for (const route of routes) {
 }
 
 test('authored names keep their casing while page titles remain decorative', async ({ page }) => {
-  for (const [route, selector] of [
-    ['about/', '.cv-job h3'],
-    ['projects/', '.project-card h2'],
-    ['reading/', '.codex-detail:visible h2'],
+  for (const [route, selector, titleCase] of [
+    // The CV's title is a person's name, so it keeps its casing too.
+    ['about/', '.cv-job h3', 'none'],
+    ['projects/', '.project-card h2', 'uppercase'],
+    ['reading/', '.codex-detail:visible h2', 'uppercase'],
   ]) {
     await page.goto(`./${route}`, { waitUntil: 'domcontentloaded' });
     const name = page.locator(selector).first();
@@ -106,7 +107,7 @@ test('authored names keep their casing while page titles remain decorative', asy
         .locator('h1')
         .first()
         .evaluate((element) => getComputedStyle(element).textTransform),
-    ).toBe('uppercase');
+    ).toBe(titleCase);
   }
   await page.goto('./about/');
   await expect(page.locator('.cv-job h3').first()).toHaveText('SAP Concur');
@@ -141,7 +142,7 @@ test('sentence-length copy and post and project names use the text face', async 
 });
 
 test('decorative page titles stay uppercase pixel type', async ({ page }) => {
-  for (const route of ['about/', 'projects/', 'reading/']) {
+  for (const route of ['projects/', 'reading/']) {
     await page.goto(`./${route}`, { waitUntil: 'domcontentloaded' });
     await page.evaluate(() => document.fonts.ready);
     const title = await page
@@ -153,6 +154,35 @@ test('decorative page titles stay uppercase pixel type', async ({ page }) => {
       });
     expect(title.family).toMatch(/^"?Tiny5/);
     expect(title.transform).toBe('uppercase');
+  }
+});
+
+test('the CV name does not read as "Seyero": it avoids Tiny5 capitals and fits its column', async ({
+  page,
+}) => {
+  await page.goto('./about/', { waitUntil: 'domcontentloaded' });
+  await page.evaluate(() => document.fonts.ready);
+  const name = page.locator('.cv-name');
+  for (const { width, lines } of [
+    { width: 320, lines: 2 },
+    { width: 390, lines: 2 },
+    { width: 760, lines: 1 },
+    { width: 1586, lines: 1 },
+  ]) {
+    await page.setViewportSize({ width, height: 992 });
+    const rendered = await name.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return {
+        family: style.fontFamily,
+        transform: style.textTransform,
+        lines: Math.round(element.clientHeight / parseFloat(style.lineHeight)),
+        overflows: element.scrollWidth > element.clientWidth,
+      };
+    });
+    expect(rendered.family).toMatch(/^"?VT323/);
+    expect(rendered.transform).toBe('none');
+    expect(rendered.lines, `lines at ${width}px`).toBe(lines);
+    expect(rendered.overflows, `overflow at ${width}px`).toBe(false);
   }
 });
 

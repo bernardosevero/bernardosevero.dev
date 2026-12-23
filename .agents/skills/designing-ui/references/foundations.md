@@ -40,7 +40,7 @@ Roles live in `tokens.css`:
 
 - **Text face:** prose, CV summary and roles, project summaries. At 700: post and project titles, often sentence-length.
 - **Pixel faces:** everything else. Decorative page titles, other names and headings (book titles, `h2` in prose), labels, stats, tags, dates, buttons, the intro under each page title.
-- Navigation and Save as PDF use VT323.
+- The CV name, navigation, and Save as PDF use VT323: Tiny5's V reads as Y, and its M as N.
 - Pixel type is thematic, not permission for cramped sizes.
 
 Fonts:

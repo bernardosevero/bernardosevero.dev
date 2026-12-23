@@ -18,7 +18,7 @@
 
 Header:
 
-- The name is the only `h1`, on one line beside the portrait. The CV button and profile links sit on a row beneath.
+- The name is the only `h1`, in bold mixed-case VT323, on one line beside the portrait (two on phones). The CV button and profile links sit on a row beneath.
 - Every profile link uses the labelled `social-link` variant.
 - Save as PDF matches the profile links in face, size, and height; its green marks it primary.
 - The only MCP entry is Ask AI.
