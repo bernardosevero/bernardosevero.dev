@@ -36,6 +36,7 @@
     "@axe-core/playwright": "^4.14.1",
     "@lhci/cli": "^0.17.0",
     "@playwright/test": "^1.66.0",
+    "@posthog/coherence": "github:bernardosevero/coherence#fix/windows-support",
     "@types/node": "^26.6.12",
     "postcss-html": "^2.0.1",
     "prettier": "^3.10.2",

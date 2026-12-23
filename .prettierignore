@@ -25,3 +25,6 @@ src/components/posthog.astro
 
 # TasteLab round history, local to each checkout
 .tastelab/rounds/
+
+# Coherence records, written by its own tool
+.coherence/
