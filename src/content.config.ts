@@ -2,6 +2,7 @@ import { defineCollection } from 'astro:content';
 import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { profileLinkLabels, toolNames } from './config/profile';
+import { bookStatuses, isbnPattern, slugPattern } from './utils/book-rules';
 import { hasDistinctValues } from './utils/content';
 
 const date = z.coerce.date();
@@ -56,10 +57,10 @@ const books = defineCollection({
   loader: file('./src/content/books.json'),
   schema: z
     .object({
-      id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+      id: z.string().regex(slugPattern),
       title: z.string(),
       author: z.string(),
-      status: z.enum(['reading', 'finished', 'wishlist']),
+      status: z.enum(bookStatuses),
       reviewLanguage: z.enum(['en', 'pt-BR']).optional(),
       rating: z.number().min(0).max(5).optional(),
       finishedAt: date.optional(),
@@ -67,10 +68,7 @@ const books = defineCollection({
       coverSource: z.enum(['manual', 'catalog']).optional(),
       coverProvenance: z.string().optional(),
       coverOverride: z.boolean().default(false),
-      isbn: z
-        .string()
-        .regex(/^(?:\d{9}[\dX]|\d{13})$/)
-        .optional(),
+      isbn: z.string().regex(isbnPattern).optional(),
       notionId: z.string().optional(),
       notionLastEditedAt: date.optional(),
       draft: z.boolean().default(false),

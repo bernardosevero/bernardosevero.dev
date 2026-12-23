@@ -1,6 +1,8 @@
 // Pure selectors for the Home notice board. Callers pass entries already filtered
 // with isVisibleContent, so drafts never reach these functions.
 
+import type { BookStatus } from './book-rules';
+
 interface DatedPost {
   data: { publishedAt: Date };
 }
@@ -8,8 +10,6 @@ interface DatedPost {
 interface ProjectOrder {
   data: { publishedAt?: Date | undefined; featured: boolean };
 }
-
-type BookStatus = 'reading' | 'finished' | 'wishlist';
 
 interface DeskBook {
   id: string;

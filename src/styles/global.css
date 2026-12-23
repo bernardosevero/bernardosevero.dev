@@ -214,7 +214,7 @@
       3px 0 #697b48,
       -3px 0 #697b48;
     text-shadow:
-      2px 2px #193e2b,
+      2px 2px var(--on-green-shadow),
       -2px -2px #275138,
       2px -2px #275138,
       -2px 2px #275138;
