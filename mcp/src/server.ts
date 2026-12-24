@@ -3,7 +3,7 @@ import { registerTools } from './tools';
 import type { ToolDependencies } from './tools/define';
 
 export const serverName = 'bernardosevero';
-export const serverVersion = '0.2.0';
+export const serverVersion = '0.2.1';
 
 const instructions = [
   'Read-only facts about Bernardo Severo, a software engineer, taken from his portfolio at https://bernardosevero.dev.',

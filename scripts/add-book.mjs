@@ -1,6 +1,7 @@
 import { readFile, rename, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import { bookStatuses, isbnPattern, slugPattern } from '../src/utils/book-rules.ts';
 
 // Strict parsing rejects unknown flags and missing values instead of ignoring them.
 const { values } = parseArgs({
@@ -18,15 +19,13 @@ const title = values.title?.trim();
 const author = values.author?.trim();
 const status = values.status;
 const isbn = values.isbn?.replace(/[\s-]/g, '').toUpperCase();
-const allowedStatuses = new Set(['reading', 'finished', 'wishlist']);
 
-if (!id || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id))
-  throw new Error('Pass a lowercase kebab-case ID with --id.');
+if (!id || !slugPattern.test(id)) throw new Error('Pass a lowercase kebab-case ID with --id.');
 if (!title) throw new Error('Pass the real book title with --title.');
 if (!author) throw new Error('Pass the real author with --author.');
-if (!status || !allowedStatuses.has(status))
+if (!status || !bookStatuses.includes(status))
   throw new Error('Pass --status reading, finished, or wishlist.');
-if (isbn && !/^(?:\d{9}[\dX]|\d{13})$/.test(isbn))
+if (isbn && !isbnPattern.test(isbn))
   throw new Error('ISBN must be a valid 10- or 13-character identifier.');
 
 const target = resolve('src/content/books.json');

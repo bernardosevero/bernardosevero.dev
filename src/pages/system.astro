@@ -37,6 +37,7 @@ const colorTokens = [
   '--green-highlight',
   '--green-shade',
   '--on-green',
+  '--on-green-shadow',
   '--button-shadow',
   '--gold',
   '--gold-highlight',
@@ -477,10 +478,7 @@ const specimenCoverUrl = 'https://images1.penguinrandomhouse.com/cover/978024161
   .system-surface {
     border: 2px solid var(--parchment-edge);
     background: var(--surface-parchment);
-    box-shadow:
-      inset 0 0 0 4px #f9e5b180,
-      inset 0 0 20px #b5824260,
-      0 0 0 2px var(--wood-dark);
+    box-shadow: var(--parchment-bevel);
   }
   .system-header h1 {
     margin: 0;

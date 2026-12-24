@@ -1,0 +1,16 @@
+{
+  "name": "bernardosevero.dev",
+  "language": "typescript",
+  "test": "npx playwright test -g {filter}",
+  "ignore": [
+    "dist",
+    ".astro",
+    ".agents",
+    ".claude",
+    ".github/hooks",
+    ".tastelab",
+    "public",
+    "src/content",
+    "mcp/test/fixtures"
+  ]
+}

@@ -1,4 +1,6 @@
 ---
+import MissingBookCover from './MissingBookCover.astro';
+
 interface Props {
   title: string;
   coverSrc?: string;
@@ -12,11 +14,7 @@ const Tag = href ? 'a' : 'div';
 
 <Tag class="codex-tile" href={href} data-book={bookId} aria-current={selected ? 'true' : undefined}>
   <span class="codex-tile__cover">
-    {coverSrc ? (
-      <img src={coverSrc} alt="" width="120" height="180" />
-    ) : (
-      <span class="codex-cover-missing">Cover unavailable</span>
-    )}
+    {coverSrc ? <img src={coverSrc} alt="" width="120" height="180" /> : <MissingBookCover />}
   </span>
   <span class="codex-tile__title" title={title}>
     {title}
@@ -103,12 +101,6 @@ const Tag = href ? 'a' : 'div';
     text-align: center;
     overflow-wrap: break-word;
     hyphens: auto;
-  }
-  .codex-cover-missing {
-    font-size: var(--text-xs);
-    text-align: center;
-    padding: 8px;
-    border: 2px dashed var(--parchment-edge);
   }
   @container (width <= 650px) {
     .codex-tile {

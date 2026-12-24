@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import { slugPattern } from '../src/utils/book-rules.ts';
 
 // Strict parsing rejects unknown flags and missing values instead of ignoring them.
 const { values } = parseArgs({
@@ -12,7 +13,7 @@ const { values } = parseArgs({
 
 const { slug, title } = values;
 
-if (!slug || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+if (!slug || !slugPattern.test(slug)) {
   throw new Error('Pass a lowercase kebab-case slug with --slug.');
 }
 if (!title?.trim()) throw new Error('Pass the real project title with --title.');

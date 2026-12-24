@@ -36,6 +36,8 @@
       ),
       linear-gradient(90deg, #59321f, #845333 20%, #704126 64%, #53301e);
     --wood-bevel: inset 0 3px #ab794c, inset 3px 0 #a06b3f, inset -3px -3px #241910;
+    --parchment-bevel:
+      inset 0 0 0 4px #f9e5b180, inset 0 0 20px #b5824260, 0 0 0 2px var(--wood-dark);
     --ornament: #a7884f;
     --backdrop: #45634c;
     --wood-dark: #321b10;
@@ -48,6 +50,7 @@
     --green-highlight: #bbd787;
     --green-shade: #2e704d;
     --on-green: #fff0cb;
+    --on-green-shadow: #193e2b;
     --button-shadow: #493e20;
     --gold: #f8c454;
     --gold-highlight: #fff0a0;

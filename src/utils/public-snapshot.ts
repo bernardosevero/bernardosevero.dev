@@ -2,6 +2,8 @@
 // Every emitted field is named here on purpose: never spread a content entry,
 // so a new schema field stays private until someone adds it (docs/mcp.md).
 
+import type { BookStatus } from './book-rules';
+import { isoCalendarDate } from './format';
 import { getDestinationType } from './project-links';
 
 export const snapshotSchemaVersion = 1;
@@ -196,11 +198,6 @@ export interface PublicPost {
   body: string;
 }
 
-/** Calendar date (YYYY-MM-DD): content dates carry no meaningful time. */
-export function calendarDate(date: Date): string {
-  return date.toISOString().slice(0, 10);
-}
-
 export function toPublicPost(
   slug: string,
   post: PostSource,
@@ -212,8 +209,8 @@ export function toPublicPost(
     url,
     title: post.title,
     description: post.description,
-    publishedAt: calendarDate(post.publishedAt),
-    ...(post.updatedAt !== undefined && { updatedAt: calendarDate(post.updatedAt) }),
+    publishedAt: isoCalendarDate(post.publishedAt),
+    ...(post.updatedAt !== undefined && { updatedAt: isoCalendarDate(post.updatedAt) }),
     topics: [...post.topics],
     readingMinutes: post.readingMinutes,
     body,
@@ -224,7 +221,7 @@ export interface BookSource {
   id: string;
   title: string;
   author: string;
-  status: 'reading' | 'finished' | 'wishlist';
+  status: BookStatus;
   rating?: number | undefined;
   finishedAt?: Date | undefined;
   reviewLanguage?: 'en' | 'pt-BR' | undefined;
@@ -234,7 +231,7 @@ export interface PublicBook {
   id: string;
   title: string;
   author: string;
-  status: 'reading' | 'finished' | 'wishlist';
+  status: BookStatus;
   rating?: number;
   review?: {
     url: string;
@@ -258,7 +255,7 @@ export function toPublicBook(book: BookSource, review?: { url: string; body: str
         url: review.url,
         language: book.reviewLanguage ?? 'en',
         // The finish date is shown only on the review page.
-        ...(book.finishedAt !== undefined && { finishedAt: calendarDate(book.finishedAt) }),
+        ...(book.finishedAt !== undefined && { finishedAt: isoCalendarDate(book.finishedAt) }),
         body: review.body,
       },
     }),

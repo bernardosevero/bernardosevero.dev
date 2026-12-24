@@ -1,6 +1,7 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import { bookStatuses, isbnPattern, slugPattern } from '../src/utils/book-rules.ts';
 
 const { values } = parseArgs({ options: { input: { type: 'string' } } });
 const inputPath = values.input;
@@ -19,7 +20,6 @@ const byNotionId = new Map(
   books.filter((book) => book.notionId).map((book) => [book.notionId, book]),
 );
 const byId = new Map(books.map((book) => [book.id, book]));
-const allowedStatuses = new Set(['reading', 'finished', 'wishlist']);
 const knownEnglishMetadata = new Map([
   ['3d474cb445b881328124e14e1570a5c8', { title: 'The Metamorphosis', author: 'Franz Kafka' }],
   [
@@ -44,7 +44,7 @@ for (const source of incoming) {
   for (const field of ['notionId', 'title', 'author', 'status', 'notionLastEditedAt']) {
     if (!source[field]) throw new Error(`A book is missing ${field}.`);
   }
-  if (!allowedStatuses.has(source.status)) throw new Error(`Invalid status for ${source.title}.`);
+  if (!bookStatuses.includes(source.status)) throw new Error(`Invalid status for ${source.title}.`);
   if (
     source.rating != null &&
     (!Number.isFinite(source.rating) || source.rating < 0 || source.rating > 5)
@@ -52,8 +52,7 @@ for (const source of incoming) {
     throw new Error(`Invalid rating for ${source.title}.`);
   }
   const isbn = normalizeIsbn(source.isbn);
-  if (isbn && !/^(?:\d{9}[\dX]|\d{13})$/.test(isbn))
-    throw new Error(`Invalid ISBN for ${source.title}.`);
+  if (isbn && !isbnPattern.test(isbn)) throw new Error(`Invalid ISBN for ${source.title}.`);
 
   const known = knownEnglishMetadata.get(source.notionId);
   const title = source.englishTitle?.trim() || known?.title;
@@ -63,7 +62,7 @@ for (const source of incoming) {
 
   const existing = byNotionId.get(source.notionId);
   const id = existing?.id ?? slugify(`${author}-${title}`);
-  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) throw new Error(`Invalid book ID: ${id}`);
+  if (!slugPattern.test(id)) throw new Error(`Invalid book ID: ${id}`);
   const collision = byId.get(id);
   if (collision && collision !== existing) throw new Error(`Book ID collision: ${id}`);
 

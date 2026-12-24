@@ -3,14 +3,16 @@ import WoodFrame from './WoodFrame.astro';
 import Ornament from './Ornament.astro';
 import BookTile from './BookTile.astro';
 import BookRating from './BookRating.astro';
+import MissingBookCover from './MissingBookCover.astro';
 import { defaultShelf } from '../config/reading';
+import type { BookStatus } from '../utils/book-rules';
 import '../styles/reading-codex.css';
 
 export interface CodexBook {
   id: string;
   title: string;
   author: string;
-  status: 'reading' | 'finished' | 'wishlist';
+  status: BookStatus;
   coverSrc?: string;
   rating?: number;
   reviewHref?: string;
@@ -89,7 +91,7 @@ const initialBookId = books.find((book) => book.status === defaultShelf)?.id;
               {book.coverSrc ? (
                 <img src={book.coverSrc} alt={`Cover of ${book.title}`} width="240" height="360" />
               ) : (
-                <span class="codex-cover-missing">Cover unavailable</span>
+                <MissingBookCover />
               )}
             </div>
             <h2 id={`${id}-title-${book.id}`}>{book.title}</h2>
