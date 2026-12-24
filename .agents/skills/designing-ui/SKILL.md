@@ -13,7 +13,16 @@ Medieval pixel-art RPG atmosphere, professional clarity first. Production CSS an
 | [components.md](references/components.md) | A shared component, its variants, menu motion |
 | [layout.md](references/layout.md) | Home, the CV page, shared page geometry, a breakpoint |
 
+## Who it is for
+
+- **First:** recruiters and hiring managers with little time, screening for a product or full-stack engineering role. The first screen shows role, strengths, and evidence.
+- **Second:** engineers who read the journal, projects, and reading list.
+- **A visit succeeds when** the visitor understands how Bernardo thinks, remembers him, enjoys the visit, and reaches out on LinkedIn.
+- Evidence and readability win over theme and decoration.
+
 ## Visual direction
+
+The medieval RPG style is the current one, not a binding commitment. Replacing it needs the owner's direction.
 
 - Keep: hierarchy, density, timber, parchment, green actions, gold selection, the village.
 - Avoid: generic dashboards, terminal looks, glassmorphism, cyberpunk.

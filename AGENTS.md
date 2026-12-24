@@ -1,6 +1,6 @@
 # Project operating guide
 
-Bernardo Severo's static portfolio, in a cozy medieval RPG style. Visitors must quickly see his work, judgment, technologies, and how to reach him. Professional evidence and semantic HTML come first. [PRODUCT.md](PRODUCT.md) says who it is for.
+Bernardo Severo's static portfolio, in a cozy medieval RPG style. Visitors must quickly see his work, judgment, technologies, and how to reach him. Professional evidence and semantic HTML come first.
 
 ## Commands
 
