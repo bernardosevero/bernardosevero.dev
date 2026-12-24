@@ -7,6 +7,7 @@ description: Rules for editorial content in `src/content/`: posts, projects, boo
 
 `src/content.config.ts` validates everything in `src/content/`. Invalid frontmatter fails the build on purpose.
 
+- Show judgment, not only results: say why a decision was made.
 - Markdown; MDX only to embed a component.
 - Kebab-case slugs, ISO dates.
 - Images need meaningful alt text unless decorative.
