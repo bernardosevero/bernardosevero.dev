@@ -27,7 +27,7 @@
   "dependencies": {
     "@fontsource/alegreya": "^5.3.1",
     "@fontsource/tiny5": "^5.3.2",
-    "@fontsource/vt323": "^5.3.1",
+    "@fontsource/vt323": "^6.0.0",
     "astro": "^7.5.2",
     "posthog-js": "^1.467.2"
   },
