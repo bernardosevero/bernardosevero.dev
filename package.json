@@ -25,7 +25,7 @@
     "test:lighthouse": "lhci collect && lhci assert"
   },
   "dependencies": {
-    "@fontsource/alegreya": "^5.3.1",
+    "@fontsource/alegreya": "^6.0.0",
     "@fontsource/tiny5": "^5.3.2",
     "@fontsource/vt323": "^5.3.1",
     "astro": "^7.5.2",
